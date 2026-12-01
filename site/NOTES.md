@@ -15,7 +15,7 @@ Base: `arena/site/candidate-3/index.html`. Grafts come from candidates 1 and 2 (
 
   Fixing a URL or a date is therefore a one-line edit, and the fix shows up everywhere that source is cited.
 - **Sprites and schematics are art, not copy.** They sit in `<template>` elements. Their accessible names and every word drawn inside the schematics (`data-k` slots) come from the JSON.
-- **The Tony slot** renders only `part2.pending.placeholder` = `[缺 Tony 亲历引语 — 待 Tony 本人确认]`. Since content review round 1 (A1), the file holds no candidate quote text at all. `content.pendingTonyQuote` keeps only `status: PENDING_TONY_CONFIRMATION`, `render: false` and a pointer to `design/piece-design.md` §0 Open Question 4. `check.mjs` asserts that the sentence count is 0 and keeps only its opening fragment as a probe.
+- **The Tony quote.** Tony confirmed the Open Q4 sentence with "是原话，可用" (item 7, event e186, 2026-12-02). It lives verbatim in `content.tonyQuote` (`status: TONY_CONFIRMED`, `confirmation: "Tony, item 7 e186, 2026-12-02"`), copied from `design/piece-design.md:20`. It renders in §2.2 as a parchment pull-quote with a coral rule and the label 「亲历 · 不是研究证据」, attributed to 托尼亲历. That styling keeps it apart from the white, ink-ruled evidence fences. The old placeholder and PENDING box are gone.
 
 ### No-JS fallback: headings plus a note, not a full pre-render
 
@@ -35,7 +35,7 @@ Base: `arena/site/candidate-3/index.html`. Grafts come from candidates 1 and 2 (
   - no external `src`, stylesheet/preload `href`, `@import` or `url()`
   - the CSP meta is present
   - the JSON parses
-  - the placeholder is present, and the Q4 sentence appears nowhere in the file (count=0)
+  - the Tony quote appears exactly once, verbatim and rendered, and the old placeholder appears 0 times
   - every source has a URL and a date (or `undated` plus a checked date)
   - every citation token resolves, every registered source is cited at least once, and every source appears in the sources list
   - the fallback headings match the JSON
@@ -103,3 +103,19 @@ Still open:
   - §3.3: the documented Dify support-flow example (`research/mbti-facts.md:76`).
 - **E:** 主见 is the gloss for conviction throughout. Scope labels now read Chat/未注明 and Claude Code/子代理.
 - **Z:** the zonted.com source is labelled Bernard Huang, with post date 2026-05-25 and checked 2026-12-02.
+
+## Closeout: Tony quote confirmed (2026-12-02)
+
+Round history for `site/index.html`:
+
+| Round | What changed | Size (bytes) |
+|---|---|---|
+| E+F (graft + verify) | C3 base plus C1/C2 grafts; copy moved into the `#content` JSON; contrast, 104px well, CSP | 88,962 |
+| Content review round 1 | A1 (quote removed while pending), B1–B7, C1–C6, D, E, Z | 90,351 |
+| Round 2 closure (M1–M4) | M1 hedged §2.3 opener; M2 `orcaDocs` cited in §3.1; M3 Gemini drawer scope matches its badge; M4 Khazix link in Claude drawer | 90,522 (+171) |
+| Closeout | Placeholder replaced by Tony's confirmed pull-quote; PENDING styles removed | 90,424 (-98) |
+
+Checks changed at closeout:
+- `check.mjs` now asserts that the quote appears exactly once (count=1), verbatim, as `TONY_CONFIRMED` with the confirmation recorded, and rendered rather than hidden. It also asserts that the placeholder appears 0 times and no PENDING markup is left. It accepts an optional path so broken copies can be checked.
+- `browser-check.mjs` asserts that the quote is in `innerText` exactly once, visible, and at least 4.5:1, and that the placeholder is absent. It also saves `shots/phone-360-tony-quote.png`.
+- `mutation-test.mjs` is new. It checks broken temp copies for seven faults: missing quote, duplicated quote, returned placeholder, external src, empty date, uncited source and fallback drift. All seven must fail.

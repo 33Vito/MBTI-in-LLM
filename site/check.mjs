@@ -1,20 +1,21 @@
 #!/usr/bin/env node
-// Static checks for site/index.html. No dependencies. Usage: node site/check.mjs
+// Static checks for site/index.html. No dependencies. Usage: node site/check.mjs [path/to/index.html]
+// The optional path is used by site/mutation-test.mjs to check deliberately broken copies.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const file = join(here, 'index.html');
+const file = process.argv[2] ? resolve(process.argv[2]) : join(here, 'index.html');
 const raw0 = readFileSync(file, 'utf8');
 // Structural checks run on the markup with HTML comments removed (comments mention tag names);
 // the Q4 and external-URL checks below also run on the raw file.
 const html = raw0.replace(/<!--[\s\S]*?-->/g, '');
 
 const PLACEHOLDER = '[缺 Tony 亲历引语 — 待 Tony 本人确认]';
-// The unconfirmed Open Q4 candidate quote must not exist anywhere in the page (content review round 1, A1).
-// Only its opening fragment is kept here, so this checker does not carry the quote either.
-const Q4_FRAGMENT = '我个人用了Grok';
+// Tony confirmed the Open Q4 quote ("是原话，可用", item 7 e186, 2026-12-02). It must appear exactly once,
+// verbatim, as the rendered §2.2 pull-quote; the old pending placeholder must be gone.
+const TONY_QUOTE = '「我个人用了Grok Bot后发现自己可以更容易想到哪些事情可以交给AI做，相比只有一个全能的AI的时候那种无从下手的感觉」';
 const SIZE_LIMIT = 300 * 1024;
 
 let failed = 0;
@@ -50,17 +51,20 @@ catch (e) { check('content JSON parses', false, e.message); }
 const jsonCount = (html.match(/<script type="application\/json"/g) || []).length;
 check('exactly one JSON data block', jsonCount === 1, `found ${jsonCount}`);
 
-// 4. Placeholder present (in content JSON); Q4 sentence absent everywhere; pending marker carries no quote.
-check('placeholder string present in file', html.includes(PLACEHOLDER));
-check('placeholder string is the pending block value', C?.part2?.pending?.placeholder === PLACEHOLDER);
-const q4Total = raw0.split(Q4_FRAGMENT).length - 1;
-check('Q4 sentence appears nowhere in the file (count=0)', q4Total === 0, `count=${q4Total}`);
-const p = C?.pendingTonyQuote;
-check('pending marker is PENDING_TONY_CONFIRMATION, render:false, points to piece-design §0 Q4, holds no quote',
-  p?.status === 'PENDING_TONY_CONFIRMATION' && p?.render === false && /piece-design\.md §0 Open Question 4/.test(p?.pointer || '') &&
-  !('candidate' in (p || {})) && !/[「」“”]/.test(JSON.stringify(p)));
+// 4. Tony quote: confirmed, verbatim, exactly once, rendered; placeholder gone.
+const phTotal = raw0.split(PLACEHOLDER).length - 1;
+check('placeholder string appears 0 times', phTotal === 0, `count=${phTotal}`);
+check('no PENDING styling/markup left', !/class="pending"|\.pending\b|--pending-|PENDING/.test(raw0));
+const qTotal = raw0.split(TONY_QUOTE).length - 1;
+check('Tony quote appears exactly once in the file (count=1)', qTotal === 1, `count=${qTotal}`);
+const t = C?.tonyQuote;
+check('tonyQuote is TONY_CONFIRMED, confirmation recorded, text verbatim, attribution 托尼亲历',
+  t?.status === 'TONY_CONFIRMED' && t?.confirmation === 'Tony, item 7 e186, 2026-12-02' && t?.text === TONY_QUOTE && t?.attribution === '托尼亲历');
 const rendererSrc = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n');
-check('renderer never reads pendingTonyQuote', !/pendingTonyQuote|candidate/.test(rendererSrc));
+const blockUsed = (C?.part2?.sections || []).some(sec => sec.blocks.some(b => b.type === 'tonyQuote'));
+check('quote is rendered, not hidden (a §2.2 block uses it; renderer emits C.tonyQuote.text; no hide flag)',
+  blockUsed && /esc\(T\.text\)/.test(rendererSrc) && /C\.tonyQuote/.test(rendererSrc) && !('render' in (t || {})) &&
+  !/\.tony-quote[^{]*\{[^}]*(display:\s*none|visibility:\s*hidden|opacity:\s*0)/.test(html));
 
 // 5. Every source entry has a URL and a date (or explicit "undated" + checked date).
 const DATE = /^\d{4}-\d{2}-\d{2}$/;

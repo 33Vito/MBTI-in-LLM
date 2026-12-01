@@ -15,7 +15,7 @@ mkdirSync(shots, { recursive: true });
 const CHROME = process.argv[2] || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const PORT = 9300 + Math.floor(Math.random() * 500);
 const PLACEHOLDER = '[缺 Tony 亲历引语 — 待 Tony 本人确认]';
-const Q4 = '我个人用了Grok';
+const TONY_QUOTE = '「我个人用了Grok Bot后发现自己可以更容易想到哪些事情可以交给AI做，相比只有一个全能的AI的时候那种无从下手的感觉」';
 
 const profile = mkdtempSync(join(tmpdir(), 'mbti-chrome-'));
 const chrome = spawn(CHROME, [
@@ -94,8 +94,12 @@ async function main() {
     const geo = await evalJS('({ sw: document.documentElement.scrollWidth, vw: window.innerWidth, h: document.documentElement.scrollHeight })');
     check('scrollWidth equals viewport', geo.sw === geo.vw, `scrollWidth=${geo.sw} innerWidth=${geo.vw}`);
     const text = await evalJS('document.body.innerText');
-    check('innerText contains placeholder', text.includes(PLACEHOLDER));
-    check('innerText does not contain Q4 sentence', !text.includes(Q4));
+    check('innerText contains the Tony quote exactly once', text.split(TONY_QUOTE).length - 1 === 1);
+    check('innerText does not contain the placeholder', !text.includes(PLACEHOLDER));
+    const tq = await evalJS(`(() => { const el = document.querySelector('.tony-quote .tq-text'); if (!el) return null;
+      const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      return { w: Math.round(r.width), h: Math.round(r.height), display: cs.display, vis: cs.visibility }; })()`);
+    check('Tony quote element visible', !!tq && tq.w > 0 && tq.h > 0 && tq.display !== 'none' && tq.vis === 'visible', JSON.stringify(tq));
     check('cards rendered from JSON', (await evalJS('document.querySelectorAll(".card .sprite").length')) === 4);
     const well = await evalJS('(() => { const r = document.querySelector(".well").getBoundingClientRect(); return r.width + "x" + r.height; })()');
     check('portrait well is 104x104', well === '104x104', well);
@@ -112,6 +116,8 @@ async function main() {
       const items = label.includes('link') ? all.filter(x => x.sel === 'a' && x.color === 'rgb(104, 98, 92)') : pick(sel);
       if (items.length) console.log(`      ${label}: min ${minOf(items)} (${items[0].color} on ${items.find(x => x.ratio === minOf(items)).bg})`);
     }
+    const tqRatios = all.filter(x => /^(blockquote\.tq-text|span\.tq-label|figcaption)/.test(x.sel));
+    check(`Tony quote text contrast >= 4.5 (${tqRatios.map(x => x.sel + ' ' + x.ratio).join(', ')})`, tqRatios.length >= 3 && tqRatios.every(x => x.ratio >= 4.5 && x.opacity === 1));
     console.log(`      lowest text ratio on page: ${minOf(all)} (${all.find(x => x.ratio === minOf(all)).sel})`);
 
     if (width === 1280) {
@@ -119,6 +125,10 @@ async function main() {
     } else {
       await shot(s, 'phone-360-full.png', geo);
       await shot(s, 'phone-360-top.png', { ...geo, h: 1600 });
+      const qy = await evalJS(`Math.max(0, Math.round(document.querySelector('.tony-quote').getBoundingClientRect().top + scrollY - 120))`);
+      const { data } = await s('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: qy, width: 360, height: 900, scale: 1 } });
+      writeFileSync(join(shots, 'phone-360-tony-quote.png'), Buffer.from(data, 'base64'));
+      console.log('      saved shots/phone-360-tony-quote.png');
     }
 
     for (const target of ['agent', 'spec', 'flow']) {

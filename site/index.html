@@ -20,7 +20,6 @@
   --codex-bg: #EBF3EE; --codex-main: #2F3E46; --codex-dark: #1A2429; --codex-accent: #1B8749;
   --tag-fact-bg: #1A1918; --tag-fact-fg: #F6F3EC; --tag-fact-sub: #D8D3C8;
   --tag-joke-bg: #FFF7D6; --tag-joke-fg: #7C4A03; --tag-joke-border: #D98A16;
-  --pending-bg: #FFE9E6; --pending-fg: #8A1C0C; --pending-border: #C62A12;
   --hl-bg: #FFFBEA;
   --font-sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
   --font-mono: "SF Mono", "Cascadia Mono", ui-monospace, Menlo, monospace;
@@ -159,16 +158,15 @@ blockquote.xq { margin: 0 0 16px; padding: 8px 14px; border-left: 3px solid var(
 blockquote.xq p { margin: 0 0 4px; }
 blockquote.xq .tr { font-size: .9rem; }
 
-/* Tony pending slot — must read as "missing", never as a quote */
-.pending {
-  display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start;
-  margin: 18px 0 20px; padding: 14px; background: var(--pending-bg); color: var(--pending-fg);
-  border: 2px dashed var(--pending-border);
-  background-image: repeating-linear-gradient(-45deg, transparent 0 10px, rgba(198,42,18,.06) 10px 20px);
+/* Tony's confirmed quote: an anecdote, styled apart from the white, ink-ruled evidence fences */
+.tony-quote {
+  display: grid; grid-template-columns: 32px 1fr; gap: 14px; align-items: start;
+  margin: 18px 0 22px; padding: 16px 16px 14px; background: var(--grok-bg);
+  border-top: 4px solid var(--grok-main); border-bottom: 1px solid var(--grok-main);
 }
-.pending .flag { font: 800 .72rem/1 var(--font-mono); letter-spacing: .06em; background: var(--pending-border); color: #fff; padding: 3px 6px; display: inline-block; margin-bottom: 6px; }
-.pending .ph { font-weight: 800; font-size: 1.08rem; display: block; line-height: 1.5; }
-.pending .why { display: block; font-size: .82rem; margin-top: 4px; color: #6B2A1F; }
+.tony-quote .tq-label { display: inline-block; font: 700 .72rem/1.4 var(--font-mono); letter-spacing: .05em; color: var(--grok-dark); border: 1px dashed var(--grok-dark); padding: 1px 6px; margin-bottom: 8px; }
+.tony-quote .tq-text { margin: 0; font-size: 1.12rem; font-weight: 700; line-height: 1.75; color: var(--ink-primary); }
+.tony-quote figcaption { margin-top: 6px; font-size: .88rem; color: var(--grok-dark); font-weight: 700; }
 .stamp { display: block; width: 32px; height: 32px; }
 
 /* ---------- Part 3 ---------- */
@@ -300,7 +298,7 @@ blockquote.xq .tr { font-size: .9rem; }
        [[id|label;id2]]  → several citations, optional custom label
        {{id|text}}       → inline link "text" followed by its date
      Undated sources use "date": "undated" and render as "未注日期 · <checked> 查".
-     pendingTonyQuote is a status marker only (no quote text), never rendered.
+     tonyQuote is Tony's confirmed first-person quote (anecdote, not research evidence), rendered in §2.2.
      ====================================================================== -->
 <script type="application/json" id="content">
 {
@@ -309,10 +307,14 @@ blockquote.xq .tr { font-size: .9rem; }
     "checked": "2026-12-02"
   },
 
-  "pendingTonyQuote": {
-    "status": "PENDING_TONY_CONFIRMATION",
-    "render": false,
-    "pointer": "design/piece-design.md §0 Open Question 4 holds the candidate wording; it is deliberately not copied into this file until Tony confirms."
+  "tonyQuote": {
+    "status": "TONY_CONFIRMED",
+    "confirmation": "Tony, item 7 e186, 2026-12-02",
+    "source": "design/piece-design.md:20 (§0 Open Question 4), copied verbatim",
+    "ariaLabel": "托尼亲历引语",
+    "label": "亲历 · 不是研究证据",
+    "text": "「我个人用了Grok Bot后发现自己可以更容易想到哪些事情可以交给AI做，相比只有一个全能的AI的时候那种无从下手的感觉」",
+    "attribution": "托尼亲历"
   },
 
   "sources": {
@@ -512,7 +514,7 @@ blockquote.xq .tr { font-size: .9rem; }
         { "type": "p", "html": "现实里的测试也一样：同属 GPT-6 的 Astra 和 Sol 在不同指令和推理档位下，一个多落 ISTJ、一个多落 INTJ；Moné Note 让同一个 Sonnet 4.5 分别坐进 Claude Code 和 Antigravity，作者觉得前者语气更柔和（单次演示）。[[atCodex|AgentTune;monet]] 所以「性格」更像一块可以调的工程表面，而不是命。" }
       ] },
       { "h": "2.2 从「全能空白框」到「有工位的队友」：为什么拟人化降低派活门槛", "blocks": [
-        { "type": "pending" },
+        { "type": "tonyQuote" },
         { "type": "p", "cls": "scope-intro", "html": "这一节有两层证据，必须分开看：第一层是亲历和编辑假设，回答「为什么想得到该派什么活」，但还没被研究检验；第二层是有对照实验的研究，可它只回答「活已经派下来以后，用多少」。两层不能互相顶替。" },
         { "type": "layer",
           "lab": "第一层 · 亲历与观察",
@@ -541,13 +543,7 @@ blockquote.xq .tr { font-size: .9rem; }
           "translation": "译文：满屏有名有姓的会话，解决的是看得见；解决不了谁来拍板。",
           "by": "stretch" }
       ] }
-    ],
-    "pending": {
-      "ariaLabel": "待确认：Tony 亲历引语缺位",
-      "flag": "PENDING · 未发布",
-      "placeholder": "[缺 Tony 亲历引语 — 待 Tony 本人确认]",
-      "why": "此处预留 Tony 使用 Grok Bot 的亲身体验。原话与发布许可尚未由 Tony 本人确认，确认前不展示任何引语。"
-    }
+    ]
   },
 
   "part3": {
@@ -712,12 +708,14 @@ blockquote.xq .tr { font-size: .9rem; }
     switch (b.type) {
       case 'p':
         return '<p' + (b.cls ? ' class="' + b.cls + '"' : '') + '>' + rich(b.html) + '</p>';
-      case 'pending':
-        return '<div class="pending" role="note" aria-label="' + esc(P.pending.ariaLabel) + '">' +
+      case 'tonyQuote': {
+        var T = C.tonyQuote;
+        return '<figure class="tony-quote" aria-label="' + esc(T.ariaLabel) + '">' +
           '<span class="stamp" data-stamp></span><div>' +
-          '<span class="flag">' + esc(P.pending.flag) + '</span>' +
-          '<span class="ph">' + esc(P.pending.placeholder) + '</span>' +
-          '<span class="why">' + esc(P.pending.why) + '</span></div></div>';
+          '<span class="tq-label">' + esc(T.label) + '</span>' +
+          '<blockquote class="tq-text">' + esc(T.text) + '</blockquote>' +
+          '<figcaption>— ' + esc(T.attribution) + '</figcaption></div></figure>';
+      }
       case 'layer':
         return '<div class="fence"><span class="lab">' + esc(b.lab) + '</span>' +
           '<h4>' + esc(b.h) + (b.badge ? '<span class="unv">' + esc(b.badge) + '</span>' : '') + '</h4>' +
