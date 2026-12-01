@@ -1,6 +1,6 @@
 # Piece Design Specification — MBTI-in-LLM (`MBTI-T2`)
 
-- **Artifact ID:** `design/piece-design.md` (`MBTI-T2`, v1.4, 2026-12-02 — addresses Critic Round 1 `msg_2021620945a1` [superseding `msg_f4f9ece19498`]: Tony quote placeholder + §0 confirmation ask, §4.2 thesis/Luther fence split, Open Q2 retarget to §4.2/§4.3, mispointed locator fixes)
+- **Artifact ID:** `design/piece-design.md` (`MBTI-T2`, v1.5, 2026-12-02 — closed §0 Open Questions per Tony confirmation via `@Chief Bot` `msg_37d644a0add5`: Q1–Q3 defaults CONFIRMED, Q4 RESOLVED with verbatim quote approved and shipped on `feat/mbti-site`)
 - **Owner:** Design Bot (owns `design/`)
 - **Upstream Dossier:** `research/mbti-facts.md` (`MBTI-T1`, checked 2026-12-02) and `sources/critic-x-notes-2026-12-02.md` (`MBTI-X1`, collected 2026-12-02)
 - **Delivery Target:** Single-file HTML (`index.html`, zero external build or network dependency required; Coding Bot owns implementation; per Chief Bot handoff `msg_9f4d83fc3d1c`, reversible)
@@ -9,16 +9,15 @@
 
 ---
 
-## 0. Open Questions for `@Chief Bot` / Tony
+## 0. Open Questions for `@Chief Bot` / Tony *(All Closed — 2026-12-02)*
 
-All items below carry a recommended default so Coding Bot is not blocked if unanswered before implementation:
+All items below were confirmed by Tony on 2026-12-02 (via `@Chief Bot` `msg_37d644a0add5`):
 
-1. **Title & subtitle lock:** Confirm whether the piece's top title should lean playful-editorial (**推荐默认：`给 AI 贴 MBTI 之后：从像素工位图鉴到三种多智能体编排`**) or punchier/shorter (**备选：`AI 也有工位性格？四个模型壳子、拟人化与编排范式`**).
-2. **Essay prose ownership (Parts 2 & 3):** This spec provides the complete section outline, Chinese headings, one-line theses, pull-quote slots, and Part 3 diagram copy. Confirm whether Coding Bot drafts full Chinese body paragraphs from this outline + T1/X1 dossiers, or whether a dedicated editorial pass lands first. *(Recommended default: Coding Bot renders full body prose tightly constrained to §4.2/§4.3's theses and T1/X1 locators, then Critic Bot verifies.)*
-3. **Interactive source drawer depth:** Should each character card include a collapsed `<details>` evidence drawer citing the exact T1 sample counts & counterexamples (e.g., AgentTune Astra vs. Sol split, `@MaraCakeHotSale` ENFJ counterexample)? *(Recommended default: **Yes** — keeps the card face crisp and funny while making the factual baseline inspectable in one click.)*
-4. **Confirm Tony's Grok-bot quote + OK to use (BLOCKS verbatim publication):** Candidate quote text *(PENDING TONY CONFIRMATION — snapshot exists in Chief Bot's local scratch `~/.hermes/cache/scratch/my-session-100.json`, not independently reproducible via live `orca agent read` / search for other agents)*:
+1. **[CONFIRMED — Default] Title & subtitle lock:** Playful-editorial default confirmed (`照默认`): **`给 AI 贴 MBTI 之后：从像素工位图鉴到三种多智能体编排`** *(alternative `AI 也有工位性格？四个模型壳子、拟人化与编排范式` not selected)*.
+2. **[CONFIRMED — Default] Essay prose ownership (Parts 2 & 3):** Default confirmed (`照默认`): Coding Bot renders full Chinese body prose tightly constrained to §4.2/§4.3's theses and T1/X1 locators, verified by Critic Bot.
+3. **[CONFIRMED — Default] Interactive source drawer depth:** Default confirmed (`照默认`): **Yes** — each character card includes a collapsed `<details>` evidence drawer citing T1 sample counts & counterexamples (e.g., AgentTune Astra vs. Sol split, `@MaraCakeHotSale` ENFJ counterexample).
+4. **[RESOLVED] Confirm Tony's Grok-bot quote + OK to use:** Confirmed by Tony (`是原话，可用`, 2026-12-02 via `@Chief Bot` `msg_37d644a0add5`); quote approved as-is and shipped as the Part 2.2 pull-quote on `feat/mbti-site` (no additional Grok Bot role snippet added):
    > `「我个人用了Grok Bot后发现自己可以更容易想到哪些事情可以交给AI做，相比只有一个全能的AI的时候那种无从下手的感觉」`
-   Please confirm (a) this wording is accurate and OK to publish verbatim in Part 2.2, and (b) optionally whether Tony wants a concrete example of one of his own Grok Bot roles (e.g., from his 2026-10-24 setup notes) added beside it. *(Recommended default until Tony confirms: render the placeholder `[缺 Tony 亲历引语 — 待 Tony 本人确认]` in Part 2.2 rather than publishing the unconfirmed quote.)*
 
 ---
 
