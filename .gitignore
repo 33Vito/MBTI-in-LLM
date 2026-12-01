@@ -1,0 +1,17 @@
+# Arena candidates and scratch work (not part of the published piece)
+arena/
+scratch/
+tmp/
+*.tmp
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
