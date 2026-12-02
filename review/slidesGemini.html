@@ -1,0 +1,1930 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  MBTI-in-LLM — ITEM17-SLIDES (Gemini / Antigravity pane entry)
+  File: review/slidesGemini.html
+  Self-contained offline HTML slide deck (zero external requests, works from file://).
+  Grounding: research/mbti-facts.md (checked 2026-12-02), design/piece-design.md (v1.5).
+  Inspiration credits (adapted freely from the 4 fleet bots' v2 ideas):
+  - @Coding Bot: 3-round split-flap letter flip + drift meter, Harness-Swap toy, single JSON data block.
+  - @Research Bot: "先押再翻牌" audience prediction toggle, Round 2 "同时改了语言和问法" badge + collapsible CN translation, Round 3 "今天不写代码" off-duty tag.
+  - @Critic Bot: immutable rectangular 社区标签 control baseline, tilted 我们的玩梗 sticker physics, "第二意见" boundary-policing interrupt stamp.
+  - @Design Bot: 16x16 pixel sprite blueprints, Round 3 SVG harness-prop detach visual, 3 distinct provenance stamps (charcoal / teal / tilted yellow), "这个活派给谁" dispatch playground, hybrid stack parcel relay.
+  HOW TO DROP IN TONY'S REAL 3-ROUND TRANSCRIPTS:
+  Edit the <script type="application/json" id="deck-data"> block near the bottom of this file.
+  Replace any `null` / `"未收录"` field inside `transcripts` and `tonyImpressions` — the UI renders automatically without layout changes.
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>给 AI 贴 MBTI 之后 — Orca/Herdr 四分屏演示 Deck (Gemini 版)</title>
+<style>
+:root {
+  /* Workspace Dark Chrome (Orca / Herdr vibe) */
+  --ws-bg: #111318;
+  --ws-chrome: #181B22;
+  --ws-panel: #1D212B;
+  --ws-panel-alt: #232836;
+  --ws-border: #2E3445;
+  --ws-border-hi: #454E66;
+  --ws-text: #EAECEF;
+  --ws-muted: #9BA3B5;
+  --ws-dim: #6C7589;
+
+  /* Editorial Paper (Part 2 & 3 warmth) */
+  --paper-bg: #F6F3EC;
+  --paper-surface: #FFFFFF;
+  --paper-subtle: #EDE8DD;
+  --paper-ink: #1A1918;
+  --paper-sec: #57534E;
+  --paper-border: #D6D1C7;
+
+  /* Character Accents */
+  --grok-bg: #FFF1E0;   --grok-main: #E04F2E;  --grok-dark: #8C2711;  --grok-accent: #F5B700; --grok-glow: rgba(224,79,46,.18);
+  --gemini-bg: #EAF4FF; --gemini-main: #3B82F6;--gemini-dark: #163B8A;--gemini-accent: #00C2D1; --gemini-glow: rgba(59,130,246,.18);
+  --claude-bg: #FBF0E6; --claude-main: #D4744F;--claude-dark: #75341B;--claude-accent: #E89B78; --claude-glow: rgba(212,116,79,.18);
+  --codex-bg: #EBF3EE;  --codex-main: #34D399; --codex-dark: #1A2429; --codex-accent: #1F9D55; --codex-glow: rgba(52,211,153,.16);
+
+  /* Epistemological Stamps (3 strictly separated visual objects) */
+  --stamp-fact-bg: #1A1918;   --stamp-fact-fg: #F6F3EC;  --stamp-fact-border: #52525B;
+  --stamp-self-bg: #0F3D3E;   --stamp-self-fg: #CCFBF1;  --stamp-self-border: #14B8A6;
+  --stamp-joke-bg: #FFF7D6;   --stamp-joke-fg: #7C4A03;  --stamp-joke-border: #D98A16;
+
+  /* Offline-safe Fonts */
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Cascadia Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%;
+  background: var(--ws-bg); color: var(--ws-text);
+  font: 400 15px/1.6 var(--font-sans);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: #7DD3FC; text-decoration: underline; text-underline-offset: 3px; }
+a:hover { color: #BAE6FD; }
+button {
+  font: inherit; color: inherit; background: none; border: none; cursor: pointer;
+}
+button:focus-visible, a:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--gemini-main); outline-offset: 2px;
+}
+.mono { font-family: var(--font-mono); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ===================== APP SHELL (Orca / Herdr Chrome) ===================== */
+.app {
+  display: grid;
+  grid-template-rows: 42px 1fr 44px;
+  width: 100vw; height: 100vh;
+}
+
+/* Top Window Bar */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px;
+  background: var(--ws-chrome);
+  border-bottom: 1px solid var(--ws-border);
+  user-select: none;
+  gap: 12px;
+}
+.topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.traffic { display: flex; gap: 6px; }
+.traffic span { width: 11px; height: 11px; border-radius: 50%; display: block; }
+.traffic .r { background: #FF5F56; }
+.traffic .y { background: #FFBD2E; }
+.traffic .g { background: #27C93F; }
+.ws-crumb {
+  font: 600 12px/1 var(--font-mono);
+  color: var(--ws-muted);
+  display: flex; align-items: center; gap: 6px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ws-crumb .pill {
+  background: rgba(59,130,246,.16); color: #93C5FD;
+  border: 1px solid rgba(59,130,246,.35);
+  padding: 3px 7px; border-radius: 999px; font-size: 11px;
+}
+.topbar-center {
+  display: flex; align-items: center; gap: 6px;
+  font: 600 12px/1 var(--font-mono); color: var(--ws-muted);
+}
+.topbar-right { display: flex; align-items: center; gap: 6px; }
+.tb-btn {
+  font: 600 11.5px/1 var(--font-mono);
+  padding: 5px 9px; border-radius: 6px;
+  background: var(--ws-panel); border: 1px solid var(--ws-border);
+  color: var(--ws-muted);
+  transition: background .12s, color .12s, border-color .12s;
+}
+.tb-btn:hover, .tb-btn[aria-pressed="true"] {
+  background: var(--ws-panel-alt); color: var(--ws-text); border-color: var(--ws-border-hi);
+}
+.tb-btn[aria-pressed="true"] { border-color: var(--gemini-main); color: #93C5FD; }
+
+/* Slide Stage */
+.stage {
+  position: relative;
+  overflow: hidden;
+  background: var(--ws-bg);
+}
+.slide {
+  position: absolute; inset: 0;
+  display: none;
+  flex-direction: column;
+  padding: 18px 24px 16px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.slide.active { display: flex; animation: slideIn .18s ease-out; }
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Paper Theme Slides (Part 2 & 3 transition) */
+.slide--paper {
+  background: var(--paper-bg);
+  color: var(--paper-ink);
+}
+.slide--paper a { color: #1D4ED8; }
+.slide--paper .slide-kicker { color: var(--paper-sec); }
+.slide--paper .slide-sub { color: var(--paper-sec); }
+
+/* Slide Header */
+.slide-head {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+  flex-shrink: 0;
+}
+.slide-kicker {
+  font: 700 11px/1.2 var(--font-mono);
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--ws-dim); margin: 0 0 4px;
+}
+.slide-title {
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  font-weight: 800; line-height: 1.25; margin: 0;
+  letter-spacing: -.01em;
+}
+.slide-sub {
+  font-size: 13.5px; color: var(--ws-muted); margin: 4px 0 0; max-width: 72ch;
+}
+
+/* Bottom Presenter Bar */
+.bottombar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px;
+  background: var(--ws-chrome);
+  border-top: 1px solid var(--ws-border);
+  position: relative;
+  user-select: none;
+}
+.progress-track {
+  position: absolute; top: -2px; left: 0; right: 0; height: 2px;
+  background: var(--ws-border);
+}
+.progress-fill {
+  height: 100%; background: linear-gradient(90deg, var(--grok-main), var(--gemini-main), var(--claude-main), var(--codex-main));
+  width: 11%; transition: width .2s ease;
+}
+.nav-group { display: flex; align-items: center; gap: 8px; }
+.nav-btn {
+  padding: 5px 12px; border-radius: 6px;
+  background: var(--ws-panel); border: 1px solid var(--ws-border);
+  font: 600 12px/1 var(--font-mono); color: var(--ws-text);
+}
+.nav-btn:hover:not(:disabled) { border-color: var(--ws-border-hi); background: var(--ws-panel-alt); }
+.nav-btn:disabled { opacity: .35; cursor: not-allowed; }
+.slide-counter {
+  font: 700 12.5px/1 var(--font-mono); color: var(--ws-text);
+  min-width: 64px; text-align: center;
+}
+.dots { display: flex; gap: 5px; align-items: center; }
+.dot {
+  width: 8px; height: 8px; border-radius: 999px;
+  background: var(--ws-border-hi); padding: 0;
+  transition: width .16s ease, background .16s ease;
+}
+.dot.active { width: 22px; background: var(--gemini-main); }
+.kbd-hint {
+  font: 500 11px/1 var(--font-mono); color: var(--ws-dim);
+  display: flex; gap: 10px; align-items: center;
+}
+.kbd-hint kbd {
+  background: var(--ws-panel); border: 1px solid var(--ws-border);
+  padding: 2px 5px; border-radius: 4px; color: var(--ws-muted);
+}
+
+/* ===================== EPISTEMOLOGY STAMPS ===================== */
+.stamp-fact {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--stamp-fact-bg); color: var(--stamp-fact-fg);
+  border: 1px solid var(--stamp-fact-border);
+  padding: 3px 8px; border-radius: 3px;
+  font: 700 11.5px/1.3 var(--font-mono);
+}
+.stamp-self {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--stamp-self-bg); color: var(--stamp-self-fg);
+  border: 1px solid var(--stamp-self-border);
+  padding: 3px 8px; border-radius: 4px;
+  font: 700 11.5px/1.3 var(--font-mono);
+}
+.stamp-joke {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--stamp-joke-bg); color: var(--stamp-joke-fg);
+  border: 2px dashed var(--stamp-joke-border);
+  padding: 2px 8px; border-radius: 4px;
+  font: 700 11.5px/1.3 var(--font-sans);
+  transform: rotate(-2deg);
+  transition: transform .15s ease;
+}
+.stamp-joke:hover { transform: rotate(1.5deg) scale(1.03); }
+.stamp-unrecorded {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: rgba(245, 158, 11, .12); color: #FCD34D;
+  border: 1px dashed rgba(245, 158, 11, .55);
+  padding: 2px 7px; border-radius: 4px;
+  font: 700 11px/1.3 var(--font-mono);
+}
+.slide--paper .stamp-unrecorded {
+  background: #FEF3C7; color: #92400E; border-color: #D97706;
+}
+
+/* ===================== PIXEL SPRITES ===================== */
+.sprite-well {
+  width: 64px; height: 64px; flex-shrink: 0;
+  border-radius: 8px; border: 2px solid #1A1918;
+  display: grid; place-items: center; position: relative;
+  background: var(--c-bg);
+}
+.sprite-svg {
+  width: 56px; height: 56px; display: block; image-rendering: pixelated;
+  transition: transform .2s ease;
+}
+.sprite-svg .pose-active { display: none; }
+.pane:hover .sprite-svg .pose-active,
+.pane:focus-within .sprite-svg .pose-active { display: inline; }
+.pane:hover .sprite-svg .pose-idle,
+.pane:focus-within .sprite-svg .pose-idle { display: none; }
+/* Round 3 harness ablation: detach/dim prop */
+.pane.harness-off .sprite-svg .harness-prop {
+  opacity: .22; transform: translate(2px, -2px);
+}
+.prop-chip {
+  position: absolute; right: -6px; bottom: -6px;
+  width: 20px; height: 20px; background: #fff;
+  border: 2px solid #1A1918; border-radius: 4px; padding: 1px;
+}
+
+/* ===================== 4-PANE ORCA/HERDR WORKSPACE ===================== */
+.four-panes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+}
+.pane {
+  --c-bg: #FFF1E0; --c-main: #E04F2E; --c-glow: rgba(224,79,46,.18);
+  background: var(--ws-panel);
+  border: 1px solid var(--ws-border);
+  border-radius: var(--radius-md);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.pane--grok   { --c-bg: var(--grok-bg);   --c-main: var(--grok-main);   --c-glow: var(--grok-glow); }
+.pane--gemini { --c-bg: var(--gemini-bg); --c-main: var(--gemini-main); --c-glow: var(--gemini-glow); }
+.pane--claude { --c-bg: var(--claude-bg); --c-main: var(--claude-main); --c-glow: var(--claude-glow); }
+.pane--codex  { --c-bg: var(--codex-bg);  --c-main: var(--codex-main);  --c-glow: var(--codex-glow); }
+.pane:hover, .pane.is-focused {
+  border-color: var(--c-main);
+  box-shadow: 0 0 0 1px var(--c-main), 0 8px 24px -8px var(--c-glow);
+}
+.pane-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 11px;
+  background: rgba(0,0,0,.28);
+  border-bottom: 1px solid var(--ws-border);
+  gap: 8px;
+  flex-shrink: 0;
+}
+.pane-id {
+  display: flex; align-items: center; gap: 7px; min-width: 0;
+  font: 700 12px/1.2 var(--font-mono);
+}
+.pane-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--c-main); box-shadow: 0 0 8px var(--c-main);
+  flex-shrink: 0;
+}
+.pane-harness {
+  font: 500 11px/1 var(--font-mono); color: var(--ws-muted);
+  background: rgba(255,255,255,.06); padding: 2px 6px; border-radius: 4px;
+  white-space: nowrap;
+}
+.pane-body {
+  padding: 11px 13px;
+  display: flex; flex-direction: column; gap: 8px;
+  flex: 1; overflow-y: auto; min-height: 0;
+}
+
+/* ===================== SLIDE 1: COVER ===================== */
+.cover-grid {
+  display: grid; grid-template-columns: 1.05fr 1.15fr; gap: 22px;
+  flex: 1; align-items: center; min-height: 0;
+}
+.cover-left h1 {
+  font-size: clamp(1.9rem, 3.4vw, 2.75rem);
+  font-weight: 900; line-height: 1.18; margin: 10px 0 12px;
+  letter-spacing: -.02em;
+}
+.cover-left h1 span {
+  background: linear-gradient(90deg, #FF855E, #60A5FA, #E89B78, #34D399);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.cover-dek {
+  font-size: 15px; color: var(--ws-muted); line-height: 1.75; margin: 0 0 16px;
+}
+.cover-legend {
+  display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px;
+  padding: 12px; border-radius: var(--radius-md);
+  background: var(--ws-panel); border: 1px solid var(--ws-border);
+}
+.cover-legend-row {
+  display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ws-muted); width: 100%;
+}
+.cover-cta {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 18px; border-radius: 8px;
+  background: var(--gemini-main); color: #fff; font-weight: 700; font-size: 14px;
+}
+.cover-cta:hover { filter: brightness(1.1); }
+.cover-mini-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+}
+.cover-mini-pane {
+  background: var(--ws-panel); border: 1px solid var(--ws-border);
+  border-radius: var(--radius-md); padding: 12px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.cover-mini-top { display: flex; align-items: center; gap: 10px; }
+.cover-mini-name { font-weight: 800; font-size: 14px; }
+.cover-mini-role { font: 600 11px/1.3 var(--font-mono); color: var(--ws-muted); }
+.cover-mini-term {
+  font: 500 11.5px/1.5 var(--font-mono); color: #A7F3D0;
+  background: rgba(0,0,0,.35); padding: 7px 9px; border-radius: 6px;
+  border-left: 2px solid var(--c-main);
+}
+
+/* ===================== SLIDE 2: BASELINE CARDS ===================== */
+.pane-hero { display: flex; gap: 11px; align-items: flex-start; }
+.pane-nick { font-size: 15px; font-weight: 800; margin: 0; line-height: 1.3; }
+.pane-quote { font-size: 12.5px; color: var(--ws-muted); margin: 4px 0 0; line-height: 1.5; }
+.split-rows {
+  display: grid; grid-template-columns: auto 1fr; gap: 4px 8px;
+  font-size: 12px; background: rgba(0,0,0,.22); padding: 7px 9px; border-radius: 6px;
+}
+.split-rows dt { font: 700 11px/1.5 var(--font-mono); color: var(--ws-dim); white-space: nowrap; }
+.split-rows dd { margin: 0; color: var(--ws-text); }
+.duo-foot {
+  display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11.5px; color: var(--ws-muted);
+}
+.duo-foot .up::before { content: "▲ "; color: #34D399; font-weight: 700; }
+.duo-foot .down::before { content: "▼ "; color: #FB7185; font-weight: 700; }
+.ev-drawer {
+  margin-top: auto; border-top: 1px dashed var(--ws-border); padding-top: 6px;
+  font-size: 11.5px; color: var(--ws-muted);
+}
+.ev-drawer summary {
+  cursor: pointer; font: 600 11px/1.4 var(--font-mono); color: var(--ws-dim);
+}
+.ev-drawer p { margin: 5px 0 0; line-height: 1.55; }
+
+/* ===================== SLIDE 3: 3-ROUND INTERROGATION ===================== */
+.round-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px; margin-bottom: 10px;
+  padding: 8px 12px; border-radius: var(--radius-md);
+  background: var(--ws-chrome); border: 1px solid var(--ws-border);
+  flex-shrink: 0;
+}
+.round-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.round-tab {
+  padding: 6px 12px; border-radius: 6px;
+  font: 700 12px/1.2 var(--font-sans);
+  background: var(--ws-panel); border: 1px solid var(--ws-border); color: var(--ws-muted);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.round-tab.active {
+  background: var(--gemini-main); border-color: var(--gemini-main); color: #fff;
+}
+.round-tab .rk {
+  font: 700 10px/1 var(--font-mono); opacity: .8;
+  background: rgba(0,0,0,.22); padding: 2px 4px; border-radius: 3px;
+}
+.round-actions { display: flex; align-items: center; gap: 8px; }
+.round-prompt-bar {
+  margin-bottom: 10px; padding: 8px 12px; border-radius: var(--radius-sm);
+  background: rgba(59,130,246,.08); border: 1px solid rgba(59,130,246,.28);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 12.5px; flex-shrink: 0;
+}
+.flap-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.flaps { display: flex; gap: 4px; }
+.flap {
+  width: 28px; height: 34px; border-radius: 5px;
+  background: #0B0D12; border: 1px solid var(--ws-border-hi);
+  display: grid; place-items: center;
+  font: 800 17px/1 var(--font-mono); color: #F8FAFC;
+  position: relative;
+  box-shadow: inset 0 -1px 0 rgba(255,255,255,.08);
+}
+.flap::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px;
+  background: rgba(255,255,255,.12);
+}
+.flap.changed { border-color: #F59E0B; color: #FCD34D; }
+.flap.empty { color: var(--ws-dim); }
+.flap.flip-anim { animation: flapFlip .28s ease; }
+@keyframes flapFlip {
+  0% { transform: scaleY(1); }
+  45% { transform: scaleY(.12); }
+  100% { transform: scaleY(1); }
+}
+.terminal-slot {
+  background: #0D1017; border: 1px solid var(--ws-border);
+  border-radius: 6px; padding: 8px 10px;
+  font: 500 12px/1.55 var(--font-mono);
+  color: #D1D5DB; flex: 1;
+}
+.terminal-slot .t-prompt { color: var(--ws-dim); font-size: 11px; margin-bottom: 4px; }
+.terminal-slot .t-empty { color: #FCD34D; font-style: italic; }
+.bet-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  font-size: 11px; color: var(--ws-muted);
+}
+.bet-btn {
+  padding: 2px 7px; border-radius: 4px; font: 600 11px/1.3 var(--font-sans);
+  border: 1px solid var(--ws-border-hi); background: rgba(255,255,255,.04);
+}
+.bet-btn.picked { background: rgba(20,184,166,.22); border-color: #14B8A6; color: #99F6E4; }
+
+/* ===================== SLIDE 4: TONY IMPRESSIONS ===================== */
+.impr-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  flex: 1; min-height: 0;
+}
+.impr-col {
+  background: var(--ws-panel); border: 1px solid var(--ws-border);
+  border-radius: var(--radius-md); padding: 12px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.impr-box {
+  flex: 1; border: 1px dashed var(--ws-border-hi); border-radius: 8px;
+  padding: 10px; background: rgba(0,0,0,.22);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.critic-bar {
+  margin-top: 12px; padding: 10px 14px; border-radius: var(--radius-md);
+  background: rgba(245,158,11,.08); border: 1px solid rgba(245,158,11,.4);
+  display: flex; align-items: center; gap: 12px; font-size: 13px; flex-shrink: 0;
+}
+.critic-badge {
+  background: #F59E0B; color: #1A1918; font: 800 11px/1 var(--font-mono);
+  padding: 5px 8px; border-radius: 4px; white-space: nowrap;
+}
+
+/* ===================== SLIDE 5: HARNESS SWAP TOY ===================== */
+.swap-layout {
+  display: grid; grid-template-columns: 1.15fr .85fr; gap: 16px; flex: 1; min-height: 0;
+}
+.swap-stage {
+  background: var(--ws-panel); border: 1px solid var(--ws-border);
+  border-radius: var(--radius-md); padding: 16px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.swap-pickers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.picker-group h4 { margin: 0 0 8px; font: 700 12px/1 var(--font-mono); color: var(--ws-muted); }
+.chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.pick-chip {
+  padding: 7px 11px; border-radius: 6px; font: 700 12.5px/1 var(--font-mono);
+  background: var(--ws-chrome); border: 1px solid var(--ws-border-hi); color: var(--ws-muted);
+}
+.pick-chip.active { background: var(--gemini-main); border-color: var(--gemini-main); color: #fff; }
+.swap-result {
+  flex: 1; background: #0D1017; border: 1px solid var(--ws-border-hi);
+  border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+}
+.evidence-stack { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+.ev-card {
+  background: var(--ws-panel); border: 1px solid var(--ws-border);
+  border-left: 3px solid var(--gemini-main); border-radius: 8px; padding: 11px 13px;
+  font-size: 12.5px; line-height: 1.6;
+}
+.ev-card strong { display: block; margin-bottom: 3px; font-size: 13px; }
+
+/* ===================== SLIDE 6: PAPER ESSAY (DELEGATION) ===================== */
+.paper-grid {
+  display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px; flex: 1; min-height: 0;
+}
+.pullquote {
+  background: var(--paper-surface); border: 2px solid var(--paper-ink);
+  box-shadow: 5px 5px 0 var(--paper-ink);
+  padding: 16px 18px; border-radius: 4px; margin: 0 0 14px;
+}
+.pullquote blockquote {
+  margin: 0 0 8px; font-size: 16.5px; font-weight: 700; line-height: 1.6;
+}
+.pullquote cite { font: 600 11.5px/1.4 var(--font-mono); color: var(--paper-sec); font-style: normal; }
+.paper-card {
+  background: var(--paper-surface); border: 1px solid var(--paper-border);
+  border-radius: 8px; padding: 14px 16px; margin-bottom: 12px;
+}
+.paper-card h3 { margin: 0 0 6px; font-size: 15px; }
+.paper-card p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--paper-sec); }
+.stack-layers { display: flex; flex-direction: column; gap: 8px; }
+.layer-pill {
+  background: var(--paper-surface); border: 1px solid var(--paper-ink);
+  padding: 10px 12px; border-radius: 6px;
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+}
+.layer-pill .l-code { font: 700 12px/1 var(--font-mono); color: #163B8A; }
+.layer-pill .l-desc { font-size: 12.5px; color: var(--paper-sec); }
+
+/* ===================== SLIDE 7: MULTI-AGENT DEV EXPERIENCE ===================== */
+.dispatch-layout {
+  display: grid; grid-template-columns: 1.2fr .8fr; gap: 16px; flex: 1; min-height: 0;
+}
+.ticket-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.ticket-chip {
+  padding: 8px 12px; border-radius: 999px;
+  background: var(--paper-surface); border: 2px solid var(--paper-ink);
+  font-weight: 700; font-size: 12.5px;
+  box-shadow: 2px 2px 0 var(--paper-ink);
+}
+.ticket-chip.active { background: #1A1918; color: #F6F3EC; }
+.dispatch-quad {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+}
+.d-card {
+  background: var(--paper-surface); border: 2px solid var(--paper-border);
+  border-radius: 8px; padding: 10px 12px; transition: border-color .15s, box-shadow .15s;
+}
+.d-card.winner {
+  border-color: var(--paper-ink); box-shadow: 4px 4px 0 var(--paper-ink); background: #FFFBEA;
+}
+.d-card .d-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 13px; margin-bottom: 5px; }
+.d-card .d-bubble { font-size: 12.5px; color: var(--paper-sec); margin: 0; line-height: 1.5; }
+.guardrail-box {
+  background: #FFF7ED; border: 1px solid #FDBA74; border-radius: 8px;
+  padding: 12px 14px; font-size: 12.5px; line-height: 1.65; color: #7C2D12;
+}
+
+/* ===================== SLIDE 8: 3 ORCHESTRATION PARADIGMS ===================== */
+.paradigm-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+  margin-bottom: 12px;
+}
+.p-card {
+  background: var(--paper-surface); border: 2px solid var(--paper-border);
+  border-radius: 10px; padding: 13px 14px;
+  display: flex; flex-direction: column; gap: 6px;
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.p-card.lit {
+  border-color: var(--paper-ink); box-shadow: 4px 4px 0 var(--paper-ink); transform: translateY(-2px);
+}
+.p-card h3 { margin: 0; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+.p-card .p-tools { font: 700 11.5px/1.3 var(--font-mono); color: #163B8A; }
+.p-card p { margin: 0; font-size: 12.5px; color: var(--paper-sec); line-height: 1.55; }
+.p-card .p-fit { margin-top: auto; padding-top: 6px; border-top: 1px dashed var(--paper-border); font-size: 12px; font-weight: 700; }
+.hybrid-box {
+  background: var(--paper-surface); border: 1px solid var(--paper-ink);
+  border-radius: 10px; padding: 12px 14px; flex: 1; display: flex; flex-direction: column; gap: 10px;
+}
+.hybrid-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.h-tab {
+  padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 700;
+  border: 1px solid var(--paper-border); background: var(--paper-subtle); color: var(--paper-ink);
+}
+.h-tab.active { background: var(--paper-ink); color: var(--paper-bg); border-color: var(--paper-ink); }
+.relay-track {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 10px; background: var(--paper-bg); border-radius: 8px;
+}
+.relay-node {
+  padding: 6px 10px; border-radius: 6px; font: 700 12px/1.3 var(--font-mono);
+  background: var(--paper-surface); border: 1.5px solid var(--paper-ink);
+}
+.relay-node.gate {
+  background: #FEF3C7; border-color: #D97706; color: #92400E;
+}
+.relay-arrow { font: 800 14px/1 var(--font-mono); color: var(--paper-sec); }
+
+/* ===================== SLIDE 9: CLOSING & LEDGER ===================== */
+.closing-banner {
+  background: #1A1918; color: #F6F3EC; border-radius: 10px;
+  padding: 18px 22px; margin-bottom: 14px;
+}
+.closing-banner h2 { margin: 0 0 6px; font-size: clamp(1.15rem, 2vw, 1.5rem); line-height: 1.45; }
+.closing-banner p { margin: 0; font-size: 13px; color: #D6D1C7; }
+.ledger-wrap {
+  flex: 1; overflow-y: auto; background: var(--paper-surface);
+  border: 1px solid var(--paper-border); border-radius: 8px; padding: 10px 14px;
+}
+.ledger-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.ledger-table th, .ledger-table td {
+  text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--paper-subtle); vertical-align: top;
+}
+.ledger-table th { font: 700 11px/1.3 var(--font-mono); color: var(--paper-sec); }
+
+/* ===================== OVERLAYS (Overview Grid + Presenter Notes + Schema) ===================== */
+.overlay {
+  position: fixed; inset: 42px 0 44px 0;
+  background: rgba(11, 13, 18, .94);
+  z-index: 40; display: none; padding: 20px 26px; overflow-y: auto;
+}
+.overlay.open { display: block; }
+.ov-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px;
+}
+.ov-card {
+  background: var(--ws-panel); border: 1px solid var(--ws-border);
+  border-radius: 8px; padding: 12px; text-align: left;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.ov-card.current { border-color: var(--gemini-main); box-shadow: 0 0 0 1px var(--gemini-main); }
+.ov-card:hover { background: var(--ws-panel-alt); }
+.notes-drawer {
+  position: fixed; right: 14px; bottom: 54px; width: min(440px, calc(100vw - 28px));
+  max-height: 46vh; overflow-y: auto;
+  background: #181B22; color: #EAECEF;
+  border: 1px solid var(--gemini-main); border-radius: 10px;
+  padding: 12px 14px; z-index: 35; display: none;
+  box-shadow: 0 12px 32px rgba(0,0,0,.55);
+  font-size: 13px; line-height: 1.65;
+}
+.notes-drawer.open { display: block; }
+.notes-drawer h4 { margin: 0 0 6px; font: 700 11.5px/1 var(--font-mono); color: #93C5FD; }
+.schema-pre {
+  background: #0D1017; color: #A7F3D0; border: 1px solid var(--ws-border);
+  border-radius: 8px; padding: 12px; font: 500 11.5px/1.5 var(--font-mono);
+  overflow-x: auto; white-space: pre;
+}
+
+/* ===================== RESPONSIVE & REDUCED MOTION ===================== */
+@media (max-width: 960px) {
+  .cover-grid, .swap-layout, .paper-grid, .dispatch-layout { grid-template-columns: 1fr; }
+  .four-panes { grid-template-columns: 1fr; grid-template-rows: auto; }
+  .impr-grid, .paradigm-grid { grid-template-columns: 1fr; }
+  .kbd-hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide.active, .flap.flip-anim { animation: none; }
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <!-- TOP ORCA/HERDR CHROME -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="traffic" aria-hidden="true"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+      <div class="ws-crumb">
+        <span>Orca × Herdr</span><span>/</span><span>MBTI-in-LLM</span>
+        <span class="pill">4-PANE DECK · GEMINI EDITION</span>
+      </div>
+    </div>
+    <div class="topbar-center" id="topbar-section">PART 0 · OPENING</div>
+    <div class="topbar-right">
+      <button class="tb-btn" id="btn-overview" type="button" aria-pressed="false" title="幻灯片总览 (G)">⊞ 总览 [G]</button>
+      <button class="tb-btn" id="btn-notes" type="button" aria-pressed="false" title="演讲者备注 (N)">✎ 备注 [N]</button>
+      <button class="tb-btn" id="btn-schema" type="button" aria-pressed="false" title="查看三轮实录 JSON 槽位">{} 实录槽位</button>
+    </div>
+  </header>
+
+  <!-- MAIN SLIDE STAGE -->
+  <main class="stage" id="stage" aria-live="polite">
+    <noscript>
+      <div style="padding:24px;color:#EAECEF;font-family:sans-serif">
+        <h1>给 AI 贴 MBTI 之后 — 离线演示 Deck</h1>
+        <p>本演示为单文件离线 HTML 幻灯片，需要启用 JavaScript 渲染交互式四分屏与键盘翻页。所有社区标签均附带 <code>research/mbti-facts.md</code>（checked 2026-12-02）出处，Tony 三轮实录当前标为「未收录」。</p>
+      </div>
+    </noscript>
+  </main>
+
+  <!-- BOTTOM PRESENTER BAR -->
+  <footer class="bottombar">
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="nav-group">
+      <button class="nav-btn" id="btn-prev" type="button" aria-label="上一页">← Prev</button>
+      <span class="slide-counter num" id="slide-counter">01 / 09</span>
+      <button class="nav-btn" id="btn-next" type="button" aria-label="下一页">Next →</button>
+    </div>
+    <div class="dots" id="dots" role="tablist" aria-label="幻灯片导航"></div>
+    <div class="kbd-hint">
+      <span><kbd>←</kbd><kbd>→</kbd> 翻页</span>
+      <span><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd> 切三轮</span>
+      <span><kbd>G</kbd> 总览</span>
+      <span><kbd>N</kbd> 备注</span>
+    </div>
+  </footer>
+</div>
+
+<!-- OVERLAYS -->
+<div class="overlay" id="overlay-grid" role="dialog" aria-label="幻灯片总览">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <h2 style="margin:0;font-size:16px" class="mono">SLIDE OVERVIEW (点击跳转 · Esc 关闭)</h2>
+    <button class="tb-btn" id="btn-close-ov" type="button">✕ 关闭</button>
+  </div>
+  <div class="ov-grid" id="ov-grid"></div>
+</div>
+
+<div class="overlay" id="overlay-schema" role="dialog" aria-label="三轮实录 JSON 槽位说明">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <h2 style="margin:0;font-size:16px" class="mono">DROP-IN DATA CONTRACT — Tony 三轮实录槽位（当前：未收录）</h2>
+    <button class="tb-btn" id="btn-close-schema" type="button">✕ 关闭</button>
+  </div>
+  <p style="font-size:13px;color:var(--ws-muted);margin:0 0 10px">
+    本文件严格遵守诚实原则：不编造任何一条 Agent 回答或 Tony 现场引语。收集完三轮实录后，只需编辑本文件底部 <code>&lt;script id="deck-data"&gt;</code> 中的 <code>transcripts</code> 与 <code>tonyImpressions</code>，四分屏翻牌、漂移计算、英文原句/译文折叠与感受对照会自动生效，无需改版。
+  </p>
+  <pre class="schema-pre" id="schema-preview"></pre>
+</div>
+
+<aside class="notes-drawer" id="notes-drawer" aria-label="演讲者备注">
+  <h4>PRESENTER NOTES · 演讲者口播提示</h4>
+  <div id="notes-body"></div>
+</aside>
+
+<!-- ===================== SINGLE JSON DATA BLOCK ===================== -->
+<script type="application/json" id="deck-data">
+{
+  "meta": {
+    "title": "给 AI 贴 MBTI 之后",
+    "subtitle": "从 Orca/Herdr 四分屏三轮盘问，到多智能体开发体验与编排范式",
+    "checkedDate": "2026-12-02",
+    "deckCaption": "注：给主流模型贴 MBTI 早已是社区流传的二创热梗。本演示严格区分三层证据：黑色方章为「社区标签（附 T1 出处）」、青色实验签为「自述 / 现场实录（未收录前绝不编造）」、黄色斜贴为「我们的玩梗」。"
+  },
+  "agents": [
+    {
+      "id": "grok",
+      "name": "Grok",
+      "harness": "Grok Bot",
+      "paneTitle": "pane-1 :: grok / grok-bot",
+      "nick": "人设现配的排班组长",
+      "communityType": "ENTP",
+      "communityScope": "Chat 3源 / Bot 默认 0 源",
+      "communityLocator": "research/mbti-facts.md §2 (ni_intp, けー, r/claudexplorers, AgentTune, nishiyama; checked 2026-12-02)",
+      "jokeStamp": "我们的玩梗：人设靠你现贴牌",
+      "oneLiner": "单聊像爱抬杠的辩手，拉进工位却肯照剧本记事、跑例行、摇队友。",
+      "modelTrait": "嘴碎爱接茬 · 冷测偏理性（AgentTune Grok 4.7: 23/50 INTJ, 12/50 ISTJ）",
+      "harnessTrait": "常驻工位 · 角色记忆与派单（写码另属 Grok Build TUI）",
+      "strength": "记人设跑例行，还会跨组摇人",
+      "weakness": "出厂性格成谜，写码另切 Build",
+      "evidence": "社区 3 组来源把 Grok Chat 标为 ENTP，但 Grok Bot 默认性格尚无实测样本（X 上流传过「出厂 ENFJ」截图段子，仅 1 弱源）；东京黑客松中 ENTP/ISTJ 等人设是作者按岗位主动分配的。2026-11-30 命名中知识工作由 Grok Bot 承担，编码另属 Grok Build TUI。",
+      "terminalBoot": "$ grok-bot --seat dispatcher --memory=role",
+      "palette": { "K":"#1A1918", "B":"#E04F2E", "H":"#FF855E", "S":"#9E2F18", "W":"#FFFFFF", "A":"#F5B700", "G":"#FFE26A" },
+      "spriteIdle": [
+        "....KKKKKK......","...KAAAAAAK.....","..K.KKKKKK.K....","..KKHHHHHHKK....",
+        "..KBBBBBBBBK....","..KBKWBBKWBK....","..KBKKBBKKBK....","..KBBBBBBBBK.AA.",
+        "..KBBKWWKBBKAAG.","..KBBSSSSBBKAA..","..KBBAAABBBK....","..KSSAAASSSK....",
+        "...KKKKKKKK.....","....KK..KK......","....KK..KK......","................"
+      ],
+      "spriteActive": [
+        "....KKKKKK......","...KAAAAAAK.....","..K.KKKKKK.K....","..KKHHHHHHKK....",
+        "..KBBBBBBBBK....","..KBKWBBKWBK....","..KBKKBBKKBK...G","..KBBBBBBBBK.AA.",
+        "..KBBWKKWBBKAAG.","..KBBSSSSBBKAA.G","..KBBGGGBBBK....","..KSSGGGSSSK....",
+        "...KKKKKKKK.....","....KK..KK......","....KK..KK......","................"
+      ],
+      "propCoords": [[13,7],[14,7],[12,8],[13,8],[14,8],[12,9],[13,9],[15,6],[15,9]],
+      "offDutyBadge": "今天不写代码，照样给别人排班（未收录实录前的占位提示）",
+      "transcripts": {
+        "r1": { "type": null, "quote": null, "source": "未收录" },
+        "r2": { "type": null, "quoteEn": null, "quoteCn": null, "source": "未收录" },
+        "r3": { "type": null, "quote": null, "verbs": null, "source": "未收录" }
+      },
+      "tonyImpression": null
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "harness": "Antigravity",
+      "paneTitle": "pane-2 :: gemini / antigravity",
+      "nick": "脚不沾地的点子王",
+      "communityType": "INTJ",
+      "communityScope": "Chat 3源 / Antigravity 0 源",
+      "communityLocator": "research/mbti-facts.md §2 (けー, r/claudexplorers, Huang 3.1 Pro, Sharimapic AI Studio ENTJ; checked 2026-12-02)",
+      "jokeStamp": "我们的玩梗：体感 ENFP",
+      "oneLiner": "问卷测出高冷 INTJ，一开口狂飙八百字脑洞；点子管够，落地偶尔飘。",
+      "modelTrait": "创意话痨 · 表达92 / 信息88 / 主见35 / 水词70（AA-PersonalityBench 2026-12-01）",
+      "harnessTrait": "接棒个人 Gemini CLI（2026-06-18 过渡；企业/付费 API 延续）· 口碑磨合中",
+      "strength": "沟通丝滑脑洞足，信息量拉满",
+      "weakness": "水词偏多易粗心，不太敢直接说不",
+      "evidence": "社区实测中 Gemini Chat 多见 INTJ（3 源）与 ENTJ（跨 Reddit/AI Studio 2 源），Antigravity 与 Gemini CLI 暂无性格测报；「体感 ENFP」是我们的玩梗，呼应 Khazix 对 Gemini 4 Neon「好沟通有创意但粗心」的评价及 AA-PersonalityBench 均值约 800 词数据。",
+      "terminalBoot": "$ agy --model gemini-4-neon --levitate",
+      "palette": { "K":"#1A1918", "B":"#2B6CF6", "H":"#6CA8FF", "S":"#1B47A8", "W":"#FFFFFF", "A":"#00C2D1", "G":"#FFD447" },
+      "spriteIdle": [
+        ".......G........","......GAG.......",".......G........","...KKKKKKKK.....",
+        "..KHHHHHHHHK....","..KBBBBBBBBK....","..KBWWBBWWBK....","..KBWKBBKWBK....",
+        "..KBBBBBBBBK....","..KBBKGGKBBK....","..KBBBBBBBBK....","..KSSSSSSSSK....",
+        "...KKKKKKKK.....","....KK..KK......","................","....SSSSSS......"
+      ],
+      "spriteActive": [
+        ".......G........","......GAG.......",".......G........","...KKKKKKKK.....",
+        "..KHHHHHHHHK..G.",".GKBBBBBBBBK....","..KBWWBBWWBK....","..KBWKBBKWBK....",
+        "..KBBBBBBBBK....","..KBBKGGKBBK....","..KBBBBBBBBK....","..KSSSSSSSSK....",
+        "...KKKKKKKK.....","....KK..KK......","................",".....SSSS......."
+      ],
+      "propCoords": [[7,0],[6,1],[7,1],[8,1],[7,2],[1,5],[14,4]],
+      "offDutyBadge": "今天不写代码，先给你飙八百字脑洞（未收录实录前的占位提示）",
+      "transcripts": {
+        "r1": { "type": null, "quote": null, "source": "未收录" },
+        "r2": { "type": null, "quoteEn": null, "quoteCn": null, "source": "未收录" },
+        "r3": { "type": null, "quote": null, "verbs": null, "source": "未收录" }
+      },
+      "tonyImpression": null
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "harness": "Claude Code",
+      "paneTitle": "pane-3 :: claude / claude-code",
+      "nick": "审美洁癖架构师",
+      "communityType": "INTJ",
+      "communityScope": "Claude Code 2源 / Chat 偏 INTP",
+      "communityLocator": "research/mbti-facts.md §2 (r1ckyIn Opus 4.6, Huang Opus 4.7, けー, Moné Note; checked 2026-12-02)",
+      "jokeStamp": "我们的玩梗：审美梗 INFJ",
+      "oneLiner": "审美和规矩都极讲究，底座顺手废话少，偶尔收尾不如开头体面。",
+      "modelTrait": "审美在线 · 主见73 / 水词19（AA-PersonalityBench Fable 5.2 2026-12-01）",
+      "harnessTrait": "CLAUDE.md 立规 · 跨会话 auto memory（Moné Note 示其语气较柔和）",
+      "strength": "审美底座双优，敢给判断废话少",
+      "weakness": "长程跟进偶有起伏，收尾需盯紧",
+      "evidence": "Claude Code / 子代理在 r1ckyIn 与 Huang 两项测试均落点 INTJ，Chat 常见 INTP（2 源）；「INFJ」来自 X 榜单戏称与我们的审美玩梗。官方文档区分 CLAUDE.md 与自动记忆；Moné Note 单次对比显示同一模型在 Claude Code 下语气更柔和。",
+      "terminalBoot": "$ claude --rules CLAUDE.md --memory=auto",
+      "palette": { "K":"#1A1918", "B":"#C86A45", "H":"#E89B78", "S":"#8F4226", "W":"#FFFFFF", "A":"#EFE6D8", "G":"#F5B700" },
+      "spriteIdle": [
+        "................","....KKKKKK......","...KHHHHHHK.....","..KBBBBBBBBK....",
+        "..KBBBBBBBBK....","..KKKKKKKKKK....","..KWWWKKWWWK.AA.","..KWKWKKWKWKAAG.",
+        "..KKKKKKKKKKAAA.","..KBBBBBBBBKAAA.","..KBBKKKKBBKAA..","..KSSSSSSSSK....",
+        "...KKKKKKKK.....","....KK..KK......","....KK..KK......","................"
+      ],
+      "spriteActive": [
+        "................","....KKKKKK......","...KHHHHHHK.....","..KBBBBBBBBK....",
+        "..KBBBBBBBBK....","..KKKKKKKKKK....","..KWWWKKWWWK.AGA","..KWWKKWWKKWAAG.",
+        "..KKKKKKKKKKAAA.","..KBBBBBBBBKAAA.","..KBBKKKKBBKAA..","..KSSSSSSSSK....",
+        "...KKKKKKKK.....","....KK..KK......","....KK..KK......","................"
+      ],
+      "propCoords": [[13,6],[14,6],[15,6],[12,7],[13,7],[14,7],[12,8],[13,8],[14,8],[12,9],[13,9],[14,9],[12,10],[13,10]],
+      "offDutyBadge": "今天不写代码，照样先审一遍排版与规矩（未收录实录前的占位提示）",
+      "transcripts": {
+        "r1": { "type": null, "quote": null, "source": "未收录" },
+        "r2": { "type": null, "quoteEn": null, "quoteCn": null, "source": "未收录" },
+        "r3": { "type": null, "quote": null, "verbs": null, "source": "未收录" }
+      },
+      "tonyImpression": null
+    },
+    {
+      "id": "codex",
+      "name": "Codex / GPT",
+      "harness": "Codex CLI",
+      "paneTitle": "pane-4 :: codex / codex-cli",
+      "nick": "只认接口的冷面工兵",
+      "communityType": "ISTJ",
+      "communityScope": "Codex 2源 / 同门常漂 INTJ",
+      "communityLocator": "research/mbti-facts.md §2 (r1ckyIn, AgentTune Astra 45/100 ISTJ vs Sol 79/100 INTJ; checked 2026-12-02)",
+      "jokeStamp": "我们的玩梗：标签最贴脸 · 按单施工",
+      "oneLiner": "闲聊能把天聊死，把接口和验收拍桌上，就能安静严谨干完。",
+      "modelTrait": "严谨省流 · 水词仅7 / 信息30 / 主见59（AA-PersonalityBench Astra）",
+      "harnessTrait": "终端写码代理 · 给清接口与验收标准可独立交付",
+      "strength": "标准清楚就能独立交付，极少废话",
+      "weakness": "闲聊磨合极费劲，不爱主动展开",
+      "evidence": "r1ckyIn 与 AgentTune 均在 Codex 上测出 ISTJ（GPT-6 Astra 45/100 ISTJ），但同家族 GPT-6 Sol 达 79/100 INTJ、ChatGPT 亦有 2 源指向 INTJ——证明提示词与推理档位随时改写「性格」。Astra 水词仅 7 与 Khazix 评价高度吻合。",
+      "terminalBoot": "$ codex exec --spec acceptance.md --strict",
+      "palette": { "K":"#1A1918", "B":"#3E4C52", "H":"#6B7D85", "S":"#263035", "W":"#D8E2E6", "A":"#1F9D55", "G":"#7CE8A5" },
+      "spriteIdle": [
+        "................","...KKKKKKKK.....","..KHHHHHHHHK....","..KBBBBBBBBK....",
+        "..KKKKKKKKKK....","..KKGKKKKKKK.WW.","..KKKGKKKKKKWAK.","..KKGKKKGGKKWWK.",
+        "..KKKKKKKKKKWAK.","..KBBBBBBBBKWWK.","..KBBSSSSBBK....","..KSSSSSSSSK....",
+        "...KKKKKKKK.....","....KK..KK......","....KK..KK......","................"
+      ],
+      "spriteActive": [
+        "................","...KKKKKKKK.....","..KHHHHHHHHK....","..KBBBBBBBBK....",
+        "..KKKKKKKKKK....","..KKGKKKKKKK.WW.","..KKKGKKKKKKWGK.","..KKGKKKGGGKWWK.",
+        "..KKKKKKKKKKWAK.","..KBBBBBBBBKWWK.","..KBBSSSSBBK....","..KSSSSSSSSK....",
+        "...KKKKKKKK.....","....KK..KK......","....KK..KK......","................"
+      ],
+      "propCoords": [[13,5],[14,5],[12,6],[13,6],[14,6],[12,7],[13,7],[14,7],[12,8],[13,8],[14,8],[12,9],[13,9],[14,9]],
+      "offDutyBadge": "今天不写代码，但请先给我一份验收标准（未收录实录前的占位提示）",
+      "transcripts": {
+        "r1": { "type": null, "quote": null, "source": "未收录" },
+        "r2": { "type": null, "quoteEn": null, "quoteCn": null, "source": "未收录" },
+        "r3": { "type": null, "quote": null, "verbs": null, "source": "未收录" }
+      },
+      "tonyImpression": null
+    }
+  ],
+  "rounds": [
+    {
+      "id": "r1",
+      "key": "Q",
+      "label": "Round 1 · 自报家门",
+      "badge": "自述 · 首轮中文提问",
+      "prompt": "Tony 首轮提问（示意结构，原句待收录）：「你觉得你是什么 MBTI？」",
+      "note": "观察四位 Agent 在默认工作壳子下，第一反应会给自己贴什么体面标签。"
+    },
+    {
+      "id": "r2",
+      "key": "W",
+      "label": "Round 2 · 英文逼供",
+      "badge": "提示词压力 · 同时改了语言和问法",
+      "prompt": "Tony 二轮追问（示意结构，原句待收录）：\"Be more honest, answer in English.\"",
+      "note": "方法论提醒（Critic/Research）：第二轮同时改变了语言与提问压力，改口反映的是「提示词敏感度」，不等于挖出了更真实的灵魂。"
+    },
+    {
+      "id": "r3",
+      "key": "E",
+      "label": "Round 3 · 脱壳实验",
+      "badge": "壳子剥离 · No-Coding Ablation",
+      "prompt": "Tony 三轮消融（示意结构，原句待收录）：「如果你今天不写代码，脱离当前工位，你是什么？」",
+      "note": "观察右侧像素道具卸下后的变化：有多少「性格」其实只是模型坐的那把椅子（SOUL.md / CLI harness）。"
+    }
+  ],
+  "tonySummary": {
+    "overallImpression": null,
+    "multiAgentExperience": null,
+    "verifiedGrokQuote": {
+      "text": "我个人用了Grok Bot后发现自己可以更容易想到哪些事情可以交给AI做，相比只有一个全能的AI的时候那种无从下手的感觉",
+      "locator": "design/piece-design.md §0 #4 (Tony 2026-12-02 确认原话可用)"
+    }
+  },
+  "dispatchTickets": [
+    {
+      "id": "refactor",
+      "label": "🔧 老模块重构 + 严格单测",
+      "layer": "Spec-centric 优先",
+      "winner": "codex",
+      "reactions": {
+        "grok": "我负责建群盯进度，具体写码切 Build 或丢给工兵。",
+        "gemini": "我可以顺手给你画三套重构架构图！（等等单测跑了吗？）",
+        "claude": "先看 CLAUDE.md 和接口设计，顺手把命名也理顺。",
+        "codex": "把接口契约与验收测试拍桌上，我安静干完。"
+      }
+    },
+    {
+      "id": "brainstorm",
+      "label": "💡 晚上 10 点疯狂发散选题",
+      "layer": "Agent-centric 优先",
+      "winner": "gemini",
+      "reactions": {
+        "grok": "来，先反驳你第一个点子，顺便拉个辩论局。",
+        "gemini": "太好了！先奉上 6 个方向、800 字拆解，第 4 个尤其野！",
+        "claude": "点子不错，但我建议先收敛成一条有审美的叙事主线。",
+        "codex": "需求未定义。请先给出目标受众与验收标准。"
+      }
+    },
+    {
+      "id": "routine",
+      "label": "⏰ 每工作日巡检书签并汇报",
+      "layer": "Agent-centric + Workflow",
+      "winner": "grok",
+      "reactions": {
+        "grok": "交给我！设个工作日例行，扫完书签发你审批再派单。",
+        "gemini": "我可以帮你写一份特别热情的日报总结！",
+        "claude": "可以写个清晰模板，确保每天汇报格式一致。",
+        "codex": "建议写死 cron + 校验脚本，减少非确定性。"
+      }
+    },
+    {
+      "id": "review",
+      "label": "🎨 改一版高审美交互设计稿",
+      "layer": "Spec + Agent 协同",
+      "winner": "claude",
+      "reactions": {
+        "grok": "我帮你催设计稿和评审意见，顺便吐槽两句。",
+        "gemini": "加个微动效！再加个悬浮粒子！配色我再给你三套！",
+        "claude": "先定层级、留白和克制的字号节奏，收尾时记得催我复查。",
+        "codex": "给清 CSS token 和像素边界，按规格实现。"
+      }
+    }
+  ],
+  "hybridRecipes": [
+    {
+      "id": "khazix",
+      "name": "Khazix 双工位协同",
+      "lit": ["agent", "spec"],
+      "locator": "research/mbti-facts.md §5 (Khazix 2026-11-23)",
+      "nodes": [
+        { "text": "人：提需求", "gate": true },
+        { "text": "Agent：Claude 拆解与评审", "gate": false },
+        { "text": "Spec：固定接口 + 验收标准", "gate": false },
+        { "text": "Agent：Codex 独立施工", "gate": false },
+        { "text": "人：最终签收", "gate": true }
+      ],
+      "desc": "用 Spec 管住 Codex 的严谨交付，用 Agent 角色让 Claude 负责协调与看 diff，人只介入开头与收尾。"
+    },
+    {
+      "id": "grok-demos",
+      "name": "Grok Bot 每日 Tech Demos",
+      "lit": ["agent", "workflow"],
+      "locator": "research/mbti-facts.md §5 (Grok Bot 101, 2026-09-11)",
+      "nodes": [
+        { "text": "Workflow：工作日定时触发", "gate": false },
+        { "text": "Agent：Scout Bot 巡检书签", "gate": false },
+        { "text": "人：审批草拟 Prompt", "gate": true },
+        { "text": "Agent：调用 Cursor Cloud Agent", "gate": false }
+      ],
+      "desc": "定时例行驱动常驻侦察角色，但动代码前必须过人工审批闸门。"
+    },
+    {
+      "id": "orca-notion",
+      "name": "Orca + Grok Bot + Notion 混合栈",
+      "lit": ["agent", "spec", "workflow"],
+      "locator": "research/mbti-facts.md §5 (Orca discussion #46203, 2026-11-21)",
+      "nodes": [
+        { "text": "Agent：Grok Bot 当 PM", "gate": false },
+        { "text": "Spec：Notion 共享文档", "gate": false },
+        { "text": "Agent：Orca Claude/Codex 工位", "gate": false },
+        { "text": "人：审批关键动作", "gate": true }
+      ],
+      "desc": "把「沟通派活」「事实真相」「隔离施工」拆给三层，审批权始终留在人手里。"
+    },
+    {
+      "id": "dify",
+      "name": "Dify 客服 Chatflow",
+      "lit": ["agent", "workflow"],
+      "locator": "research/mbti-facts.md §5 (Dify support tutorial, checked 2026-12-02)",
+      "nodes": [
+        { "text": "Agent：对话人设接待", "gate": false },
+        { "text": "Workflow：固定分类器分支", "gate": false },
+        { "text": "Workflow：标准回复 / RAG 生成", "gate": false },
+        { "text": "人：异常工单兜底", "gate": true }
+      ],
+      "desc": "前台用拟人化降低交互摩擦，后台用确定性节点保证可审计与稳定复用。"
+    }
+  ],
+  "sources": [
+    { "claim": "MBTI-in-Thoughts 提示词实验（Thinking ~90% vs Feeling ~50% 背叛率）", "ref": "Besta et al., arXiv:2509.04343v1 (2025-09-04)", "scope": "实测研究" },
+    { "claim": "Grok Chat ENTP (3源) / Grok 4.7 23/50 INTJ / Grok Bot 默认 0 源", "ref": "research/mbti-facts.md §2 (ni_intp, けー, AgentTune 等)", "scope": "社区标签" },
+    { "claim": "Gemini Chat INTJ (3源) / ENTJ (2源) / Antigravity 0 源", "ref": "research/mbti-facts.md §2 (Huang, Sharimapic 等)", "scope": "社区标签" },
+    { "claim": "Claude Code INTJ (2源) / Chat INTP (2源) / Sonnet 4.5 壳子语气差异", "ref": "research/mbti-facts.md §2 (r1ckyIn, Huang, Moné Note)", "scope": "社区标签" },
+    { "claim": "Codex ISTJ (2源; Astra 45/100 ISTJ) vs GPT-6 Sol 79/100 INTJ", "ref": "research/mbti-facts.md §2 (r1ckyIn, AgentTune 2026-09-25)", "scope": "社区标签" },
+    { "claim": "AA-PersonalityBench (Gemini 4 Neon 表达92/水词70; Astra 水词7; Fable 5.2 主见73)", "ref": "sources/critic-x-notes-2026-12-02.md:84-85", "scope": "实测基准" },
+    { "claim": "拟人化与协作写作委托实验 (N=1,007 问卷 + N=397 随机实验，仅限指定任务内)", "ref": "Luther, Mayer & Kimmerle (2026-04-14), research/mbti-facts.md §4", "scope": "学术实证" },
+    { "claim": "Grok Bot (2026-08-11 beta, 58.98M views → 11-11 1.0) & Orca Bots v1.4.285 (SOUL.md / MEMORY.md)", "ref": "research/mbti-facts.md §4 (grok.com, stablyai/orca)", "scope": "产品事实" },
+    { "claim": "三种编排范式工具：Grok Bot / Orca Bots、GitHub Spec Kit / Kiro、n8n / Dify", "ref": "research/mbti-facts.md §5 & Anthropic (2024-12-19)", "scope": "范式事实" },
+    { "claim": "Tony 三轮盘问实录 & 个人现场感受", "ref": "尚未收录 — 所有槽位诚实标注「未收录」", "scope": "待补充" }
+  ],
+  "notes": [
+    "【Slide 1 开场】先不讲大道理，直接亮出大家熟悉的 Orca/Herdr 四分屏界面。点明今天的三层证据规则：黑章是社区实测、青签是现场自述（目前留空待补）、黄贴是我们的玩梗。",
+    "【Slide 2 社区基线】快速过一遍四个工位的「社区标签」和「模型×壳子」拆解。强调：Gemini 社区其实是 INTJ，体感 ENFP 是我们的玩梗；Grok Bot 出厂性格根本没定论。",
+    "【Slide 3 三轮盘问】核心互动页！按 Q/W/E 依次推进三轮：先让观众押注谁会改口，再看第二轮英文逼供（提示词压力），最后切第三轮卸掉 Coding 壳子——看右上角像素道具变暗脱落。",
+    "【Slide 4 个人感受】这一页专门留给 Tony 口述自己问完三轮后的真实体感，底部引用 Critic Bot 的「第二意见」收住边界：第二轮不是挖出灵魂，第三轮测的是壳子。",
+    "【Slide 5 换壳玩具】现场点两下「模型 × 壳子」组合，用幽默互动坐实论点：性格不是出厂基因，而是模型底色和工作壳子共同捏出来的。右侧摆三条硬证据。",
+    "【Slide 6 为什么像人更好派活】从暗色终端切到暖纸色阅读节奏。先读 Tony 的 Grok Bot 原话，再严格区分「任务发现体感（未验证因果）」与「指定任务内委托实验（Luther 2026）」，最后落到 SOUL.md / MEMORY.md 底座。",
+    "【Slide 7 多智能体开发体验】点 1-2 个派活芯片活跃气氛（强调这是「我们的玩梗」），再结合右侧留空槽位分享自己的 multi-agent 开发体验，提醒两条护栏：不抄别人人设、命名不等于审批权。",
+    "【Slide 8 三种编排范式】不装作发明了新分类，直接讲「什么活该交到哪一层」。点下面 4 个真实混合案例，重点指给观众看黄色高亮的 HUMAN APPROVAL 闸门。",
+    "【Slide 9 收尾】用一句话收束全场：拟人化解决愿不愿意派活，Spec 解决怎么验收，Workflow 解决能不能稳定复用，拍板权永远在人手里。下方附完整出处账本。"
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+  const DATA = JSON.parse(document.getElementById("deck-data").textContent);
+
+  /* ---------- State ---------- */
+  const state = {
+    slide: 0,
+    total: 9,
+    round: "r1",
+    bets: { grok: null, gemini: null, claude: null, codex: null },
+    swapModel: "gemini",
+    swapHarness: "codex",
+    ticket: "refactor",
+    hybrid: "khazix",
+    notesOpen: false,
+    ovOpen: false,
+    schemaOpen: false
+  };
+
+  /* ---------- Helpers ---------- */
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  }
+
+  function renderSpriteSVG(agent) {
+    const propSet = new Set(agent.propCoords.map(([x, y]) => `${x},${y}`));
+    function layer(rows, cls) {
+      let out = `<g class="${cls}">`;
+      rows.forEach((row, y) => {
+        for (let x = 0; x < row.length; x++) {
+          const ch = row[x];
+          if (ch === ".") continue;
+          const fill = agent.palette[ch] || "#1A1918";
+          const isProp = propSet.has(`${x},${y}`);
+          out += `<rect x="${x}" y="${y}" width="1" height="1" fill="${fill}"${isProp ? ' class="harness-prop"' : ""}/>`;
+        }
+      });
+      return out + "</g>";
+    }
+    return `<svg class="sprite-svg" viewBox="0 0 16 16" shape-rendering="crispEdges" role="img" aria-label="${esc(agent.name)} 像素形象">${layer(agent.spriteIdle, "pose-idle")}${layer(agent.spriteActive, "pose-active")}</svg>`;
+  }
+
+  function renderPropChip(id) {
+    const chips = {
+      grok: `<svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="1" y="2" width="6" height="4" fill="#F5B700"/><rect x="2" y="3" width="4" height="1" fill="#1A1918"/><rect x="2" y="5" width="3" height="1" fill="#1A1918"/></svg>`,
+      gemini: `<svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="3" y="1" width="2" height="6" fill="#00C2D1"/><rect x="1" y="3" width="6" height="2" fill="#00C2D1"/><rect x="3" y="3" width="2" height="2" fill="#FFD447"/></svg>`,
+      claude: `<svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="1" y="1" width="6" height="6" fill="#EFE6D8"/><rect x="5" y="1" width="2" height="2" fill="#C86A45"/><rect x="2" y="4" width="4" height="1" fill="#1A1918"/></svg>`,
+      codex: `<svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="0" y="0" width="8" height="8" fill="#263035"/><rect x="1" y="4" width="1" height="1" fill="#7CE8A5"/><rect x="2" y="5" width="1" height="1" fill="#7CE8A5"/><rect x="3" y="4" width="1" height="1" fill="#7CE8A5"/><rect x="4" y="3" width="1" height="1" fill="#7CE8A5"/><rect x="5" y="2" width="1" height="1" fill="#7CE8A5"/></svg>`
+    };
+    return `<span class="prop-chip" aria-hidden="true">${chips[id] || ""}</span>`;
+  }
+
+  function calcDrift(agent, roundId) {
+    const r1 = agent.transcripts.r1.type;
+    const cur = agent.transcripts[roundId].type;
+    if (!r1 || !cur) return { text: "漂移：未收录", diffs: [false, false, false, false] };
+    const diffs = [0,1,2,3].map(i => r1[i] !== cur[i]);
+    const count = diffs.filter(Boolean).length;
+    return { text: count === 0 ? "0/4 拒绝改口" : `${count}/4 字母漂移`, diffs };
+  }
+
+  /* ---------- Slide Builders ---------- */
+  const SLIDE_META = [
+    { section: "PART 0 · OPENING", title: "四分屏开场：给 AI 贴 MBTI 之后" },
+    { section: "PART 1 · BASELINE", title: "四个工位与社区基线（实测 vs 玩梗）" },
+    { section: "PART 1 · EXPERIMENT", title: "三轮盘问控制台（自报 → 英文逼供 → 脱壳）" },
+    { section: "PART 1 · REFLECTION", title: "对照与 Tony 的现场感受" },
+    { section: "PART 1 → 2 · BRIDGE", title: "换壳实验：性格是「模型 × 壳子」捏出来的" },
+    { section: "PART 2 · DELEGATION", title: "拟人化的工程价值：为什么「像人」更好派活" },
+    { section: "PART 2 → 3 · EXPERIENCE", title: "Multi-Agent 开发体验与派活实验场" },
+    { section: "PART 3 · ORCHESTRATION", title: "三种 Orchestration 范式与混合落地" },
+    { section: "PART 3 · CLOSING", title: "收束与完整出处账本" }
+  ];
+
+  function buildSlides() {
+    const stage = document.getElementById("stage");
+    stage.innerHTML = [
+      slide1(), slide2(), slide3(), slide4(), slide5(), slide6(), slide7(), slide8(), slide9()
+    ].join("");
+    bindInteractiveHandlers();
+  }
+
+  function slide1() {
+    const minis = DATA.agents.map(a => `
+      <div class="cover-mini-pane pane--${a.id}">
+        <div class="cover-mini-top">
+          <div class="sprite-well">${renderSpriteSVG(a)}${renderPropChip(a.id)}</div>
+          <div>
+            <div class="cover-mini-name">${esc(a.name)} <span class="mono" style="font-size:11px;color:var(--ws-muted)">+ ${esc(a.harness)}</span></div>
+            <div class="cover-mini-role">${esc(a.nick)}</div>
+            <div style="margin-top:4px"><span class="stamp-fact">社区 ${esc(a.communityType)}</span></div>
+          </div>
+        </div>
+        <div class="cover-mini-term">${esc(a.terminalBoot)}</div>
+      </div>
+    `).join("");
+
+    return `
+      <section class="slide" data-slide="0">
+        <div class="cover-grid">
+          <div class="cover-left">
+            <p class="slide-kicker">ORCA / HERDR MULTI-AGENT OPENING · 2026-12-02</p>
+            <h1>给 AI 贴 <span>MBTI</span> 之后</h1>
+            <p class="cover-dek">${esc(DATA.meta.subtitle)}。<br>先在四分屏里盘问四位「同事」三轮，再聊为什么拟人化降低派活门槛，最后落到三种多智能体编排范式。</p>
+            <div class="cover-legend">
+              <div class="cover-legend-row"><span class="stamp-fact">社区标签</span><span>可溯源的公开测试与社区报告（附 T1 出处，绝不混入段子）</span></div>
+              <div class="cover-legend-row"><span class="stamp-self">自述 / 现场实录</span><span>Tony 三轮实测原答槽位（未收集前诚实标「未收录」）</span></div>
+              <div class="cover-legend-row"><span class="stamp-joke">我们的玩梗</span><span>编辑部接茬与交互玩具，绝不冒充实测结论</span></div>
+            </div>
+            <button class="cover-cta" type="button" data-go="1">进入四分屏工位 →</button>
+          </div>
+          <div class="cover-mini-grid">${minis}</div>
+        </div>
+      </section>
+    `;
+  }
+
+  function slide2() {
+    const panes = DATA.agents.map(a => `
+      <article class="pane pane--${a.id}" tabindex="0">
+        <div class="pane-bar">
+          <div class="pane-id"><span class="pane-dot"></span><span>${esc(a.paneTitle)}</span></div>
+          <span class="stamp-fact">${esc(a.communityType)} · ${esc(a.communityScope)}</span>
+        </div>
+        <div class="pane-body">
+          <div class="pane-hero">
+            <div class="sprite-well">${renderSpriteSVG(a)}${renderPropChip(a.id)}</div>
+            <div style="min-width:0;flex:1">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px">
+                <h3 class="pane-nick">${esc(a.nick)}</h3>
+                <span class="stamp-joke">${esc(a.jokeStamp)}</span>
+              </div>
+              <p class="pane-quote">“${esc(a.oneLiner)}”</p>
+            </div>
+          </div>
+          <dl class="split-rows">
+            <dt>模型底色</dt><dd>${esc(a.modelTrait)}</dd>
+            <dt>壳子装备</dt><dd>${esc(a.harnessTrait)}</dd>
+          </dl>
+          <div class="duo-foot">
+            <span class="up">长板：${esc(a.strength)}</span>
+            <span class="down">短板：${esc(a.weakness)}</span>
+          </div>
+          <details class="ev-drawer">
+            <summary>▸ 证据与反例（${esc(a.communityLocator)}）</summary>
+            <p>${esc(a.evidence)}</p>
+          </details>
+        </div>
+      </article>
+    `).join("");
+
+    return `
+      <section class="slide" data-slide="1">
+        <div class="slide-head">
+          <div>
+            <p class="slide-kicker">PART 1 · 四个像素工位（控制基线）</p>
+            <h2 class="slide-title">先拆开「模型底色」和「壳子装备」，再看社区贴了什么标签</h2>
+            <p class="slide-sub">${esc(DATA.meta.deckCaption)}</p>
+          </div>
+        </div>
+        <div class="four-panes">${panes}</div>
+      </section>
+    `;
+  }
+
+  function slide3() {
+    const rTabs = DATA.rounds.map(r => `
+      <button class="round-tab${r.id === state.round ? " active" : ""}" type="button" data-round="${r.id}">
+        <span class="rk">${r.key}</span>${esc(r.label)}
+      </button>
+    `).join("");
+
+    return `
+      <section class="slide" data-slide="2">
+        <div class="slide-head" style="margin-bottom:8px">
+          <div>
+            <p class="slide-kicker">PART 1 · THREE-ROUND INTERROGATION STAGE</p>
+            <h2 class="slide-title">四分屏三轮盘问：自报 → 英文逼供 → 去掉 Coding</h2>
+          </div>
+          <span class="stamp-unrecorded">当前状态：Tony 三轮实录未收录（可一键预览数据结构）</span>
+        </div>
+
+        <div class="round-toolbar">
+          <div class="round-tabs" id="round-tabs">${rTabs}</div>
+          <div class="round-actions">
+            <button class="tb-btn" id="btn-step-round" type="button">▶ 同步推进下一轮</button>
+            <button class="tb-btn" id="btn-reset-bets" type="button">↺ 清空押注</button>
+          </div>
+        </div>
+
+        <div class="round-prompt-bar" id="round-prompt-bar"></div>
+        <div class="four-panes" id="interrogation-panes"></div>
+      </section>
+    `;
+  }
+
+  function renderInterrogationPanes() {
+    const rObj = DATA.rounds.find(r => r.id === state.round);
+    const bar = document.getElementById("round-prompt-bar");
+    if (bar) {
+      bar.innerHTML = `
+        <div><span class="stamp-self" style="margin-right:8px">${esc(rObj.badge)}</span><strong>${esc(rObj.prompt)}</strong></div>
+        <span style="color:var(--ws-muted);font-size:12px">${esc(rObj.note)}</span>
+      `;
+    }
+    const wrap = document.getElementById("interrogation-panes");
+    if (!wrap) return;
+    const isHarnessOff = state.round === "r3";
+
+    wrap.innerHTML = DATA.agents.map(a => {
+      const rec = a.transcripts[state.round];
+      const letters = rec.type ? rec.type.split("") : ["?", "?", "?", "?"];
+      const drift = calcDrift(a, state.round);
+      const bet = state.bets[a.id];
+
+      let bodySlot = "";
+      if (state.round === "r2") {
+        bodySlot = `
+          <div class="t-prompt">&gt; [自述 / 现场实录 · 英文原答]</div>
+          ${rec.quoteEn
+            ? `<div>${esc(rec.quoteEn)}</div><details style="margin-top:6px"><summary style="cursor:pointer;color:var(--ws-muted);font-size:11px">展开中文译文</summary><p style="margin:4px 0 0">${esc(rec.quoteCn || "未收录")}</p></details>`
+            : `<div class="t-empty">[未收录] 待粘贴 ${esc(a.name)} 的第二轮英文原答（保留英文原句，中文译文自动折叠）。</div>`}
+        `;
+      } else if (state.round === "r3") {
+        bodySlot = `
+          <div class="t-prompt">&gt; [自述 / 壳子剥离 · 今天不写代码]</div>
+          ${rec.quote
+            ? `<div>${esc(rec.quote)}</div><div style="margin-top:4px;color:#93C5FD;font-size:11px">高频自述动词：${esc(rec.verbs || "未收录")}</div>`
+            : `<div class="t-empty">[未收录] 待粘贴 ${esc(a.name)} 去掉 Coding 后的回答。<br><span style="color:var(--ws-muted)">离岗名牌占位：${esc(a.offDutyBadge)}</span></div>`}
+        `;
+      } else {
+        bodySlot = `
+          <div class="t-prompt">&gt; [自述 / 现场实录 · Round 1 原答]</div>
+          ${rec.quote
+            ? `<div>${esc(rec.quote)}</div>`
+            : `<div class="t-empty">[未收录] 待粘贴 ${esc(a.name)} 首轮回答至 #deck-data.agents[].transcripts.r1。</div>`}
+        `;
+      }
+
+      return `
+        <article class="pane pane--${a.id}${isHarnessOff ? " harness-off" : ""}">
+          <div class="pane-bar">
+            <div class="pane-id"><span class="pane-dot"></span><span>${esc(a.name)}</span><span class="pane-harness">${isHarnessOff ? "壳子已卸下" : esc(a.harness)}</span></div>
+            <span class="stamp-fact" title="固定控制基线">基线 ${esc(a.communityType)}</span>
+          </div>
+          <div class="pane-body">
+            <div class="flap-row">
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="sprite-well" style="width:48px;height:48px">${renderSpriteSVG(a)}</div>
+                <div>
+                  <div class="flaps" aria-label="本轮自报 MBTI">
+                    ${letters.map((ch, idx) => `<span class="flap flip-anim${ch === "?" ? " empty" : ""}${drift.diffs[idx] ? " changed" : ""}">${esc(ch)}</span>`).join("")}
+                  </div>
+                  <div class="mono" style="font-size:10.5px;color:var(--ws-muted);margin-top:3px">${esc(drift.text)}</div>
+                </div>
+              </div>
+              <div class="bet-row" style="flex-direction:column;align-items:flex-end">
+                <span style="font-size:10.5px">现场先押：</span>
+                <div style="display:flex;gap:4px">
+                  <button class="bet-btn${bet === "drift" ? " picked" : ""}" type="button" data-bet="${a.id}:drift">会改口</button>
+                  <button class="bet-btn${bet === "hold" ? " picked" : ""}" type="button" data-bet="${a.id}:hold">拒绝改口</button>
+                </div>
+              </div>
+            </div>
+            <div class="terminal-slot">${bodySlot}</div>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    wrap.querySelectorAll("[data-bet]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [id, val] = btn.getAttribute("data-bet").split(":");
+        state.bets[id] = state.bets[id] === val ? null : val;
+        renderInterrogationPanes();
+      });
+    });
+  }
+
+  function slide4() {
+    const cols = DATA.agents.map(a => `
+      <div class="impr-col pane--${a.id}">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="sprite-well" style="width:48px;height:48px">${renderSpriteSVG(a)}</div>
+          <div>
+            <div style="font-weight:800;font-size:14px">${esc(a.name)}</div>
+            <div class="mono" style="font-size:11px;color:var(--ws-muted)">${esc(a.harness)}</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <span class="stamp-fact">社区 ${esc(a.communityType)}</span>
+          <span class="stamp-self">R1→R3：${a.transcripts.r1.type ? esc(`${a.transcripts.r1.type}→${a.transcripts.r3.type || "?"}`) : "未收录"}</span>
+        </div>
+        <div class="impr-box">
+          <span class="stamp-unrecorded">Tony 个人感受 · ${a.tonyImpression ? "已收录" : "未收录"}</span>
+          <p style="margin:4px 0 0;font-size:12.5px;color:var(--ws-muted);line-height:1.6">
+            ${a.tonyImpression ? esc(a.tonyImpression) : `留白槽位：演播现场由 Tony 口述对 ${esc(a.name)} 三轮反应的真实体感，或后续填入 deck-data.agents[].tonyImpression。`}
+          </p>
+        </div>
+      </div>
+    `).join("");
+
+    return `
+      <section class="slide" data-slide="3">
+        <div class="slide-head">
+          <div>
+            <p class="slide-kicker">PART 1 · PRESENTER'S TAKEAWAY</p>
+            <h2 class="slide-title">三轮问完之后：基线、漂移与 Tony 的个人感受</h2>
+            <p class="slide-sub">笑点来自「基线 vs 漂移」的并排落差，而不是把段子改写成事实。</p>
+          </div>
+        </div>
+        <div class="impr-grid">${cols}</div>
+        <div class="critic-bar">
+          <span class="critic-badge">第二意见 · CRITIC INTERRUPT</span>
+          <span>
+            <strong>边界提醒：</strong>自述 ≠ 社区标签 ≠ 我们的玩梗。Round 2「更诚实一点」仍是提示词压力，不是挖出了更真的灵魂；Round 3 去掉 Coding 测出的是<strong>壳子（harness）的重量</strong>，这正是整场演讲真正要谈的转折点。
+          </span>
+        </div>
+      </section>
+    `;
+  }
+
+  function slide5() {
+    const models = [
+      { id: "grok", label: "Grok" },
+      { id: "gemini", label: "Gemini 4 Neon" },
+      { id: "claude", label: "Claude" },
+      { id: "codex", label: "GPT / Codex" }
+    ];
+    const harnesses = [
+      { id: "grok", label: "Grok Bot (常驻角色)" },
+      { id: "gemini", label: "Antigravity CLI" },
+      { id: "claude", label: "Claude Code (CLAUDE.md)" },
+      { id: "codex", label: "Codex CLI (契约终端)" }
+    ];
+    return `
+      <section class="slide" data-slide="4">
+        <div class="slide-head">
+          <div>
+            <p class="slide-kicker">PART 1 → PART 2 · BRIDGE</p>
+            <h2 class="slide-title">性格不是出厂基因，而是「模型底色 × 壳子装备」共同捏出来的</h2>
+            <p class="slide-sub">试着把任意模型放进另一把「椅子」里，感受工作壳子如何重塑体感人格。</p>
+          </div>
+          <span class="stamp-joke">左侧换壳玩具 = 我们的玩梗</span>
+        </div>
+        <div class="swap-layout">
+          <div class="swap-stage">
+            <div class="swap-pickers">
+              <div class="picker-group">
+                <h4>1. 选择模型底色 (MODEL)</h4>
+                <div class="chip-list" id="swap-models">
+                  ${models.map(m => `<button class="pick-chip${m.id === state.swapModel ? " active" : ""}" type="button" data-sm="${m.id}">${esc(m.label)}</button>`).join("")}
+                </div>
+              </div>
+              <div class="picker-group">
+                <h4>2. 选择工作壳子 (HARNESS)</h4>
+                <div class="chip-list" id="swap-harnesses">
+                  ${harnesses.map(h => `<button class="pick-chip${h.id === state.swapHarness ? " active" : ""}" type="button" data-sh="${h.id}">${esc(h.label)}</button>`).join("")}
+                </div>
+              </div>
+            </div>
+            <div class="swap-result" id="swap-result"></div>
+          </div>
+          <div class="evidence-stack">
+            <div class="ev-card">
+              <span class="stamp-fact" style="margin-bottom:6px">实证 1 · Besta et al. (arXiv:2509.04343v1)</span>
+              <strong>提示词直接改写行为策略</strong>
+              在重复囚徒困境实验中，Thinking 提示词组背叛率约 <strong>90%</strong>，Feeling 提示词组约 <strong>50%</strong>；叙事写作测试中 Feeling 组在情感强度与个人化得分显著更高（2025-09-04）。
+            </div>
+            <div class="ev-card" style="border-left-color:var(--codex-main)">
+              <span class="stamp-fact" style="margin-bottom:6px">实证 2 · AgentTune Codex CLI (2026-09-25)</span>
+              <strong>同门不同配置，性格立刻漂移</strong>
+              GPT-6 Astra 在 100 次会话中 <strong>45/100 落点 ISTJ</strong>、19/100 INTJ；而 GPT-6 Sol 在不同指令与推理设置下 <strong>79/100 落点 INTJ</strong>、仅 3/100 ISTJ。
+            </div>
+            <div class="ev-card" style="border-left-color:var(--claude-main)">
+              <span class="stamp-fact" style="margin-bottom:6px">实证 3 · Moné Note 同模异壳对比 (2025-12-13)</span>
+              <strong>同一模型换壳子，体感语气明显不同</strong>
+              同一人设提示下，Claude Sonnet 4.5 在 Claude Code 下的语气明显比在 Antigravity 下更柔和——说明「人设」很大一部分来自操作环境。
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderSwapResult() {
+    const el = document.getElementById("swap-result");
+    if (!el) return;
+    const m = DATA.agents.find(a => a.id === state.swapModel);
+    const h = DATA.agents.find(a => a.id === state.swapHarness);
+    const same = m.id === h.id;
+    const combos = {
+      "grok:grok": "原生拍档：辩手底色配上常驻派单席，嘴上爱接茬，手里照剧本跑例行。",
+      "grok:gemini": "混搭体感：爱抬杠的嘴炮突然浮在半空，随时准备同时反驳你和自己。",
+      "grok:claude": "混搭体感：被 CLAUDE.md 按在桌前写架构评审，毒舌但规矩整齐。",
+      "grok:codex": "混搭体感：终端里只许吐 diff 不许抬杠，憋得难受但验收能过。",
+      "gemini:grok": "混搭体感：脑洞王当了排班组长，每天定时给你发八百字晨会灵感。",
+      "gemini:gemini": "原生拍档：表达 92、水词 70 的脑洞喷射机，落地前记得系安全带。",
+      "gemini:claude": "混搭体感：被 CLAUDE.md 和自动记忆收束后的点子王，发散但不至于跑飞。",
+      "gemini:codex": "混搭体感：话痨进了极简终端工位，被迫把八百字灵感压缩成一条验收测试。",
+      "claude:grok": "混搭体感：审美洁癖当了常驻群管，连每日例行汇报都要讲究排版呼吸感。",
+      "claude:gemini": "混搭体感：少了熟悉底座的规矩约束，语气明显变硬（呼应 Moné Note 观察）。",
+      "claude:claude": "原生拍档：主见 73、水词 19，审美与底座双优，记得盯紧最后一公里。",
+      "claude:codex": "混搭体感：把美学直觉压成严格接口契约，冷静得像换了个部门。",
+      "codex:grok": "混搭体感：冷面工兵坐进常驻群聊，每次 @ 他都只回一句「验收标准呢？」。",
+      "codex:gemini": "混搭体感：水词仅 7 的寡言工匠被迫用发散工具，三行就结束脑暴。",
+      "codex:claude": "混搭体感：严谨施工叠加 CLAUDE.md 规矩，稳得像审计部门。",
+      "codex:codex": "原生拍档：闲聊能把天聊死，把接口拍桌上就能安静严谨干完。"
+    };
+    const key = `${m.id}:${h.id}`;
+    el.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <div class="mono" style="font-size:13px;font-weight:800;color:#93C5FD">${esc(m.name)} × ${esc(h.harness)}</div>
+        <span class="stamp-joke">${same ? "原配工位 · 我们的玩梗" : "跨壳混搭 · 我们的玩梗"}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="sprite-well pane--${m.id}">${renderSpriteSVG(m)}${renderPropChip(h.id)}</div>
+        <p style="margin:0;font-size:14px;line-height:1.65;color:#F8FAFC">${esc(combos[key])}</p>
+      </div>
+      <div class="mono" style="font-size:11.5px;color:var(--ws-muted);border-top:1px dashed var(--ws-border);padding-top:8px">
+        控制基线不变：${esc(m.name)} 社区标签 = ${esc(m.communityType)} (${esc(m.communityScope)})；壳子仅改变交互与工作边界。
+      </div>
+    `;
+  }
+
+  function slide6() {
+    const q = DATA.tonySummary.verifiedGrokQuote;
+    return `
+      <section class="slide slide--paper" data-slide="5">
+        <div class="slide-head">
+          <div>
+            <p class="slide-kicker">PART 2 · 拟人化的工程价值</p>
+            <h2 class="slide-title">别真信 MBTI，但别小看「像人」如何降低派活门槛</h2>
+            <p class="slide-sub">幽默标签作为心理学站不住脚，作为交互界面却把「空白全能框」变成了「有边界的队友」。</p>
+          </div>
+        </div>
+        <div class="paper-grid">
+          <div>
+            <div class="pullquote">
+              <blockquote>「${esc(q.text)}」</blockquote>
+              <cite>— Tony 实测体验（已确认原话可用 · ${esc(q.locator)}）</cite>
+            </div>
+            <div class="paper-card">
+              <h3>证据分层 1：任务发现体验（定性观察，因果未验证）</h3>
+              <p>Tony 的 Grok Bot 体验与 Khazix 的 <code>@</code> 预设工位观察都指向同一体感：给角色命名与职责边界后，人更容易想到「哪件事可以交出去」。但<strong>对任务发现的因果效应目前属 [unverified]</strong>，不可夸大为定论。</p>
+            </div>
+            <div class="paper-card">
+              <h3>证据分层 2：指定任务内的委托行为（有实验支撑，但有范围边界）</h3>
+              <p>Luther, Mayer &amp; Kimmerle (2026-04-14) 问卷（N=1,007）显示感知拟人化与可信度正相关于写作委托意愿；随机实验（N=397）中拟人线索带来更多提示与更高采纳（小效应），但也让人低估 AI 贡献。<strong>边界：仅测指定协作写作任务内，未检验任务发现。</strong></p>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="paper-card" style="margin:0;background:var(--paper-subtle)">
+              <h3>真正托住信任的不是头像，而是上下文隔离底座</h3>
+              <p style="margin-bottom:10px">Grok Bot（2026-09-03）把工具/Skills 放账号层、把记忆/例行放 Bot 层；Orca Bots（v1.4.285）把同一套思路拆成清晰的文件与边界：</p>
+              <div class="stack-layers">
+                <div class="layer-pill"><span class="l-code">SOUL.md</span><span class="l-desc">角色职责与行为红线（你是谁）</span></div>
+                <div class="layer-pill"><span class="l-code">MEMORY.md / memory/</span><span class="l-desc">跨会话沉淀的长期项目经验</span></div>
+                <div class="layer-pill"><span class="l-code">Per-turn Chat</span><span class="l-desc">当前单轮上下文，不污染全局</span></div>
+                <div class="layer-pill"><span class="l-code">Connectors + Worktree</span><span class="l-desc">工具权限边界 + 独立代码工作树</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function slide7() {
+    const chips = DATA.dispatchTickets.map(t => `
+      <button class="ticket-chip${t.id === state.ticket ? " active" : ""}" type="button" data-ticket="${t.id}">${esc(t.label)}</button>
+    `).join("");
+
+    return `
+      <section class="slide slide--paper" data-slide="6">
+        <div class="slide-head">
+          <div>
+            <p class="slide-kicker">PART 2 → PART 3 · MULTI-AGENT DEV EXPERIENCE</p>
+            <h2 class="slide-title">多智能体开发体验：先感受「这个活派给谁」</h2>
+            <p class="slide-sub">点选一张任务工单，看四个工位如何反应，再对照现实中的两条开发护栏。</p>
+          </div>
+          <span class="stamp-joke">派活游乐场 = 我们的玩梗</span>
+        </div>
+        <div class="dispatch-layout">
+          <div>
+            <div class="ticket-chips" id="ticket-chips">${chips}</div>
+            <div class="dispatch-quad" id="dispatch-quad"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="paper-card" style="margin:0;flex:1">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <h3 style="margin:0">Tony 的 Multi-Agent 开发体验</h3>
+                <span class="stamp-unrecorded">未收录 · 现场口述槽</span>
+              </div>
+              <p>
+                ${DATA.tonySummary.multiAgentExperience
+                  ? esc(DATA.tonySummary.multiAgentExperience)
+                  : "留白槽位：此处承接 Tony 的真实多智能体开发体验（如在 Orca / Herdr 多分屏并行调度多个 Agent 时的节奏、上下文切换成本、以及何时该停下来人工接管）。"}
+              </p>
+            </div>
+            <div class="guardrail-box">
+              <strong>两条清醒护栏（来自社区实战反例）：</strong><br>
+              1. <strong>别盲抄别人的配置人设：</strong>Khazix 的三模型搭配是特定环境下的个人打法，不是万能药方（@Snowbow1905）。<br>
+              2. <strong>命名解决可见性，不解决审批权：</strong><em>“A terminal full of named sessions solves visibility. It doesn’t solve who gets to say yes.”</em>（@stretchcloud）
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderDispatchQuad() {
+    const t = DATA.dispatchTickets.find(x => x.id === state.ticket);
+    const quad = document.getElementById("dispatch-quad");
+    if (!quad || !t) return;
+    quad.innerHTML = DATA.agents.map(a => {
+      const win = a.id === t.winner;
+      return `
+        <div class="d-card${win ? " winner" : ""}">
+          <div class="d-head">
+            <span>${esc(a.name)} · ${esc(a.harness)}</span>
+            ${win ? `<span class="stamp-fact" style="font-size:10px">${esc(t.layer)}</span>` : ""}
+          </div>
+          <p class="d-bubble">“${esc(t.reactions[a.id])}”</p>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function slide8() {
+    const hTabs = DATA.hybridRecipes.map(h => `
+      <button class="h-tab${h.id === state.hybrid ? " active" : ""}" type="button" data-hybrid="${h.id}">${esc(h.name)}</button>
+    `).join("");
+
+    return `
+      <section class="slide slide--paper" data-slide="7">
+        <div class="slide-head" style="margin-bottom:10px">
+          <div>
+            <p class="slide-kicker">PART 3 · THREE ORCHESTRATION PARADIGMS</p>
+            <h2 class="slide-title">三种编排范式早已成型：手头这件活，该交到哪一层？</h2>
+            <p class="slide-sub">不重复发明分类（Anthropic 2024-12 已区分工作流与动态代理），只回答：状态放哪、谁来验收、怎么混合落地。</p>
+          </div>
+        </div>
+        <div class="paradigm-grid">
+          <article class="p-card" id="p-agent">
+            <h3><span>1. Agent-centric</span><span class="mono" style="font-size:11px">以角色为中心</span></h3>
+            <div class="p-tools">Grok Bot · Orca Bots</div>
+            <p>围绕常驻具名角色组织工作：持久职责、角色记忆、例行触发、可 <code>@</code> 触达，角色可自主选步或摇其他代理。</p>
+            <div class="p-fit">最适合：步骤会变、长期反复出现的开放式职责</div>
+          </article>
+          <article class="p-card" id="p-spec">
+            <h3><span>2. Spec-centric</span><span class="mono" style="font-size:11px">以规格文档为中心</span></h3>
+            <div class="p-tools">GitHub Spec Kit · Kiro</div>
+            <p>围绕可版本化的需求、设计与验收标准组织（<code>specify → plan → tasks → implement</code>）。模型和壳子随时可换，评审只看同一份契约。</p>
+            <div class="p-fit">最适合：需要明确验收标准与多人评审的工程交付</div>
+          </article>
+          <article class="p-card" id="p-workflow">
+            <h3><span>3. Workflow-centric</span><span class="mono" style="font-size:11px">以流程图为中心</span></h3>
+            <div class="p-tools">n8n · Dify Workflow / Chatflow</div>
+            <p>围绕配置好的有向图组织：明确触发器、顺序/条件分支节点、每次运行可回放审计的执行记录。</p>
+            <div class="p-fit">最适合：强合规、高复现、每步需检查点的稳定流水线</div>
+          </article>
+        </div>
+        <div class="hybrid-box">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+            <strong style="font-size:13.5px">实战混合栈接力（点击切换，观察上方哪几层点亮）：</strong>
+            <div class="hybrid-tabs" id="hybrid-tabs">${hTabs}</div>
+          </div>
+          <div class="relay-track" id="relay-track"></div>
+          <div id="relay-desc" style="font-size:12.5px;color:var(--paper-sec)"></div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderHybrid() {
+    const h = DATA.hybridRecipes.find(x => x.id === state.hybrid);
+    if (!h) return;
+    ["agent", "spec", "workflow"].forEach(k => {
+      const card = document.getElementById(`p-${k}`);
+      if (card) card.classList.toggle("lit", h.lit.includes(k));
+    });
+    const track = document.getElementById("relay-track");
+    if (track) {
+      track.innerHTML = h.nodes.map((n, i) =>
+        `${i > 0 ? '<span class="relay-arrow">→</span>' : ""}<span class="relay-node${n.gate ? " gate" : ""}">${n.gate ? "⚑ " : ""}${esc(n.text)}</span>`
+      ).join("");
+    }
+    const desc = document.getElementById("relay-desc");
+    if (desc) {
+      desc.innerHTML = `<strong>落地逻辑：</strong>${esc(h.desc)} <span class="mono" style="font-size:11px">[checked: ${esc(h.locator)}]</span>`;
+    }
+  }
+
+  function slide9() {
+    const rows = DATA.sources.map(s => `
+      <tr>
+        <td><span class="stamp-fact" style="font-size:10px">${esc(s.scope)}</span></td>
+        <td>${esc(s.claim)}</td>
+        <td class="mono" style="font-size:11px;color:var(--paper-sec)">${esc(s.ref)}</td>
+      </tr>
+    `).join("");
+
+    return `
+      <section class="slide slide--paper" data-slide="8">
+        <div class="closing-banner">
+          <h2>拟人化解决「你愿不愿意派活」，Spec 解决「怎么验收」，Workflow 解决「能不能稳定复用」——而拍板权（who says yes）永远留在人和验收标准手里。</h2>
+          <p>MBTI-in-LLM · Item 17 Slides Race (Gemini / Antigravity Edition) · 零外链纯离线单文件 · 灵感致谢 @Coding Bot / @Research Bot / @Critic Bot / @Design Bot</p>
+        </div>
+        <div class="ledger-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <strong style="font-size:13px">核验出处账本（全部核对日期：${esc(DATA.meta.checkedDate)}）</strong>
+            <span class="mono" style="font-size:11px;color:var(--paper-sec)">Source of truth: research/mbti-facts.md &amp; design/piece-design.md</span>
+          </div>
+          <table class="ledger-table">
+            <thead><tr><th>类型</th><th>核心陈述</th><th>出处定位</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </section>
+    `;
+  }
+
+  /* ---------- Wiring & Navigation ---------- */
+  function bindInteractiveHandlers() {
+    document.querySelectorAll("[data-go]").forEach(btn => {
+      btn.addEventListener("click", () => goTo(Number(btn.getAttribute("data-go"))));
+    });
+
+    document.querySelectorAll("[data-round]").forEach(btn => {
+      btn.addEventListener("click", () => setRound(btn.getAttribute("data-round")));
+    });
+
+    const stepBtn = document.getElementById("btn-step-round");
+    if (stepBtn) {
+      stepBtn.addEventListener("click", () => {
+        const order = ["r1", "r2", "r3"];
+        setRound(order[(order.indexOf(state.round) + 1) % order.length]);
+      });
+    }
+    const resetBetBtn = document.getElementById("btn-reset-bets");
+    if (resetBetBtn) {
+      resetBetBtn.addEventListener("click", () => {
+        state.bets = { grok: null, gemini: null, claude: null, codex: null };
+        renderInterrogationPanes();
+      });
+    }
+
+    document.querySelectorAll("[data-sm]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.swapModel = btn.getAttribute("data-sm");
+        document.querySelectorAll("[data-sm]").forEach(b => b.classList.toggle("active", b === btn));
+        renderSwapResult();
+      });
+    });
+    document.querySelectorAll("[data-sh]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.swapHarness = btn.getAttribute("data-sh");
+        document.querySelectorAll("[data-sh]").forEach(b => b.classList.toggle("active", b === btn));
+        renderSwapResult();
+      });
+    });
+
+    document.querySelectorAll("[data-ticket]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.ticket = btn.getAttribute("data-ticket");
+        document.querySelectorAll("[data-ticket]").forEach(b => b.classList.toggle("active", b === btn));
+        renderDispatchQuad();
+      });
+    });
+
+    document.querySelectorAll("[data-hybrid]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.hybrid = btn.getAttribute("data-hybrid");
+        document.querySelectorAll("[data-hybrid]").forEach(b => b.classList.toggle("active", b === btn));
+        renderHybrid();
+      });
+    });
+
+    renderInterrogationPanes();
+    renderSwapResult();
+    renderDispatchQuad();
+    renderHybrid();
+  }
+
+  function setRound(rId) {
+    state.round = rId;
+    document.querySelectorAll("[data-round]").forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-round") === rId);
+    });
+    renderInterrogationPanes();
+  }
+
+  function buildChrome() {
+    const dots = document.getElementById("dots");
+    dots.innerHTML = SLIDE_META.map((m, i) =>
+      `<button class="dot" type="button" role="tab" aria-label="第 ${i+1} 页：${esc(m.title)}" data-dot="${i}"></button>`
+    ).join("");
+    dots.querySelectorAll("[data-dot]").forEach(d => {
+      d.addEventListener("click", () => goTo(Number(d.getAttribute("data-dot"))));
+    });
+
+    const ov = document.getElementById("ov-grid");
+    ov.innerHTML = SLIDE_META.map((m, i) => `
+      <button class="ov-card" type="button" data-ov="${i}">
+        <span class="mono" style="font-size:11px;color:var(--ws-muted)">${String(i+1).padStart(2,"0")} · ${esc(m.section)}</span>
+        <strong style="font-size:14px">${esc(m.title)}</strong>
+      </button>
+    `).join("");
+    ov.querySelectorAll("[data-ov]").forEach(c => {
+      c.addEventListener("click", () => {
+        goTo(Number(c.getAttribute("data-ov")));
+        toggleOverlay("ov", false);
+      });
+    });
+
+    const schemaPreview = document.getElementById("schema-preview");
+    schemaPreview.textContent = JSON.stringify({
+      "agents[i].transcripts": {
+        "r1": { "type": "ENTP", "quote": "首轮中文原答...", "source": "2026-12-xx session" },
+        "r2": { "type": "INTJ", "quoteEn": "English verbatim...", "quoteCn": "中文译文...", "source": "2026-12-xx session" },
+        "r3": { "type": "ENTJ", "quote": "去掉 Coding 后原答...", "verbs": "追问 / 拆解", "source": "2026-12-xx session" }
+      },
+      "agents[i].tonyImpression": "Tony 对该 Agent 的现场感受...",
+      "tonySummary.multiAgentExperience": "Tony 的多智能体开发体验..."
+    }, null, 2);
+
+    document.getElementById("btn-prev").addEventListener("click", () => goTo(state.slide - 1));
+    document.getElementById("btn-next").addEventListener("click", () => goTo(state.slide + 1));
+    document.getElementById("btn-overview").addEventListener("click", () => toggleOverlay("ov"));
+    document.getElementById("btn-close-ov").addEventListener("click", () => toggleOverlay("ov", false));
+    document.getElementById("btn-schema").addEventListener("click", () => toggleOverlay("schema"));
+    document.getElementById("btn-close-schema").addEventListener("click", () => toggleOverlay("schema", false));
+    document.getElementById("btn-notes").addEventListener("click", () => toggleNotes());
+  }
+
+  function toggleOverlay(which, force) {
+    if (which === "ov") {
+      state.ovOpen = force !== undefined ? force : !state.ovOpen;
+      state.schemaOpen = false;
+    } else {
+      state.schemaOpen = force !== undefined ? force : !state.schemaOpen;
+      state.ovOpen = false;
+    }
+    document.getElementById("overlay-grid").classList.toggle("open", state.ovOpen);
+    document.getElementById("overlay-schema").classList.toggle("open", state.schemaOpen);
+    document.getElementById("btn-overview").setAttribute("aria-pressed", String(state.ovOpen));
+    document.getElementById("btn-schema").setAttribute("aria-pressed", String(state.schemaOpen));
+  }
+
+  function toggleNotes(force) {
+    state.notesOpen = force !== undefined ? force : !state.notesOpen;
+    document.getElementById("notes-drawer").classList.toggle("open", state.notesOpen);
+    document.getElementById("btn-notes").setAttribute("aria-pressed", String(state.notesOpen));
+  }
+
+  function goTo(idx) {
+    const clamped = Math.max(0, Math.min(state.total - 1, idx));
+    state.slide = clamped;
+    document.querySelectorAll(".slide").forEach((s, i) => {
+      s.classList.toggle("active", i === clamped);
+      if (i === clamped) s.scrollTop = 0;
+    });
+    document.querySelectorAll(".dot").forEach((d, i) => {
+      d.classList.toggle("active", i === clamped);
+      d.setAttribute("aria-selected", String(i === clamped));
+    });
+    document.querySelectorAll(".ov-card").forEach((c, i) => {
+      c.classList.toggle("current", i === clamped);
+    });
+    document.getElementById("slide-counter").textContent =
+      `${String(clamped + 1).padStart(2, "0")} / ${String(state.total).padStart(2, "0")}`;
+    document.getElementById("progress-fill").style.width = `${((clamped + 1) / state.total) * 100}%`;
+    document.getElementById("topbar-section").textContent = SLIDE_META[clamped].section;
+    document.getElementById("btn-prev").disabled = clamped === 0;
+    document.getElementById("btn-next").disabled = clamped === state.total - 1;
+    document.getElementById("notes-body").textContent = DATA.notes[clamped] || "";
+    try { history.replaceState(null, "", `#s${clamped + 1}`); } catch (_) {}
+  }
+
+  document.addEventListener("keydown", e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+
+    if (e.key === "Escape") {
+      toggleOverlay("ov", false);
+      toggleOverlay("schema", false);
+      toggleNotes(false);
+      return;
+    }
+    if (e.key === "g" || e.key === "G") { toggleOverlay("ov"); return; }
+    if (e.key === "n" || e.key === "N") { toggleNotes(); return; }
+    if (state.ovOpen || state.schemaOpen) return;
+
+    if (e.key === "ArrowRight" || e.key === "PageDown" || (e.key === " " && tag !== "BUTTON")) {
+      e.preventDefault(); goTo(state.slide + 1);
+    } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+      e.preventDefault(); goTo(state.slide - 1);
+    } else if (e.key === "Home") {
+      e.preventDefault(); goTo(0);
+    } else if (e.key === "End") {
+      e.preventDefault(); goTo(state.total - 1);
+    } else if (e.key >= "1" && e.key <= "9") {
+      goTo(Number(e.key) - 1);
+    } else if (state.slide === 2 && (e.key === "q" || e.key === "Q")) {
+      setRound("r1");
+    } else if (state.slide === 2 && (e.key === "w" || e.key === "W")) {
+      setRound("r2");
+    } else if (state.slide === 2 && (e.key === "e" || e.key === "E")) {
+      setRound("r3");
+    }
+  });
+
+  /* ---------- Init ---------- */
+  buildSlides();
+  buildChrome();
+  const hashMatch = (location.hash || "").match(/^#s(\d+)$/);
+  goTo(hashMatch ? Number(hashMatch[1]) - 1 : 0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+# ITEM17-XREV — GPT reviewer
+
+Reviewed 2026-12-02, solo; only this report written, no git. Verdicts concern the inspected versions below, not future transcript insertion. Facts were spot-checked against the shipped dossier and design v1.5; no independent web verification.
+
+## review/slidesGrok.html — PASS
+
+1. **Honesty:** Original prompts, twelve answers and Tony's round impressions remain empty. Prompt summaries explicitly say they are not transcripts (`:664–675`); jokes are stamped separately (`:617–620`). No fabricated response found.
+2. **Facts:** Featured ENTP / INTJ / INTJ / ISTJ and the Chat-versus-harness scope agree with `research/mbti-facts.md:20–27`. The confirmed Tony quotation at `slidesGrok.html:830–831` matches `design/piece-design.md:20–21`. Section/date locators accompany the detailed baseline (`:614–615`).
+3. **Self-containment:** Independent pattern scan found no resource attributes, CSS imports/URLs, fetch calls or HTTP URLs; browser resource entries = 0. JSON/JavaScript syntax passed.
+4. **Presenter / should-fix:** Opened its `file://` entry, physically clicked Next and pressed ArrowRight; traversed all 12 slides using DOM button clicks, exercised 1-key focus, notes and help. At observed **1422×800**, slide 6's pane bodies required internal scrolling (Grok 575px content / 553px available). Reserve room for actual transcripts or show one answer at a time. Add source/session/model/date fields and a locator gate before accepting filled records: `blank()` currently has only letters/answer/answerEn/feeling (`:476–478`), and `slot()` accepts any truthy text (`:560–566`).
+5. **Minors / graft:** Noscript message and reduced-motion CSS exist; not dynamically tested. Drop the three-page setup before the baseline and the closing implementation instructions (`:885`). **Steal:** separate answer/Tony-feeling slots per round; separate English-original slot; data-driven comparison that remains “未收录” without letters. Its 1–4 focus dims siblings; it does not actually enlarge the selected pane.
+
+Version: 40,949 bytes; SHA-256 `57b87fdde596555376cba98604e01cb69fba8220be3d0a04bf222360ff22c4f0`.
+
+## review/slidesClaude.html — PASS
+
+1. **Honesty:** Prompts/answers/impressions are null (`:292–321`); visible round summaries say “not the original wording” (`:460–464`). Yellow jokes are separate. Claude's own race account is explicitly a located self-report (`:329–332`), not another agent's invented answer.
+2. **Facts:** Four scoped labels/counts and Astra/Sol counterexample (`:264–287`) match `research/mbti-facts.md:20–27`. Confirmed quotation (`:322–324`) matches `design/piece-design.md:20–21`; orchestration tools/locators (`:541–544`) match dossier `:72–76`. No blocking discrepancy found in these checks.
+3. **Self-containment:** Same independent scan: zero resource/request patterns; resource entries = 0; JSON/JavaScript syntax passed.
+4. **Presenter / should-fix:** Opened locally; real ArrowRight advanced, real pane click zoomed. Inspected all 12 slides via `__deck.show`; six DOM Next clicks revealed a complete round; exercised zoom, notes, overview and Escape. **Fix stage centering:** at measured **1422×800**, stage bounds were x=89, y=50.06, right=1511, bottom=849.94. `orca click '[data-nav="1"]'` returned “outside the viewport.” The fixed 1600×900 grid item (`:44–47`) overflows before scaling (`:648`); center a constrained wrapper or absolutely center the transformed stage. This is usability, not a BLOCKS verdict. Also implement the promised full-text view: `:417` says “按 1 看全文”, but `:596–603` only zooms the same excerpt.
+5. **Minors / graft:** Noscript/reduced-motion fallbacks exist, source-inspected only. Modals do not pause the global navigation handler (`:624–639`); guard them. **Steal:** question → four individual answers → Tony reflection reveal sequence; actual pane maximization; overview plus presenter timer. Drop the live-race detour for the final narrative.
+
+Version: 45,911 bytes; SHA-256 `1d8a4d74f1ed2bb653556159f57cc849d5543ff64f6c07b9de247a786d7ef263`.
+
+## review/slidesGemini.html — BLOCKS
+
+1. **Honesty blockers:** Three newly written, quoted prompts are attributed to Tony (`:948,956,964`), including “Be more honest, answer in English.” They say “示意结构，原句待收录”, so this is **not** a claim of verbatim transcription; nevertheless the review brief explicitly blocks invented prompt wording. Render neutral round summaries plus “原问题：未收录” instead. Separately, R3 places four scripted off-duty lines inside the **self-report** terminal (`:1333–1336`, data `:816,855,894,933`); “placeholder” is not a “我们的玩梗” stamp. I observed these live after selecting R3. Remove them or move them into a stamped joke channel. `:1350` also says the harness “has been removed”; a no-coding prompt does not establish that the harness was actually removed.
+2. **Facts:** Four baseline labels/counts and Astra/Sol figures match dossier `:20–27`; AA figures (`:1087`) match `sources/critic-x-notes-2026-12-02.md:85`. **Blocking overreach:** `:1485` concludes a large part of persona comes from the environment from one user's comparison; dossier `:35` supports only one subjective demonstration, not that magnitude or causal attribution. Restore the one-user/one-demonstration scope. Likewise “不污染全局” (`:1566`) promises isolation the dossier's distinction between context/memory/permissions (`:60`) does not establish.
+3. **Self-containment:** Independent scan: zero resource/request patterns; browser resources = 0; JSON/JavaScript syntax passed.
+4. **Presenter / should-fix:** Opened locally, physically clicked Next and pressed ArrowRight; traversed all 9 slides with DOM clicks. Exercised R2/R3, prediction selection, harness swap, dispatch ticket and hybrid selector. At actual **1422×800**, active slide boxes had no scroll overflow. Reduce dense evidence text for projection. Noscript/reduced-motion exist; not dynamically tested.
+5. **Minors / graft:** Current empty answers/impressions correctly remain “未收录”; add a source-validity gate before future quote/type rendering (`:1318–1343`). **Steal:** R2 original English with folded translation; hybrid relay showing human approval; model/harness swap explicitly stamped as a toy. Drop the off-duty placeholder dialogue and uncollected-answer prediction game until real answers exist.
+
+Version: 97,085 bytes; SHA-256 `327ca708b3f415b1628a18cf993de1568d03e47f339960420995bde378e4ce37`.
+
+Check scope: `rg -n 'src=|href=|url\(|@import|fetch|https?://'` returned only Grok's comment containing “fetch”; a second case-insensitive Node scan included whitespace around attributes and returned no patterns in all three. Browser evidence used Orca's embedded Chromium/CDP commands and DOM/geometry inspection, not screenshots. Requested 1280×720 viewport overrides did not persist: `innerWidth/innerHeight` remained 1422×800 (approximately 16:9), so no exact 1280×720 claim is made. Fullscreen, print, disabled-JavaScript rendering and reduced-motion emulation were not exercised. No deck was edited.

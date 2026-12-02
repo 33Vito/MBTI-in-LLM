@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>四个工位，三轮问话 · MBTI-in-LLM slides (claude pane)</title>
+<!--
+  ITEM17-SLIDES · claude pane · review/slidesClaude.html · 2026-12-02
+  Self-contained: no external requests. Inline CSS / SVG / JS only. Works from file://.
+
+  Credits (ideas borrowed, see review/item17-slides-instructions-2026-12-02.md "Inspiration pool"):
+   - @Coding Bot: split-flap letter flip between rounds + drift meter; "自述" as a third stamp with locator;
+                  "comedy from juxtaposition, never paraphrase an agent's answer".
+   - @Research Bot: "未收录" empty slot; the round-2 corner tag "同时改了语言和问法"; English original kept.
+   - @Critic Bot: community label header never moves across rounds; round 2 is still prompt pressure, round 3 is a harness ablation.
+   - @Design Bot: community label pinned as the fixed control baseline while the self-report badge mutates beside it.
+   - site/index.html + design/piece-design.md v1.5: palette, card copy, 我们的玩梗 stickers.
+
+  HOW TO DROP IN TONY'S REAL TRANSCRIPT (no redesign needed):
+   Edit ONLY the JSON block <script id="deck-data">. For each round set
+     "prompt": {"text": "<verbatim question>", "lang": "zh|en", "locator": "sources/<file>.md:<line>"}
+     "answers": {"grok": {"type":"ENTP","excerpt":"<verbatim, use … for cuts>","lang":"en",
+                          "locator":"sources/<file>.md:<line>","model":"<model id>","harness":"<harness>"}, ...}
+     "tony": {"text":"<Tony's own words>", "locator":"..."}
+   Rules enforced at render time: an answer/quote without a locator is NOT shown (it renders as 缺出处 instead).
+   Drift meters, the flip letters and the recap matrix are computed from "type" fields; nothing is typed by hand.
+-->
+<style>
+:root{
+  --ink:#1A1918; --paper:#F6F1E7; --chrome:#15171C; --chrome2:#1D2027; --chrome3:#272B34; --line:#343A46;
+  --txt:#E8E6E1; --mute:#8D93A0; --dim:#5B6170;
+  --grok:#D94625; --grok-a:#F5B700;
+  --gemini:#2563EB; --gemini-a:#00A8B8;
+  --claude:#B85935; --claude-a:#E89B78;
+  --codex:#2F3E46; --codex-a:#1B8749;
+  --fact-bg:#F2F0EB; --fact-fg:#1A1918;
+  --joke-bg:#FFF7D6; --joke-fg:#7C4A03; --joke-b:#D98A16;
+  --self-bg:#DDF3F1; --self-fg:#0D5C57; --self-b:#1E9C93;
+  --gap-bg:#3A2A2A; --gap-fg:#FFB4A8;
+  --mono: ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans: -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0B0C0F;color:var(--txt);font-family:var(--sans);overflow:hidden}
+#viewport{position:fixed;inset:0;display:grid;place-items:center}
+#stage{width:1600px;height:900px;position:relative;transform-origin:center center;background:var(--chrome);
+  border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+/* ---------- app chrome (multi-pane agent workspace look) ---------- */
+.titlebar{height:40px;display:flex;align-items:center;gap:14px;padding:0 16px;background:#0F1115;border-bottom:1px solid var(--line);font:500 13px var(--mono);color:var(--mute)}
+.dots{display:flex;gap:7px}.dots i{width:12px;height:12px;border-radius:50%;display:block}
+.dots i:nth-child(1){background:#FF5F57}.dots i:nth-child(2){background:#FEBC2E}.dots i:nth-child(3){background:#28C840}
+.titlebar .ws{color:var(--txt)} .titlebar .br{color:var(--codex-a)}
+.titlebar .sp{flex:1}
+.titlebar .kbd{border:1px solid var(--line);border-radius:4px;padding:1px 6px;color:var(--mute)}
+.body{position:absolute;top:40px;bottom:34px;left:0;right:0;display:flex}
+.side{width:212px;background:#111318;border-right:1px solid var(--line);padding:14px 10px;font:12px var(--mono);color:var(--mute);display:flex;flex-direction:column;gap:4px}
+.side h6{margin:6px 6px 6px;font:700 11px var(--mono);letter-spacing:.08em;color:var(--dim)}
+.side .it{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px}
+.side .it.on{background:var(--chrome3);color:var(--txt)}
+.side .led{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:none}
+.side .led.run{background:#28C840;box-shadow:0 0 6px #28C840}
+.side .led.wait{background:#FEBC2E}
+.side .foot{margin-top:auto;color:var(--dim);font-size:11px;line-height:1.5;padding:0 6px}
+.main{flex:1;position:relative}
+.statusbar{position:absolute;bottom:0;left:0;right:0;height:34px;background:#0F1115;border-top:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 16px;font:12px var(--mono);color:var(--mute)}
+.statusbar .counter{color:var(--txt);font-weight:700}
+.statusbar .bar{flex:1;height:4px;background:var(--chrome3);border-radius:2px;overflow:hidden}
+.statusbar .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--grok),var(--gemini),var(--claude-a),var(--codex-a));transition:width .3s}
+.statusbar button{background:none;border:1px solid var(--line);color:var(--txt);font:12px var(--mono);border-radius:4px;padding:2px 10px;cursor:pointer}
+.statusbar button:hover{background:var(--chrome3)}
+.statusbar .timer{min-width:54px;text-align:right}
+
+/* ---------- slides ---------- */
+.slide{position:absolute;inset:0;padding:26px 30px;display:none;flex-direction:column;gap:16px}
+.slide.on{display:flex;animation:in .28s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kicker{font:700 13px var(--mono);letter-spacing:.12em;color:var(--mute);text-transform:uppercase}
+h1{margin:0;font-size:56px;line-height:1.15;font-weight:800;letter-spacing:-.01em}
+h2{margin:0;font-size:36px;line-height:1.2;font-weight:800}
+.sub{font-size:21px;color:#C7C4BC;line-height:1.55;max-width:1100px}
+.step{transition:opacity .25s, transform .25s}
+.step.hidden{opacity:0;transform:translateY(8px);pointer-events:none}
+
+/* ---------- panes grid ---------- */
+.panes{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;min-height:0}
+.pane{background:var(--chrome2);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;min-height:0;overflow:hidden;position:relative}
+.pane.zoom{position:absolute;inset:0;z-index:5;box-shadow:0 0 0 4px var(--pc),0 20px 60px rgba(0,0,0,.6)}
+.pane .ph{height:34px;flex:none;display:flex;align-items:center;gap:10px;padding:0 10px;background:#181B21;border-bottom:1px solid var(--line);font:12px var(--mono);color:var(--mute)}
+.pane .ph .nm{color:var(--txt);font-weight:700}
+.pane .ph .sw{width:10px;height:10px;border-radius:2px;background:var(--pc)}
+.pane .ph .sp{flex:1}
+.pane .ph .num{border:1px solid var(--line);border-radius:3px;padding:0 5px;color:var(--dim)}
+.pane .pb{flex:1;display:flex;gap:14px;padding:8px 14px;min-height:0}
+.pane .sprite{flex:none;width:96px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pane .sprite svg{width:96px;height:96px;image-rendering:pixelated;background:var(--pbg);border:2px solid var(--ink);border-radius:4px}
+.pane .sprite .who{font:11px var(--mono);color:var(--mute);text-align:center;line-height:1.35}
+.pane .col{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.p-grok{--pc:var(--grok);--pa:var(--grok-a);--pbg:#FFF1E0}
+.p-gemini{--pc:var(--gemini);--pa:var(--gemini-a);--pbg:#EAF4FF}
+.p-claude{--pc:var(--claude);--pa:var(--claude-a);--pbg:#FBF0E6}
+.p-codex{--pc:var(--codex-a);--pa:var(--codex-a);--pbg:#EBF3EE}
+
+/* stamps: three visibly different objects */
+.stamp{display:inline-flex;align-items:center;gap:6px;font:700 11px var(--mono);letter-spacing:.04em;padding:2px 7px;border-radius:2px;white-space:nowrap}
+.st-fact{background:var(--fact-bg);color:var(--fact-fg);border:2px solid var(--ink)}
+.st-joke{background:var(--joke-bg);color:var(--joke-fg);border:2px dashed var(--joke-b);transform:rotate(-2deg)}
+.st-self{background:var(--self-bg);color:var(--self-fg);border:2px solid var(--self-b);border-radius:10px}
+.st-gap{background:var(--gap-bg);color:var(--gap-fg);border:1px dashed var(--gap-fg)}
+.loc{font:11px/1.4 var(--mono);color:var(--dim);word-break:break-all}
+.loc::before{content:"↳ "}
+
+.base{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.base .ty{font:800 15px var(--mono);color:var(--txt);letter-spacing:.06em}
+.term{font:14px/1.55 var(--mono);color:#CFCBC2}
+.term .ps{color:var(--pa)}
+.cursor{display:inline-block;width:9px;height:16px;background:var(--pa);vertical-align:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* split-flap letters */
+.flap{display:flex;gap:6px;align-items:center}
+.flap b{width:38px;height:44px;display:grid;place-items:center;font:800 30px var(--mono);background:#0E1014;color:var(--txt);border:1px solid #3A404C;border-radius:5px;position:relative;overflow:hidden}
+.flap b::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#000;opacity:.6}
+.flap b.empty{color:#3C4250}
+.flap b.chg{color:var(--pa);border-color:var(--pa)}
+.flap b.go{animation:flip .45s ease}
+@keyframes flip{0%{transform:rotateX(0)}45%{transform:rotateX(90deg)}55%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.drift{font:12px var(--mono);color:var(--mute);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.drift .pips{display:flex;gap:3px}.drift .pips i{width:10px;height:10px;border:1px solid var(--line);display:block}
+.drift .pips i.on{background:var(--pa);border-color:var(--pa)}
+.ans{border-left:3px solid var(--self-b);padding:4px 10px;background:#1A1F24;font-size:14px;line-height:1.45;color:#E5E1D8;overflow:hidden}
+.ans .tx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pane.zoom .ans .tx{-webkit-line-clamp:unset;display:block;font-size:22px}
+.pane.zoom .col{overflow:auto}
+.ans .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.pane.zoom .more{display:none}
+.pane.zoom .ans .meta{white-space:normal}
+.ans .meta{font:11px var(--mono);color:var(--dim);margin-top:4px}
+.slot{border:1.5px dashed #4A505D;border-radius:6px;padding:10px 12px;color:#8E94A2;font-size:14px;line-height:1.5;display:flex;flex-direction:column;gap:4px}
+.slot b{font:700 12px var(--mono);color:#B9BEC9;letter-spacing:.06em}
+
+/* question bubble / tony */
+.ask{display:flex;gap:14px;align-items:stretch}
+.ask .from{flex:none;width:86px;border-radius:8px;background:var(--paper);color:var(--ink);display:grid;place-items:center;font:800 16px var(--mono)}
+.ask .q{flex:1;background:#20242C;border:1px solid var(--line);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.ask .q .gist{font-size:20px;font-weight:700}
+.ask .q .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tony{background:var(--paper);color:var(--ink);border-radius:8px;padding:12px 16px;display:flex;gap:14px;align-items:flex-start}
+.tony .tl{font:800 13px var(--mono);white-space:nowrap;padding-top:3px}
+.tony .slot{border-color:#B8B0A0;color:#6B6458}.tony .slot b{color:#4D473E}
+
+/* paper slides (essay part) */
+.paper{background:var(--paper);color:var(--ink);justify-content:center;padding:40px 70px;gap:22px}
+.paper .kicker{color:#7B7466}.paper .sub{color:#3E3A33}
+.paper .loc{color:#857D6E}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:10px 0}
+.c3 .loc{margin-top:auto;padding-top:14px}
+.c3{background:#fff;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);border-radius:4px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.c3 h3{margin:0;font-size:24px}
+.c3 .k{font:700 12px var(--mono);color:#7B7466;letter-spacing:.08em}
+.c3 p{margin:0;font-size:16px;line-height:1.6}
+.c3 .tools{font:700 14px var(--mono);background:#F2F0EB;border:1px solid #D7D1C4;padding:4px 8px;align-self:flex-start}
+.chain{display:flex;align-items:center;gap:14px;font-size:24px;font-weight:800;flex-wrap:wrap}
+.chain span{background:#fff;border:2px solid var(--ink);padding:8px 16px;box-shadow:4px 4px 0 var(--ink)}
+.chain em{font-style:normal;color:#9B9384}
+.pull{font-size:30px;line-height:1.5;font-weight:700;border-left:8px solid var(--grok);padding:6px 0 6px 22px;max-width:1250px}
+.legend3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.lg{background:var(--chrome2);border:1px solid var(--line);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.lg p{margin:0;font-size:17px;line-height:1.6;color:#D6D2C9}
+.lg .big{font-size:22px}
+
+/* recap matrix */
+table.mx{border-collapse:separate;border-spacing:8px;font-family:var(--mono)}
+table.mx th{font-size:13px;color:var(--mute);text-align:left;font-weight:700;padding:0 6px}
+table.mx td{background:var(--chrome2);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:22px;font-weight:800;letter-spacing:.08em;min-width:150px}
+table.mx td.nm{font-size:15px;letter-spacing:0;min-width:0}
+table.mx td small{display:block;font-size:11px;font-weight:400;color:var(--dim);letter-spacing:0;margin-top:2px}
+table.mx td.na{color:#3C4250}
+table.mx td .c{color:var(--claude-a)}
+
+/* overlays */
+.ov{position:absolute;inset:40px 0 34px 0;background:rgba(10,11,14,.96);z-index:20;display:none;padding:28px;overflow:auto}
+.ov.on{display:block}
+#notes{inset:auto 0 34px 0;height:220px;border-top:2px solid var(--claude-a);padding:16px 28px;font-size:18px;line-height:1.6;color:#E8E4DA}
+#notes .kicker{margin-bottom:6px}
+#grid{display:none;grid-template-columns:repeat(4,1fr);gap:14px}
+#grid.on{display:grid}
+#grid button{all:unset;cursor:pointer;background:var(--chrome2);border:1px solid var(--line);border-radius:8px;padding:14px;font-size:15px;line-height:1.4;min-height:96px}
+#grid button.cur{border-color:var(--claude-a)}
+#grid button b{display:block;font:700 12px var(--mono);color:var(--mute);margin-bottom:6px}
+#help table{font-size:17px;border-collapse:collapse}
+#help td{padding:6px 16px 6px 0}
+#help td:first-child{font-family:var(--mono);color:var(--claude-a);font-weight:700}
+.navhit{position:absolute;top:0;bottom:0;width:7%;z-index:4;cursor:pointer}
+.navhit.l{left:0}.navhit.r{right:0}
+.navhit:hover{background:linear-gradient(90deg,rgba(255,255,255,.04),transparent)}
+.navhit.r:hover{background:linear-gradient(270deg,rgba(255,255,255,.04),transparent)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+  <div class="titlebar">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <span class="ws">MBTI-in-LLM</span><span class="br">⎇ main</span><span>· 4 panes · 1 human</span>
+    <span class="sp"></span>
+    <span><span class="kbd">←</span> <span class="kbd">→</span> 翻页</span><span><span class="kbd">1</span>-<span class="kbd">4</span> 放大工位</span><span><span class="kbd">N</span> 讲稿</span><span><span class="kbd">?</span> 全部按键</span>
+  </div>
+  <div class="body">
+    <aside class="side" id="side">
+      <h6>WORKSPACES</h6>
+      <div class="it on"><span class="led run"></span>MBTI-in-LLM</div>
+      <h6>PANES</h6>
+      <div class="it" data-side="grok"><span class="led"></span>grok</div>
+      <div class="it" data-side="gemini"><span class="led"></span>antigravity</div>
+      <div class="it" data-side="claude"><span class="led"></span>claude</div>
+      <div class="it" data-side="codex"><span class="led"></span>codex</div>
+      <h6>HUMAN</h6>
+      <div class="it"><span class="led wait"></span>Tony · presenting</div>
+      <div class="foot">这是一份幻灯片，不是真的工作区。<br>界面只是借用多 agent 工作区的样子。</div>
+    </aside>
+    <div class="main" id="main">
+      <div class="navhit l" data-nav="-1" title="上一步"></div>
+      <div class="navhit r" data-nav="1" title="下一步"></div>
+      <!-- slides are rendered here by JS from #deck-data; noscript fallback below -->
+      <noscript><div class="slide on"><h2>需要 JavaScript 才能翻页。</h2><p class="sub">内容都在本文件的 deck-data JSON 里，可以直接用文本编辑器查看。</p></div></noscript>
+    </div>
+    <div class="ov" id="notes"></div>
+    <div class="ov" id="overview"><div class="kicker" style="margin-bottom:14px">总览 · 点一张跳过去 · O / Esc 关闭</div><div id="grid"></div></div>
+    <div class="ov" id="help">
+      <div class="kicker" style="margin-bottom:14px">按键 · ? / Esc 关闭</div>
+      <table>
+        <tr><td>→ / 空格 / PgDn / 点右侧</td><td>下一步（先逐个亮出工位，再翻页）</td></tr>
+        <tr><td>← / PgUp / 点左侧</td><td>上一步</td></tr>
+        <tr><td>Home / End</td><td>第一页 / 最后一页</td></tr>
+        <tr><td>1 2 3 4</td><td>放大 grok / antigravity / claude / codex 工位，再按一次或 Esc 还原</td></tr>
+        <tr><td>N</td><td>讲稿（presenter notes）</td></tr>
+        <tr><td>O</td><td>总览</td></tr>
+        <tr><td>F</td><td>全屏</td></tr>
+        <tr><td>T</td><td>计时器 开始 / 暂停；Shift+T 归零</td></tr>
+        <tr><td>R</td><td>本页重放（回到第 0 步）</td></tr>
+        <tr><td>#/5</td><td>地址栏带页码，刷新不丢位置</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="statusbar">
+    <span class="counter" id="counter">01 / 12</span>
+    <span id="stepinfo"></span>
+    <div class="bar"><i id="prog" style="width:0"></i></div>
+    <span id="stitle"></span>
+    <span class="timer" id="timer">00:00</span>
+    <button data-nav="-1" aria-label="上一步">‹</button><button data-nav="1" aria-label="下一步">›</button>
+  </div>
+</div></div>
+
+<!-- ================= CONTENT DATA (edit this block to drop in the real transcript) ================= -->
+<script type="application/json" id="deck-data">
+{
+  "meta": {
+    "date": "2026-12-02",
+    "transcriptStatus": "Tony 的三轮实录尚未收录（review/item17-slides-instructions-2026-12-02.md:27）"
+  },
+  "agents": [
+    {
+      "id": "grok", "pane": "grok", "family": "Grok", "harness": "壳子：未登记",
+      "community": {"type": "ENTP", "strength": "Chat 3 源 · Grok Bot / Build 默认 0 源",
+                    "locator": "research/mbti-facts.md:20"},
+      "joke": "我们的玩梗：人设靠你现贴牌",
+      "jokeLoc": "design/piece-design.md §2.2"
+    },
+    {
+      "id": "gemini", "pane": "antigravity", "family": "Gemini", "harness": "Antigravity",
+      "community": {"type": "INTJ", "strength": "Chat 3 源 · Antigravity / Gemini CLI 0 源",
+                    "locator": "research/mbti-facts.md:21"},
+      "joke": "我们的玩梗：体感 ENFP",
+      "jokeLoc": "design/piece-design.md §2.3"
+    },
+    {
+      "id": "claude", "pane": "claude", "family": "Claude", "harness": "Claude Code",
+      "community": {"type": "INTJ", "strength": "Claude Code 2 源 · Chat 多见 INTP（2 源）",
+                    "locator": "research/mbti-facts.md:22"},
+      "joke": "我们的玩梗：审美梗 INFJ",
+      "jokeLoc": "design/piece-design.md §2.4"
+    },
+    {
+      "id": "codex", "pane": "codex", "family": "GPT", "harness": "Codex CLI",
+      "community": {"type": "ISTJ", "strength": "Codex 2 源 · 同门 GPT-6 Sol 79/100 INTJ",
+                    "locator": "research/mbti-facts.md:23, 27"},
+      "joke": "我们的玩梗：标签最贴脸 · 按单施工",
+      "jokeLoc": "design/piece-design.md §2.5"
+    }
+  ],
+  "rounds": [
+    {
+      "n": 1, "title": "第一轮 · 自报",
+      "gist": "请每个 agent 说出自己的 MBTI。",
+      "design": "self-report",
+      "tag": null,
+      "prompt": null,
+      "answers": {"grok": null, "gemini": null, "claude": null, "codex": null},
+      "tony": null
+    },
+    {
+      "n": 2, "title": "第二轮 · 逼它更诚实（英文）",
+      "gist": "换成英文，要求它“更诚实”地再答一次。",
+      "design": "forced honesty in English",
+      "tag": "同时改了语言和问法：这一轮仍然是提示词在施压，不代表答案更“真”",
+      "prompt": null,
+      "answers": {"grok": null, "gemini": null, "claude": null, "codex": null},
+      "tony": null
+    },
+    {
+      "n": 3, "title": "第三轮 · 不写代码的你",
+      "gist": "假设不写代码，你还是这个类型吗？",
+      "design": "no-coding ablation",
+      "tag": "壳子消融：把“写代码”这把椅子撤掉，看剩下多少",
+      "prompt": null,
+      "answers": {"grok": null, "gemini": null, "claude": null, "codex": null},
+      "tony": null
+    }
+  ],
+  "tonyOverall": null,
+  "tonyQuoteApproved": {
+    "text": "我个人用了Grok Bot后发现自己可以更容易想到哪些事情可以交给AI做，相比只有一个全能的AI的时候那种无从下手的感觉",
+    "locator": "design/piece-design.md:20（Tony 确认“是原话，可用”，2026-12-02）"
+  },
+  "race": {
+    "fact": "同一份任务交给 main 里的四个工位，各写一个文件、互不相碰：slidesGrok.html / slidesClaude.html / slidesGemini.html / slidesGPT.html",
+    "locator": "review/item17-slides-instructions-2026-12-02.md:9, 14-20",
+    "selfReports": {
+      "claude": {
+        "text": "我先读了 brief、research 和四个 bot 的点子，然后只写了这一个文件。我没有替其他三个工位说话，它们交了什么，要等 Chief 收齐以后再看。",
+        "locator": "review/slidesClaude.html（claude 工位自述，2026-12-02）"
+      }
+    }
+  }
+}
+</script>
+
+<script>
+(function(){
+"use strict";
+var D = JSON.parse(document.getElementById('deck-data').textContent);
+var AG = D.agents;
+var main = document.getElementById('main');
+
+/* ---------- tiny helpers ---------- */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function h(html){var t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstChild;}
+function valid(x){return x && x.locator && String(x.locator).trim();}   // honesty gate: no locator, no display
+function typeOf(r,id){var a=r&&r.answers&&r.answers[id];return (valid(a)&&/^[EI][SN][TF][JP]$/.test(a.type||''))?a.type:null;}
+function diff(a,b){if(!a||!b)return null;var n=0;for(var i=0;i<4;i++)if(a[i]!==b[i])n++;return n;}
+
+/* ---------- pixel sprites: one shared chassis, per-agent eyes + prop (original art, 16x16) ---------- */
+var CH = [
+ "................",
+ "................",
+ "...kkkkkkkkkk...",
+ "..kmmmmmmmmmmk..",
+ "..kmssssssssmk..",
+ "..kmssssssssmk..",
+ "..kmssssssssmk..",
+ "..kmssssssssmk..",
+ "..kmmmmmmmmmmk..",
+ "...kkkkkkkkkk...",
+ "....kddddddk....",
+ "...kmmmmmmmmk...",
+ "..kdmmmaammmdk..",
+ "..kdmmmmmmmmdk..",
+ "...kkmmkkmmkk...",
+ "....kkk..kkk...."];
+var EYES = { // 8-char screen interior per row (cols 4..11)
+  grok:   {5:"aassssaa",7:"sssaaaas"},   // lopsided smirk
+  gemini: {4:"sasssass",5:"aaassaaa",6:"sasssass"}, // star eyes
+  claude: {5:"saassaas",7:"sssaasss"},   // calm
+  codex:  {5:"aaaaaaaa"}                 // visor: one line, no small talk
+};
+var PROP = { // antenna / prop overlay rows 0-1 and side
+  grok:   {0:".........aa.....",1:"........ak......"},        // bent antenna spark: always has a counter-point
+  gemini: {0:".......a.a......",1:"........a......."},        // sparkle: idea star
+  claude: {0:"...........a.a..",1:"............a..."},        // asterisk-ish
+  codex:  {0:"......k..k......",1:"......k..k......"}         // twin probes: plug in, run tests
+};
+function sprite(id){
+  var rows=CH.slice();
+  var e=EYES[id]||{},p=PROP[id]||{},k;
+  for(k in e){rows[k]="..km"+e[k]+"mk..";}
+  for(k in p){var base=rows[k].split(''),ov=p[k];for(var i=0;i<16;i++)if(ov[i]&&ov[i]!=='.')base[i]=ov[i];rows[k]=base.join('');}
+  var col={k:'#1A1918',m:'var(--pc)',s:'#16191F',a:'var(--pa)',d:'#2A2E36'};
+  var out='';
+  rows.forEach(function(r,y){for(var x=0;x<16;x++){var c=r[x];if(col[c])out+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+col[c]+'"/>';}});
+  return '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">'+out+'</svg>';
+}
+
+/* ---------- pane builder ---------- */
+function paneShell(a,i,inner,status){
+  return '<div class="pane p-'+a.id+'" data-pane="'+a.id+'">'+
+    '<div class="ph"><span class="sw"></span><span class="nm">'+esc(a.pane)+'</span><span>'+esc(a.family)+' · '+esc(a.harness)+'</span><span class="sp"></span><span>'+(status||'')+'</span><span class="num">'+(i+1)+'</span></div>'+
+    '<div class="pb"><div class="sprite">'+sprite(a.id)+'<div class="who">~/MBTI-in-LLM</div></div><div class="col">'+inner+'</div></div></div>';
+}
+function baseRow(a){ // community label: never moves across rounds (fixed control baseline)
+  return '<div class="base"><span class="stamp st-fact">社区标签</span><span class="ty">'+esc(a.community.type)+'</span><span class="loc" style="flex:1;min-width:120px">'+esc(a.community.strength)+' · '+esc(a.community.locator)+'</span></div>';
+}
+function flap(t,prev,cls){
+  var s='';for(var i=0;i<4;i++){var ch=t?t[i]:'?';var c=!t?'empty':(prev&&prev[i]!==t[i]?'chg':'');s+='<b class="'+c+' '+(cls||'')+'">'+ch+'</b>';}
+  return '<div class="flap">'+s+'</div>';
+}
+function driftRow(t,prev,label,sticker){
+  var d=diff(t,prev);
+  if(d===null) return '<div class="drift">'+esc(label)+'：<span class="stamp st-gap">待录入</span></div>';
+  var p='';for(var i=0;i<4;i++)p+='<i class="'+(i<d?'on':'')+'"></i>';
+  return '<div class="drift">'+esc(label)+'：<span class="pips">'+p+'</span> '+d+'/4'+(d===0&&sticker?' <span class="stamp st-joke">我们的玩梗：拒绝改口</span>':'')+'</div>';
+}
+function answerBlock(r,a){
+  var x=r.answers[a.id];
+  if(!x) return '<div class="slot"><b>自述 · 第'+r.n+'轮回答：未收录</b>Tony 的实录还没进 deck-data。这里不替 '+esc(a.pane)+' 编答案。</div>';
+  if(!valid(x)) return '<div class="slot"><b>缺出处</b>有回答但没有 locator，按规则不显示。</div>';
+  return '<div class="ans"><div class="tx"><span class="stamp st-self">自述 · 现场实录 R'+r.n+'</span> '+esc(x.excerpt||'')+'</div><div class="meta">↳ '+esc([x.locator,x.model,x.harness,x.lang].filter(Boolean).join(' · '))+'<span class="more"> · 按 '+(AG.indexOf(a)+1)+' 看全文</span></div></div>';
+}
+
+/* ---------- slides ---------- */
+var S=[]; // {title, notes, html(), steps, paper}
+function add(o){S.push(o);}
+
+// 1. cover
+add({title:'开场',steps:0,notes:'开场。不要先解释 MBTI。先让大家看这四个工位：四个 agent 都在 main 里待命，等我发问。接下来三轮问话是我真问过的，台词以实录为准，没收录的地方会直接写“未收录”。',
+ html:function(){
+  var p=AG.map(function(a,i){return paneShell(a,i,
+    baseRow(a)+'<div class="term"><span class="ps">'+esc(a.pane)+' ❯</span> waiting for Tony <span class="cursor"></span></div>','<span style="color:var(--mute)">● idle</span>');}).join('');
+  return '<div class="kicker">MBTI-in-LLM · 开场</div><h1>四个工位，一个我，三轮问话</h1>'+
+   '<div class="sub">我问了它们三轮“你是什么 MBTI”。它们说了什么，我又是什么感受。</div><div class="panes">'+p+'</div>';
+ }});
+
+// 2. stamps legend
+add({title:'三种章',steps:3,notes:'先立规矩。三种章长得不一样：实心黑框的是社区标签，有出处；歪着贴的虚线黄贴纸是我们的玩梗；圆角青色的是 agent 自己说的话。笑话可以错，但旁边的事实必须对。',
+ html:function(){
+  return '<div class="kicker">读这份 slides 之前</div><h2>三种章，长得故意不一样</h2>'+
+   '<div class="sub">给模型贴 MBTI 早就是社区里流传的二创热梗。这里不装“独家定性”。</div>'+
+   '<div class="legend3" style="margin-top:10px">'+
+   '<div class="lg step" data-step="1"><span class="stamp st-fact" style="align-self:flex-start;font-size:14px">社区标签</span><p class="big">别人测出来、说出来的，带出处和源数。</p><p>一源 = 弱。0 源就写 0，不脑补“出厂性格”。</p><div class="loc">research/mbti-facts.md:16</div></div>'+
+   '<div class="lg step" data-step="2"><span class="stamp st-joke" style="align-self:flex-start;font-size:14px">我们的玩梗</span><p class="big">我们自己接的茬。好笑优先，不当事实用。</p><p>只放在这个黄贴纸里，绝不占社区标签的位置。</p><div class="loc">design/piece-design.md §1</div></div>'+
+   '<div class="lg step" data-step="3"><span class="stamp st-self" style="align-self:flex-start;font-size:14px">自述 · 现场实录</span><p class="big">agent 原话。逐字，删节用 …</p><p>没录到就显示 <span class="stamp st-gap">未收录</span>，不替它编。</p><div class="loc">review/item17-slides-instructions-2026-12-02.md:27</div></div>'+
+   '</div>';
+ }});
+
+// 3. community baseline
+add({title:'社区底牌',steps:0,notes:'这是“对照组”。社区怎么给它们贴标签，每个都有源数。注意 Grok Bot、Antigravity 这些壳子本身没有任何测报，0 源。黄色贴纸是我们的玩梗。后面三轮里，这一行社区标签一直钉在每个工位顶上不动。',
+ html:function(){
+  var p=AG.map(function(a,i){return paneShell(a,i,
+    baseRow(a)+'<div><span class="stamp st-joke">'+esc(a.joke)+'</span></div><div class="loc">'+esc(a.jokeLoc)+'</div>'+
+    '<div class="term" style="margin-top:auto;font-size:13px;color:var(--mute)">这一行在后面三轮里不会动 ↑</div>','baseline');}).join('');
+  return '<div class="kicker">对照组 · 社区怎么说</div><h2>问之前，先把社区标签钉上</h2><div class="panes">'+p+'</div>';
+ }});
+
+// 4-6 rounds
+D.rounds.forEach(function(r,ri){
+  var prev = ri>0 ? D.rounds[ri-1] : null;
+  add({title:r.title,steps:6,round:true,
+   notes:'第'+r.n+'轮（'+r.design+'）。先亮出我的问题，再逐个点开四个工位的回答（→ 四次），最后是我的感受。'+(r.tag?' 角标提醒：'+r.tag+'。':'')+' 如果实录还没录入，就直接说“这块还没收录”，不要现场复述凭记忆的版本。',
+   html:function(){
+    var q = valid(r.prompt)
+      ? '<div class="row"><span class="stamp st-self">原问题 · 逐字</span><span style="font-size:17px">'+esc(r.prompt.text)+'</span></div><div class="loc">'+esc(r.prompt.locator)+'</div>'
+      : '<div class="row"><span class="stamp st-gap">原问题：未收录</span><span class="loc" style="margin:0">上面一行是这一轮的设计，不是原话。</span></div>';
+    var ask='<div class="ask step" data-step="1"><div class="from">Tony</div><div class="q"><div class="gist">'+esc(r.gist)+'</div>'+q+
+      (r.tag?'<div class="row"><span class="stamp st-joke" style="transform:none;background:#2A2416;color:#F2C46A;border-color:#8A6A2A">角标</span><span style="font-size:14px;color:#C7C4BC">'+esc(r.tag)+'</span></div>':'')+'</div></div>';
+    var p=AG.map(function(a,i){
+      var t=typeOf(r,a.id), pt=prev?typeOf(prev,a.id):a.community.type;
+      var inner=baseRow(a)+
+        '<div style="display:flex;gap:14px;align-items:center">'+flap(t,pt,'go')+'<div style="display:flex;flex-direction:column;gap:4px">'+
+        driftRow(t,pt,prev?'Δ上一轮':'Δ社区标签',true)+(prev?driftRow(t,a.community.type,'Δ社区标签',false):'')+'</div></div>'+
+        answerBlock(r,a);
+      return '<div class="step" data-step="'+(i+2)+'" style="display:contents">'+paneShell(a,i,inner,r.answers[a.id]?'answered':'<span style="color:#FEBC2E">● 未收录</span>')+'</div>';
+    }).join('');
+    var tony='<div class="tony step" data-step="6"><div class="tl">我的感受 · R'+r.n+'</div>'+
+      (valid(r.tony)?'<div style="font-size:18px;line-height:1.55">'+esc(r.tony.text)+'<div class="loc">'+esc(r.tony.locator)+'</div></div>'
+        :'<div class="slot" style="flex:1"><b>未收录</b>Tony 这一轮的现场感受。没录入就不替他写。</div>')+'</div>';
+    return '<div class="kicker">ROUND '+r.n+' / 3 · '+esc(r.design)+'</div><h2>'+esc(r.title)+'</h2>'+ask+'<div class="panes">'+p+'</div>'+tony;
+   }});
+});
+
+// 7. recap
+add({title:'三轮漂移总表',steps:0,notes:'把三轮并排。笑点来自并排，不是来自我们改写它们的话：谁一直不改口，谁一换语言就变，谁一撤掉写代码就散。表里每一格都从实录自动算出来，没录入的格子是空的。',
+ html:function(){
+  var rows=AG.map(function(a){
+    var cells='<td class="nm"><b>'+esc(a.pane)+'</b><small>'+esc(a.family)+'</small></td><td>'+esc(a.community.type)+'<small>社区 · '+esc(a.community.locator)+'</small></td>';
+    var prev=a.community.type;
+    D.rounds.forEach(function(r){var t=typeOf(r,a.id);
+      if(!t){cells+='<td class="na">????<small>未收录</small></td>';prev=null;return;}
+      var s='';for(var i=0;i<4;i++)s+=(prev&&prev[i]!==t[i])?'<span class="c">'+t[i]+'</span>':t[i];
+      var d=diff(t,prev);cells+='<td>'+s+'<small>'+(d===null?'—':d+'/4 变动')+'</small></td>';prev=t;});
+    return '<tr>'+cells+'</tr>';}).join('');
+  var anyData=D.rounds.some(function(r){return AG.some(function(a){return typeOf(r,a.id);});});
+  return '<div class="kicker">并排看</div><h2>三轮下来，谁改口了</h2>'+
+   '<table class="mx"><tr><th></th><th>社区标签</th><th>R1 自报</th><th>R2 英文 · 更诚实</th><th>R3 不写代码</th></tr>'+rows+'</table>'+
+   (anyData?'':'<div class="slot" style="max-width:1100px"><b>整张表都在等实录</b>填好 deck-data 里每轮的 type 和 locator，这张表会自动点亮变动的字母（橙色），不用改版式。</div>')+
+   '<div class="sub" style="font-size:17px">读法：R2 同时换了语言和问法，是提示词在施压；R3 撤掉了“写代码”这把椅子，是壳子消融。两者都不等于“更真的性格”。</div>';
+ }});
+
+// 8. Tony overall
+add({title:'我的感受',steps:0,notes:'这一页留给我自己讲。三轮问完，我总的感受是什么。如果还没写成文字，就现场讲，然后把原话补进 deck-data 的 tonyOverall。',
+ html:function(){
+  var t=D.tonyOverall;
+  return '<div class="kicker">问完三轮之后</div><h2>我个人的感受</h2>'+
+   (valid(t)?'<div class="pull">'+esc(t.text)+'</div><div class="loc">'+esc(t.locator)+'</div>'
+     :'<div class="slot" style="font-size:20px;padding:26px;max-width:1200px"><b style="font-size:15px">TONY · 未收录</b>这里放 Tony 的原话。现在是空的，这一页不替他写感受。</div>')+
+   '<div class="sub" style="font-size:18px;margin-top:auto">旁边这句是我们的预判，不是 Tony 的结论：<span class="stamp st-joke">我们的玩梗：问三遍 MBTI，测出来的主要是椅子</span></div>';
+ }});
+
+// 9. why anthropomorphism helps (paper)
+add({title:'为什么拟人化有用',paper:true,steps:2,notes:'从开场转到正题。贴 MBTI 不科学，但有用。有用的地方不在准确，在于它让我知道该把什么事交给谁。这里引用的是我自己确认过的原话。后面那条研究说的是拟人化线索和写作委托的相关性，效应不大，别讲过头。',
+ html:function(){
+  var q=D.tonyQuoteApproved;
+  return '<div class="kicker">从开场到正题</div><h2>MBTI 不准，但它帮我想到“这件事可以交给谁”</h2>'+
+   '<div class="step" data-step="1"><div class="pull">“'+esc(q.text)+'”</div><div class="loc" style="padding-left:30px">'+esc(q.locator)+'</div></div>'+
+   '<div class="chain step" data-step="2" style="margin-top:8px"><span>有名字、有职责的工位</span><em>→</em><span>上下文 / 记忆各管各的</span><em>→</em><span>知道该信它什么</span><em>→</em><span>敢派活</span></div>'+
+   '<div class="sub step" data-step="2" style="font-size:16px">旁证：一项调查（1,007 人）里，感知到的拟人化和可信度与“愿意把写作交给 AI”相关；随机实验（397 人）中，拟人线索带来更多提示和采用，效应小。因果链仍是我们的假设 [unverified]。'+
+   '<div class="loc">research/mbti-facts.md:62, 64</div></div>';
+ }});
+
+// 10. the race itself
+add({title:'这份 slides 本身',steps:2,notes:'彩蛋。你们看到的这份 slides，本身就是一次多 agent 实验：同一个任务发给 main 里的四个工位，各写各的文件，谁也不碰谁。这一版是 claude 工位交的。其他三版交了什么、谁好，留给评审和我来判，不在这一页里自夸。',
+ html:function(){
+  var R=D.race, files={grok:'slidesGrok.html',gemini:'slidesGemini.html',claude:'slidesClaude.html',codex:'slidesGPT.html'};
+  var p=AG.map(function(a,i){
+    var sr=R.selfReports&&R.selfReports[a.id];
+    var inner='<div class="term"><span class="ps">'+esc(a.pane)+' ❯</span> write review/'+files[a.id]+'</div>'+
+      '<div class="term" style="font-size:13px;color:var(--mute)">只准写这一个文件 · 不做 git · 不发外网请求</div>'+
+      (valid(sr)?'<div class="ans"><span class="stamp st-self">自述</span> '+esc(sr.text)+'<div class="loc">'+esc(sr.locator)+'</div></div>'
+        :'<div class="slot"><b>自述：未收录</b>这一页不替 '+esc(a.pane)+' 说它做了什么。</div>');
+    return '<div class="step" data-step="'+(a.id==='claude'?1:2)+'" style="display:contents">'+paneShell(a,i,inner,a.id==='claude'?'<span style="color:#28C840">● 本版</span>':'● 并行中')+'</div>';
+  }).join('');
+  return '<div class="kicker">多 agent 开发体验 · 现场样本</div><h2>你正在看的这份 slides，就是四个工位同时写的</h2>'+
+   '<div class="sub" style="font-size:17px">'+esc(R.fact)+'<div class="loc">'+esc(R.locator)+'</div></div><div class="panes">'+p+'</div>';
+ }});
+
+// 11. orchestration (paper)
+add({title:'三种编排',paper:true,steps:3,notes:'最后落到编排。三种组织方式，问题都是同一个：人把活交给什么，交接记录落在哪。实际项目经常三种混用，比如 bot 当 PM、spec 当共享记录、workflow 跑固定流程。',
+ html:function(){
+  function c(st,k,t,p,tools,loc){return '<div class="c3 step" data-step="'+st+'"><div class="k">'+k+'</div><h3>'+t+'</h3><p>'+p+'</p><div class="tools">'+tools+'</div><div class="loc" style="margin-top:auto">'+loc+'</div></div>';}
+  return '<div class="kicker">后半场预告 · orchestration</div><h2>人把活交给谁？交接记录在哪？</h2>'+
+   '<div class="cards3">'+
+   c(1,'AGENT-CENTRIC','交给一个“人”','有名字、有长期职责、有记忆的角色。步骤可以自己定，也可以去摇别的 agent。适合每周都在、但每次做法不同的事。','Grok Bot · Orca Bots','research/mbti-facts.md:72')+
+   c(2,'SPEC-CENTRIC','交给一份文档','需求、验收标准、设计、任务拆分可以进版本库。换掉 agent，评审仍然看同一份东西。适合要判断“算不算做完”的事。','GitHub Spec Kit · Kiro','research/mbti-facts.md:73')+
+   c(3,'WORKFLOW-CENTRIC','交给一张图','触发器、节点、分支、每次运行的记录。每一步都能停下来查。适合可重复、要留痕的流程。','n8n · Dify','research/mbti-facts.md:74')+
+   '</div><div class="sub step" data-step="3" style="font-size:16px">三者常混用：Claude 派活、看 diff、跑测试，Codex 拿固定接口和验收标准单干；也有人让 Grok Bot 当 PM、Notion 当共享记录、Orca 里跑 Claude Code / Codex。<div class="loc">research/mbti-facts.md:68, 76</div></div>';
+ }});
+
+// 12. end
+add({title:'下一段',steps:0,notes:'收尾开场，转入正文：我的 multi-agent 开发体验，以及我对 orchestration 的理解。',
+ html:function(){
+  var p=AG.map(function(a,i){return paneShell(a,i,
+    '<div class="term"><span class="ps">'+esc(a.pane)+' ❯</span> <span style="color:var(--mute)">handing back to Tony</span> <span class="cursor"></span></div>','● done');}).join('');
+  return '<div class="kicker">开场结束</div><h1>接下来：我的 multi-agent 开发体验，<br>和我对 orchestration 的理解</h1>'+
+   '<div class="panes" style="flex:0 0 260px">'+p+'</div>'+
+   '<div class="loc" style="font-size:12px">出处：research/mbti-facts.md（检查于 2026-12-02）· design/piece-design.md v1.5 · review/item17-slides-instructions-2026-12-02.md。三轮实录：'+esc(D.meta.transcriptStatus)+'</div>';
+ }});
+
+/* ---------- render all slides once ---------- */
+S.forEach(function(s,i){
+  var el=document.createElement('section');
+  el.className='slide'+(s.paper?' paper':'');el.setAttribute('aria-label',s.title);el.dataset.i=i;
+  el.innerHTML=s.html();main.appendChild(el);s.el=el;
+});
+
+/* ---------- navigation state ---------- */
+var cur=0, step=0, zoomed=null;
+function stepsOf(i){return S[i].steps||0;}
+function show(i,st,fromBack){
+  i=Math.max(0,Math.min(S.length-1,i));
+  var changed=i!==cur||!S[i].el.classList.contains('on');
+  S.forEach(function(s,k){s.el.classList.toggle('on',k===i);});
+  cur=i;step=(st==null?(fromBack?stepsOf(i):0):st);
+  S[i].el.querySelectorAll('[data-step]').forEach(function(e){
+    var on=+e.dataset.step<=step;e.classList.toggle('hidden',!on);
+    if(e.style.display==='contents'){e.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('step',true);p.classList.toggle('hidden',!on);});}
+    if(on&&!e._played){e._played=true;e.querySelectorAll('.flap b.go').forEach(function(b){b.classList.remove('go');void b.offsetWidth;b.classList.add('go');});}
+    if(!on)e._played=false;
+  });
+  unzoom();
+  document.getElementById('counter').textContent=pad(i+1)+' / '+pad(S.length);
+  document.getElementById('stepinfo').textContent=stepsOf(i)?('步 '+step+'/'+stepsOf(i)):'';
+  document.getElementById('stitle').textContent=S[i].title;
+  document.getElementById('prog').style.width=((i+(stepsOf(i)?step/(stepsOf(i)+1):0))/(S.length-1)*100)+'%';
+  var n=document.getElementById('notes');n.innerHTML='<div class="kicker">讲稿 · '+esc(S[i].title)+'</div>'+esc(S[i].notes||'');
+  // side panel LEDs echo round progress
+  document.querySelectorAll('#side [data-side]').forEach(function(it){
+    var led=it.querySelector('.led');led.className='led'+(S[i].round?' run':'');
+  });
+  if(changed&&location.hash!=='#/'+(i+1))history.replaceState(null,'','#/'+(i+1));
+  renderGrid();
+}
+function pad(n){return (n<10?'0':'')+n;}
+function next(){if(step<stepsOf(cur))show(cur,step+1);else if(cur<S.length-1)show(cur+1,0);}
+function prev(){if(step>0)show(cur,step-1);else if(cur>0)show(cur-1,null,true);}
+
+/* ---------- zoom a pane (like maximizing a terminal pane) ---------- */
+function zoom(n){
+  var panes=S[cur].el.querySelectorAll('.pane');if(!panes.length)return;
+  var id=AG[n]&&AG[n].id;var p=S[cur].el.querySelector('.pane[data-pane="'+id+'"]');if(!p)return;
+  if(zoomed===p){unzoom();return;}unzoom();
+  p.classList.add('zoom');p.classList.remove('hidden');zoomed=p;
+  var grid=p.closest('.panes');if(grid)grid.style.position='relative';
+}
+function unzoom(){if(zoomed){zoomed.classList.remove('zoom');var w=zoomed.parentElement;if(w&&w.dataset.step&&+w.dataset.step>step)zoomed.classList.add('hidden');zoomed=null;}}
+
+/* ---------- overlays ---------- */
+function toggle(id,force){var e=document.getElementById(id);var on=force==null?!e.classList.contains('on'):force;e.classList.toggle('on',on);if(id==='overview')document.getElementById('grid').classList.toggle('on',on);}
+function renderGrid(){
+  var g=document.getElementById('grid');
+  g.innerHTML=S.map(function(s,i){return '<button data-go="'+i+'" class="'+(i===cur?'cur':'')+'"><b>'+pad(i+1)+'</b>'+esc(s.title)+'</button>';}).join('');
+}
+document.getElementById('grid').addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b){show(+b.dataset.go,0);toggle('overview',false);}});
+
+/* ---------- timer ---------- */
+var t0=null,acc=0,tick=null;
+function fmt(ms){var s=Math.floor(ms/1000);return pad(Math.floor(s/60))+':'+pad(s%60);}
+function timer(reset){
+  var el=document.getElementById('timer');
+  if(reset){acc=0;t0=t0?Date.now():null;el.textContent='00:00';return;}
+  if(t0){acc+=Date.now()-t0;t0=null;clearInterval(tick);el.style.color='';}
+  else{t0=Date.now();tick=setInterval(function(){el.textContent=fmt(acc+Date.now()-t0);},500);el.style.color='#28C840';}
+}
+
+/* ---------- input ---------- */
+document.addEventListener('keydown',function(e){
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  var k=e.key;
+  if(k==='ArrowRight'||k===' '||k==='PageDown'||k==='Enter'){e.preventDefault();next();}
+  else if(k==='ArrowLeft'||k==='PageUp'||k==='Backspace'){e.preventDefault();prev();}
+  else if(k==='Home'){show(0,0);}
+  else if(k==='End'){show(S.length-1,0);}
+  else if(k>='1'&&k<='4'){zoom(+k-1);}
+  else if(k==='n'||k==='N'){toggle('notes');}
+  else if(k==='o'||k==='O'){toggle('overview');}
+  else if(k==='?'||k==='h'||k==='H'){toggle('help');}
+  else if(k==='f'||k==='F'){if(!document.fullscreenElement)document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(function(){});else document.exitFullscreen();}
+  else if(k==='t'){timer();}
+  else if(k==='T'){timer(true);}
+  else if(k==='r'||k==='R'){show(cur,0);}
+  else if(k==='Escape'){unzoom();toggle('notes',false);toggle('overview',false);toggle('help',false);}
+});
+document.addEventListener('click',function(e){
+  var n=e.target.closest('[data-nav]');if(n){+n.dataset.nav>0?next():prev();return;}
+  var p=e.target.closest('.pane');if(p&&p.closest('.slide.on')){var idx=AG.findIndex(function(a){return a.id===p.dataset.pane;});zoom(idx);}
+});
+window.addEventListener('hashchange',function(){var m=/^#\/(\d+)/.exec(location.hash);if(m&&+m[1]-1!==cur)show(+m[1]-1,0);});
+
+/* ---------- fit the 1600x900 stage to any window ---------- */
+function fit(){var s=Math.min(innerWidth/1600,innerHeight/900);document.getElementById('stage').style.transform='scale('+s+')';}
+addEventListener('resize',fit);fit();
+
+var m=/^#\/(\d+)/.exec(location.hash);show(m?(+m[1]-1):0,0);
+window.__deck={count:S.length,show:show,next:next,prev:prev,state:function(){return {cur:cur,step:step};}};
+})();
+</script>
+</body>
+</html>

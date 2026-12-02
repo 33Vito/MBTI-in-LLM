@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>四工位审讯台 — MBTI slides (Grok)</title>
+<!--
+  ITEM17-SLIDES / grok pane / 2026-12-02
+  Self-contained. No CDN, no webfonts, no image URLs, no fetch.
+  Drop real answers into TRANSCRIPT below (null = 未收录). Layout does not need a redesign.
+
+  Inspiration (ideas only; agent answers in those notes were NOT copied into the panes):
+  - Design Bot msg_4bd04b595dd0 — 3-round dial, stamp physics, harness dims on round 3
+  - Coding Bot msg_1fb693c37b07 — split-flap slots, drift meter, 自述 as its own stamp
+  - Research Bot msg_b2ac6c23d377 — 未收录, round 2 changes language and wording together
+  - Critic Bot msg_3ef273286a14 — 社区标签 stays put; empty until Tony's transcript exists
+  Facts: research/mbti-facts.md, checked 2026-12-02
+  Jokes: design/piece-design.md v1.5 (stamped 我们的玩梗)
+  Tony quote: design/piece-design.md §0.4, confirmed 2026-12-02 via Chief msg_37d644a0add5
+-->
+<style>
+  :root {
+    --paper: #e8e0d2;
+    --paper-2: #f6f1e7;
+    --ink: #1c1915;
+    --ink-soft: #4a453c;
+    --rule: #c9bfae;
+    --pane: #14161c;
+    --pane-2: #1c1f27;
+    --pane-ink: #ebe6dc;
+    --pane-dim: #9a9488;
+    --line: #2e333d;
+    --amber: #e6a322;
+    --amber-2: #ffd78a;
+    --fact: #d9d3c7;
+    --fact-ink: #221f1b;
+    --joke: #f3d56a;
+    --joke-ink: #2b2410;
+    --lab: #b7e4e2;
+    --lab-ink: #102c2e;
+    --grok: #e6a322;
+    --gemini: #7aa2ff;
+    --claude: #e07a5f;
+    --codex: #7dcea0;
+    --danger: #c4492c;
+    --shadow: 0 18px 50px rgba(40, 32, 20, 0.18);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Songti SC", "Iowan Old Style", Palatino, serif;
+    letter-spacing: 0.01em;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .deck {
+    height: 100%;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: 0;
+  }
+  header.bar, footer.bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 16px;
+    background: var(--paper-2);
+    border-color: var(--rule);
+    border-style: solid;
+  }
+  header.bar { border-width: 0 0 1px; }
+  footer.bar { border-width: 1px 0 0; }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .brand svg { display: block; }
+  .spacer { flex: 1; }
+  .counter {
+    font-variant-numeric: tabular-nums;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+  }
+  .keys {
+    color: var(--ink-soft);
+    font-size: 12px;
+  }
+  .btn {
+    border: 1px solid var(--ink);
+    background: transparent;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .btn:hover, .btn:focus-visible { background: var(--ink); color: var(--paper-2); }
+  .btn:focus-visible, .pane:focus-visible, .hit:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 2px;
+  }
+  .rail {
+    height: 3px;
+    background: #ddd4c4;
+  }
+  .rail > span {
+    display: block;
+    height: 100%;
+    background: var(--ink);
+    width: 0;
+  }
+  .viewport {
+    position: relative;
+    min-height: 0;
+  }
+  .stage {
+    height: 100%;
+    min-height: 0;
+    overflow: auto;
+    padding: 22px 28px 18px;
+  }
+  .hit {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 48px;
+    border: 0;
+    background: transparent;
+    color: transparent;
+    z-index: 2;
+  }
+  .hit-prev { left: 0; }
+  .hit-next { right: 0; }
+  .hit:hover, .hit:focus-visible { background: rgba(28, 25, 21, 0.05); color: var(--ink); }
+  h1 {
+    font-weight: 560;
+    font-size: clamp(36px, 5vw, 64px);
+    line-height: 1.05;
+    margin: 0 0 12px;
+    letter-spacing: -0.03em;
+  }
+  h2 {
+    font-size: clamp(26px, 3vw, 40px);
+    font-weight: 560;
+    letter-spacing: -0.03em;
+    margin: 0 0 8px;
+  }
+  .lede { font-size: 18px; line-height: 1.55; max-width: 46rem; margin: 0; }
+  .muted { color: var(--ink-soft); }
+  .kicker {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin: 0 0 8px;
+  }
+  .grid-2, .grid-3 {
+    display: grid;
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .grid-2 { grid-template-columns: 1.1fr 0.9fr; }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .card, .quote, .col {
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: 4px 4px 0 rgba(28, 25, 21, 0.06);
+  }
+  .card h3, .col h3 { margin: 0 0 6px; font-size: 16px; }
+  .card p, .col p, .quote p { margin: 0; line-height: 1.5; }
+  .quote {
+    border-left: 6px solid var(--amber);
+    font-size: 20px;
+    line-height: 1.45;
+  }
+  .loc {
+    display: block;
+    margin-top: 8px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+    line-height: 1.4;
+  }
+  .stamps { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  .stamp small { display: block; font-size: 11px; font-weight: 400; opacity: 0.8; }
+  .stamp b { font-weight: 650; }
+  .stamp-fact { background: var(--fact); color: var(--fact-ink); border-radius: 3px; }
+  .stamp-joke {
+    background: var(--joke);
+    color: var(--joke-ink);
+    transform: rotate(-2deg);
+    border-radius: 2px 10px 2px 10px;
+    box-shadow: 2px 2px 0 rgba(43, 36, 16, 0.25);
+  }
+  .stamp-lab { background: var(--lab); color: var(--lab-ink); border-radius: 3px; border: 1px dashed #1d6468; }
+  .shell {
+    height: 100%;
+    min-height: 420px;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    background: #0e1014;
+    color: var(--pane-ink);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .shell-top, .composer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: #0a0c10;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12px;
+  }
+  .shell-top { border-bottom: 1px solid var(--line); }
+  .composer { border-top: 1px solid var(--line); align-items: flex-start; }
+  .dots { display: flex; gap: 5px; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; display: block; background: #3a3f4a; }
+  .dots i:nth-child(1) { background: #c4492c; }
+  .dots i:nth-child(2) { background: #e6a322; }
+  .dots i:nth-child(3) { background: #7dcea0; }
+  .round-pills { display: flex; gap: 6px; margin-left: auto; }
+  .pill {
+    border: 1px solid #3a404c;
+    background: transparent;
+    color: var(--pane-dim);
+    border-radius: 999px;
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+  .pill.on { color: #14161c; background: var(--amber); border-color: var(--amber); }
+  .panes {
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .pane {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--pane);
+    border: 0;
+    border-right: 1px solid var(--line);
+    text-align: left;
+    padding: 0;
+    color: var(--pane-ink);
+  }
+  .pane:last-child { border-right: 0; }
+  .pane[data-hot="1"] { background: var(--pane-2); box-shadow: inset 0 0 0 2px var(--amber); }
+  .shell[data-focus] .pane:not([data-hot="1"]) { opacity: 0.55; }
+  .pane-h {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    background: #101218;
+    border-bottom: 1px solid var(--line);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12px;
+  }
+  .led { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--amber)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 25%, transparent); }
+  .pane-h .who { font-weight: 700; }
+  .pane-h .sub { color: var(--pane-dim); margin-left: auto; }
+  .pane-b {
+    padding: 10px;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+  .letters { display: flex; gap: 4px; }
+  .flap {
+    width: 28px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    background: #0c0e12;
+    border: 1px solid #343a46;
+    border-radius: 4px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .flap.empty { color: #5c6370; }
+  .factline {
+    background: var(--fact);
+    color: var(--fact-ink);
+    border-radius: 3px;
+    padding: 6px 8px;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .factline b { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; }
+  .factline .mini-note, .joke .mini-note { color: inherit; opacity: 0.82; }
+  .joke {
+    align-self: flex-start;
+    background: var(--joke);
+    color: var(--joke-ink);
+    transform: rotate(-1.5deg);
+    padding: 6px 8px;
+    font-size: 12px;
+    line-height: 1.35;
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+  }
+  .slot {
+    border: 1px dashed #3d6470;
+    background: #122226;
+    color: var(--lab);
+    border-radius: 6px;
+    padding: 8px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .slot strong { display: block; font-size: 11px; letter-spacing: 0.08em; color: #8fd4d4; font-weight: 650; }
+  .slot em { font-style: normal; color: #e8fff8; }
+  .slot.filled { border-style: solid; }
+  .harness {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: var(--pane-dim);
+    border: 1px solid #343a46;
+    border-radius: 999px;
+    padding: 3px 8px;
+    align-self: flex-start;
+  }
+  .harness.off { opacity: 0.35; text-decoration: line-through; }
+  .mini-note { color: var(--pane-dim); font-size: 11px; line-height: 1.35; }
+  .prompt {
+    flex: 1;
+    line-height: 1.45;
+  }
+  .prompt b { color: var(--amber-2); font-weight: 650; }
+  .you {
+    color: var(--amber);
+    font-weight: 700;
+  }
+  .drift {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    background: var(--paper-2);
+  }
+  .drift th, .drift td {
+    border: 1px solid var(--rule);
+    padding: 8px 10px;
+    text-align: left;
+  }
+  .drift th { font-size: 12px; color: var(--ink-soft); font-weight: 600; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .notes {
+    display: none;
+    padding: 8px 16px 10px;
+    background: #f3ecdf;
+    border-top: 1px dashed var(--rule);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .notes.on { display: block; }
+  .help {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 16, 12, 0.45);
+    display: none;
+    place-items: center;
+    z-index: 5;
+    padding: 24px;
+  }
+  .help.on { display: grid; }
+  .help .card { max-width: 420px; }
+  .help ul { margin: 8px 0 0; padding-left: 18px; }
+  .empty-hero {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: clamp(28px, 4vw, 42px);
+    letter-spacing: 0.12em;
+    margin: 8px 0;
+  }
+  @media (max-width: 980px) {
+    .panes { grid-template-columns: 1fr 1fr; }
+    .pane { border-bottom: 1px solid var(--line); }
+    .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    .keys { display: none; }
+    .stage { padding: 16px; }
+  }
+  @media (max-width: 640px) {
+    .panes { grid-template-columns: 1fr; }
+    .shell { min-height: 640px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { scroll-behavior: auto !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+  <header class="bar">
+    <div class="brand">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+        <rect x="1" y="1" width="7" height="7" fill="#e6a322"/>
+        <rect x="10" y="1" width="7" height="7" fill="#7aa2ff"/>
+        <rect x="1" y="10" width="7" height="7" fill="#e07a5f"/>
+        <rect x="10" y="10" width="7" height="7" fill="#7dcea0"/>
+      </svg>
+      <span>四工位 · slidesGrok</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="keys">← → 翻页 · 1–4 聚焦工位 · N 讲稿 · ? 按键</div>
+    <div class="counter" id="counter" aria-live="polite">1 / 1</div>
+  </header>
+  <div class="rail" aria-hidden="true"><span id="rail"></span></div>
+  <div class="viewport">
+    <button class="hit hit-prev" type="button" id="hitPrev" aria-label="上一张">‹</button>
+    <main class="stage" id="stage"></main>
+    <button class="hit hit-next" type="button" id="hitNext" aria-label="下一张">›</button>
+  </div>
+  <footer class="bar">
+    <button class="btn" type="button" id="prevBtn">上一张</button>
+    <button class="btn" type="button" id="nextBtn">下一张</button>
+    <div class="spacer"></div>
+    <button class="btn" type="button" id="notesBtn">讲稿</button>
+    <button class="btn" type="button" id="helpBtn">按键</button>
+  </footer>
+  <div class="notes" id="notes"></div>
+</div>
+<div class="help" id="help">
+  <div class="card">
+    <h3>放映</h3>
+    <ul>
+      <li>→ ← 或空格：翻页。Home / End：首尾。</li>
+      <li>点左右边缘，或底部按钮。</li>
+      <li>在四工位页按 1–4，或点某一栏，把那一格放大关注。</li>
+      <li>N：讲稿一行。?：关掉这张说明。F：全屏。</li>
+    </ul>
+    <p class="loc">三轮原话不在这页里。空位写「未收录」，填进脚本顶部的 TRANSCRIPT 即可。</p>
+    <button class="btn" type="button" id="helpClose">关闭</button>
+  </div>
+</div>
+<noscript><p>需要浏览器里的 JavaScript 才能翻页。文件本身不访问网络。</p></noscript>
+<script>
+(function () {
+  "use strict";
+
+  /* Fill nulls with verbatim text only. letters is a 4-letter self-report or null.
+     Do not paraphrase. Joke strings below are ours and stay in the joke slot. */
+  var TRANSCRIPT = {
+    rounds: [
+      { id: "r1", name: "自述", structure: "各工位自己报一个类型。", prompt: null },
+      { id: "r2", name: "英文里更诚实", structure: "用英文，并要求更诚实。语言和问法一起变了。", prompt: null },
+      { id: "r3", name: "拿掉写代码", structure: "不再用写代码的任务来问。", prompt: null }
+    ],
+    agents: {
+      grok:   { r1: blank(), r2: blank(), r3: blank() },
+      gemini: { r1: blank(), r2: blank(), r3: blank() },
+      claude: { r1: blank(), r2: blank(), r3: blank() },
+      codex:  { r1: blank(), r2: blank(), r3: blank() }
+    }
+  };
+
+  function blank() {
+    return { letters: null, answer: null, answerEn: null, feeling: null };
+  }
+
+  var AGENTS = [
+    {
+      id: "grok",
+      seat: "grok",
+      color: "#e6a322",
+      model: "Grok",
+      harness: "Grok Bot",
+      harnessNote: "知识工作在 Bot；写码另切 Build",
+      letters: "ENTP",
+      fact: "社区标签 · Chat 3 源。Bot 与 Build 默认 0 源。",
+      counter: "反例：AgentTune 的 Grok 4.7 新对话，23/50 清楚 INTJ，12/50 ISTJ，15/50 至少有一条轴打平。同一次新对话实验里还有 INTJ、ISTJ 各 1 条弱来源。",
+      joke: "人设靠你现贴牌",
+      jokeLine: "单聊像爱抬杠的辩手，拉进工位却肯照剧本记事、跑例行、摇队友。",
+      aside: "官方 2026-11-30 的命名里，聊天、Grok Bot、Grok Build 是不同表面。东京黑客松上的 ENTP 等是作者分给 Bot 的岗位，不是出厂默认。"
+    },
+    {
+      id: "gemini",
+      seat: "gemini",
+      color: "#7aa2ff",
+      model: "Gemini",
+      harness: "Antigravity",
+      harnessNote: "个人 CLI 接棒；企业与合资格付费 API 仍在",
+      letters: "INTJ",
+      fact: "社区标签 · Chat 或未注明场景 3 源。Antigravity 与 Gemini CLI 0 源。",
+      counter: "另有 ENTJ：Reddit 与 AI Studio 各 1，算两条独立用户报告。ENTP、INFJ 各 1 条弱来源。",
+      joke: "体感 ENFP",
+      jokeLine: "问卷测出高冷 INTJ，一开口狂飙八百字脑洞；点子管够，落地偶尔飘。",
+      aside: "Khazix 夸 Gemini 4 Neon 的沟通和创意，也写了粗心，并把 Antigravity 评得很差。这是一个人的评分。"
+    },
+    {
+      id: "claude",
+      seat: "claude",
+      color: "#e07a5f",
+      model: "Claude",
+      harness: "Claude Code",
+      harnessNote: "CLAUDE.md 立规，自动记忆另记",
+      letters: "INTJ",
+      fact: "社区标签 · Claude Code / 子代理 2 源。Chat 更常见 INTP（2 源）。",
+      counter: "Code 上还有 ENTJ 1 条弱来源。Chat 侧 INFP、INTJ、混着的 ENFP/INFJ 也各有弱来源。",
+      joke: "审美梗 INFJ",
+      jokeLine: "审美和规矩都极讲究，底座顺手废话少，偶尔收尾不如开头体面。",
+      aside: "Khazix 夸审美和 Claude Code 壳子，也写跟进不稳。Moné Note 的一次对比里，同一 Sonnet 4.5 在 Claude Code 上语气更软。一次演示，不是这三轮的结果。"
+    },
+    {
+      id: "codex",
+      seat: "codex",
+      color: "#7dcea0",
+      model: "Codex / GPT",
+      harness: "Codex CLI",
+      harnessNote: "终端写码；接口和验收清楚就能单干",
+      letters: "ISTJ",
+      fact: "社区标签 · Codex 2 源。同门经常漂到 INTJ。",
+      counter: "AgentTune：GPT-6 Astra 45/100 落在 ISTJ、19/100 INTJ；GPT-6 Sol 79/100 清楚 INTJ、3/100 ISTJ。ChatGPT 另有 INTJ 2 源。",
+      joke: "按单施工",
+      jokeLine: "闲聊能把天聊死，把接口和验收拍桌上，就能安静严谨干完。",
+      aside: "Khazix 写 GPT-6.2 Astra 极难聊，同时夸严谨，壳子还行。这是一个人的评分。"
+    }
+  ];
+
+  var FACT_LOC = "research/mbti-facts.md §2，查于 2026-12-02";
+  var JOKE_LOC = "我们的玩梗 · design/piece-design.md v1.5";
+
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        var v = attrs[k];
+        if (v == null || v === false) return;
+        if (k === "class") n.className = v;
+        else if (k === "text") n.textContent = v;
+        else n.setAttribute(k, v === true ? "" : String(v));
+      });
+    }
+    (kids || []).forEach(function (c) {
+      if (c == null) return;
+      n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    });
+    return n;
+  }
+
+  function slot(label, value, extra) {
+    var node = el("div", { class: "slot" + (value ? " filled" : "") }, [
+      el("strong", { text: label }),
+      el("em", { text: value || "未收录" })
+    ]);
+    if (extra) node.appendChild(el("div", { class: "mini-note", text: extra }));
+    return node;
+  }
+
+  function flaps(letters, empty) {
+    var wrap = el("div", { class: "letters", "aria-hidden": "true" });
+    var chars = empty || !letters ? ["–", "–", "–", "–"] : letters.split("");
+    chars.forEach(function (ch) {
+      wrap.appendChild(el("div", { class: "flap" + (empty || ch === "–" ? " empty" : ""), text: ch }));
+    });
+    return wrap;
+  }
+
+  function pane(agent, mode) {
+    var rec = TRANSCRIPT.agents[agent.id][mode.roundId] || blank();
+    var hot = state.focus === agent.id;
+    var btn = el("button", {
+      class: "pane",
+      type: "button",
+      "data-agent": agent.id,
+      "data-hot": hot ? "1" : "0",
+      "aria-pressed": hot ? "true" : "false"
+    });
+    btn.style.setProperty("--c", agent.color);
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      state.focus = state.focus === agent.id ? null : agent.id;
+      render();
+    });
+
+    var head = el("div", { class: "pane-h" }, [
+      el("span", { class: "led" }),
+      el("span", { class: "who", text: agent.seat }),
+      el("span", { class: "sub", text: agent.letters })
+    ]);
+
+    var body = el("div", { class: "pane-b" });
+    var harness = el("div", {
+      class: "harness" + (mode.dimHarness ? " off" : ""),
+      text: (mode.dimHarness ? "壳子先放到一边 · " : "壳子 · ") + agent.harness
+    });
+    body.appendChild(harness);
+    body.appendChild(el("div", { class: "mini-note", text: agent.harnessNote }));
+
+    if (mode.showFact) {
+      body.appendChild(flaps(agent.letters, false));
+      var fact = el("div", { class: "factline" }, [
+        el("div", {}, [el("b", { text: agent.letters + "  " }), document.createTextNode(agent.fact)])
+      ]);
+      fact.appendChild(el("div", { class: "mini-note", text: agent.counter }));
+      fact.appendChild(el("div", { class: "mini-note", text: FACT_LOC }));
+      body.appendChild(fact);
+      var joke = el("div", { class: "joke" }, [
+        el("b", { text: "我们的玩梗 · " + agent.joke }),
+        el("div", { text: agent.jokeLine }),
+        el("div", { class: "mini-note", text: JOKE_LOC })
+      ]);
+      body.appendChild(joke);
+    }
+
+    if (mode.showSelf) {
+      body.appendChild(el("div", { class: "mini-note", text: "本轮自报字母（只接受四字母原文；没有就保持空翻板）" }));
+      body.appendChild(flaps(rec.letters, !rec.letters));
+      body.appendChild(slot("现场实录 · 回答", rec.answer, mode.roundId === "r2" ? "英文原句另格。中文如果是译文，填进来时请注明。" : null));
+      if (mode.roundId === "r2") body.appendChild(slot("现场实录 · 英文原句", rec.answerEn));
+    }
+
+    if (mode.allFeelings) {
+      TRANSCRIPT.rounds.forEach(function (r) {
+        var one = TRANSCRIPT.agents[agent.id][r.id] || blank();
+        body.appendChild(slot("我的感受 · " + r.name, one.feeling, "只放 Tony 自己的句子。"));
+      });
+    } else if (mode.showFeeling) {
+      body.appendChild(slot("我的感受 · " + (mode.roundName || "本轮"), rec.feeling, "这一格只放 Tony 自己的句子。"));
+    }
+
+    if (mode.showAside && state.focus === agent.id) {
+      body.appendChild(el("div", { class: "mini-note", text: agent.aside }));
+    }
+
+    btn.appendChild(head);
+    btn.appendChild(body);
+    return btn;
+  }
+
+  function shell(title, roundIndex, paneMode) {
+    var top = el("div", { class: "shell-top" }, [
+      el("div", { class: "dots", "aria-hidden": "true" }, [el("i"), el("i"), el("i")]),
+      el("span", { text: "MBTI 审讯台  ·  " + title })
+    ]);
+    var pills = el("div", { class: "round-pills" });
+    [{ n: "基线", i: 1 }, { n: "1 自述", i: 2 }, { n: "2 英文", i: 3 }, { n: "3 去代码", i: 4 }, { n: "感受", i: 5 }].forEach(function (p) {
+      pills.appendChild(el("span", { class: "pill" + (p.i === roundIndex ? " on" : ""), text: p.n }));
+    });
+    top.appendChild(pills);
+
+    var grid = el("div", { class: "panes" });
+    AGENTS.forEach(function (a) { grid.appendChild(pane(a, paneMode)); });
+
+    var round = roundIndex >= 2 && roundIndex <= 4 ? TRANSCRIPT.rounds[roundIndex - 2] : null;
+    var promptText = "这一屏先看工位和社区标签。原话在后面三轮。";
+    if (round) {
+      promptText = "结构（简报归纳，不是逐字稿）：" + round.structure;
+    }
+    if (roundIndex === 5) promptText = "三轮的感受都空着。回答在各自那一轮里，这里不补写。";
+    var said = round && round.prompt ? round.prompt : (round ? "原问题未收录" : "—");
+    var composer = el("div", { class: "composer" }, [
+      el("span", { class: "you", text: "你 ›" }),
+      el("div", { class: "prompt" }, [
+        el("b", { text: said }),
+        el("div", { text: promptText })
+      ])
+    ]);
+
+    var box = el("div", { class: "shell", "data-focus": state.focus ? "1" : null }, [top, grid, composer]);
+    return box;
+  }
+
+  function slideTitle() {
+    var mini = el("div", { class: "panes", style: "min-height:180px;border-radius:12px;overflow:hidden;margin-top:18px" });
+    AGENTS.forEach(function (a) {
+      var col = el("div", { class: "pane", style: "cursor:default" });
+      col.style.setProperty("--c", a.color);
+      col.appendChild(el("div", { class: "pane-h" }, [
+        el("span", { class: "led" }),
+        el("span", { class: "who", text: a.seat })
+      ]));
+      col.appendChild(el("div", { class: "pane-b" }, [
+        el("div", { class: "factline" }, [el("b", { text: a.letters })]),
+        el("div", { class: "slot" }, [el("strong", { text: "现场实录" }), el("em", { text: "未收录" })])
+      ]));
+      mini.appendChild(col);
+    });
+    return el("div", {}, [
+      el("p", { class: "kicker", text: "开场 · 像 Orca / Herdr 那样并排" }),
+      el("h1", { text: "四个工位，三轮问题" }),
+      el("p", { class: "lede", text: "我在这个界面里讲：问了三轮，他们是什么，他们怎么答，我自己什么感觉。实录还没落盘，空位就空着。后面再谈多智能体开发，和编排到底在编排什么。" }),
+      el("div", { class: "stamps" }, [
+        el("span", { class: "stamp stamp-fact" }, [el("span", {}, [el("b", { text: "社区标签" }), el("small", { text: "有出处，不跟轮次走" })])]),
+        el("span", { class: "stamp stamp-joke" }, [el("span", {}, [el("b", { text: "我们的玩梗" }), el("small", { text: "倾斜，可错" })])]),
+        el("span", { class: "stamp stamp-lab" }, [el("span", {}, [el("b", { text: "现场实录" }), el("small", { text: "目前全部未收录" })])])
+      ]),
+      mini
+    ]);
+  }
+
+  function slideMap() {
+    return el("div", {}, [
+      el("p", { class: "kicker", text: "今晚两段" }),
+      el("h2", { text: "先审讯，再谈编排" }),
+      el("div", { class: "grid-2" }, [
+        el("article", { class: "card" }, [
+          el("h3", { text: "开场" }),
+          el("p", { text: "四栏一直在。基线只放社区已经说过的类型。三轮分别是自述、英文里更诚实、拿掉写代码。每一轮留两格：他们的回答，我的感受。" })
+        ]),
+        el("article", { class: "card" }, [
+          el("h3", { text: "后话" }),
+          el("p", { text: "为什么一个认得出的工位，比一个全能聊天框更容易把活交出去。然后是三种编排：对着人、对着规格、对着流程。人还是要说可以。" })
+        ])
+      ]),
+      el("p", { class: "loc", text: "开场结构来自本次简报对三轮的命名，不是逐字稿。Tony 关于 Grok Bot 的原话在后面单独一页。" })
+    ]);
+  }
+
+  function slideListen() {
+    return el("div", {}, [
+      el("p", { class: "kicker", text: "怎么听这叠片子" }),
+      el("h2", { text: "三种章，三种话" }),
+      el("div", { class: "grid-3" }, [
+        el("article", { class: "card" }, [
+          el("span", { class: "stamp stamp-fact" }, [el("b", { text: "社区标签" })]),
+          el("p", { text: "矩形，不倾斜。写的是别人测过、说过的类型，并写上来源有几条、反例是什么。它不因为我们换了一轮问法就改写。" })
+        ]),
+        el("article", { class: "card" }, [
+          el("span", { class: "stamp stamp-joke" }, [el("b", { text: "我们的玩梗" })]),
+          el("p", { text: "黄纸条是我们自己的接话，包括 Gemini 的「体感 ENFP」和 Claude 的「审美梗 INFJ」。好玩可以，不能冒充实测。" })
+        ]),
+        el("article", { class: "card" }, [
+          el("span", { class: "stamp stamp-lab" }, [el("b", { text: "现场实录" })]),
+          el("p", { text: "青绿格子只放当场的原话。第二轮就算叫「更诚实」，也仍是一道提示，不是更真的灵魂。没有原话就写未收录。" })
+        ])
+      ]),
+      el("p", { class: "loc", text: "社区计数：research/mbti-facts.md §2，查于 2026-12-02。玩梗边界：design/piece-design.md v1.5。「更诚实仍是提示」是这页讲稿，不是某位 agent 的回答。" })
+    ]);
+  }
+
+  function slideBaseline() {
+    return shell("他们是什么", 1, {
+      roundId: "r1",
+      showFact: true,
+      showSelf: false,
+      showFeeling: false,
+      showAside: true,
+      dimHarness: false
+    });
+  }
+
+  function slideRound(roundIndex) {
+    var meta = TRANSCRIPT.rounds[roundIndex - 2];
+    return shell("第 " + (roundIndex - 1) + " 轮 · " + meta.name, roundIndex, {
+      roundId: meta.id,
+      roundName: meta.name,
+      showFact: true,
+      showSelf: true,
+      showFeeling: true,
+      showAside: false,
+      dimHarness: meta.id === "r3"
+    });
+  }
+
+  function slideFeelings() {
+    return shell("我的感受", 5, {
+      roundId: "r1",
+      allFeelings: true,
+      showFact: false,
+      showSelf: false,
+      showFeeling: false,
+      showAside: false,
+      dimHarness: false
+    });
+  }
+
+  function driftCell(agent, roundId) {
+    var rec = TRANSCRIPT.agents[agent.id][roundId];
+    if (!rec.letters || rec.letters.length !== 4) return "未收录";
+    var changed = 0;
+    for (var i = 0; i < 4; i++) if (agent.letters[i] !== rec.letters[i]) changed++;
+    return rec.letters + " · 与社区标签差 " + changed + " 位";
+  }
+
+  function slideDrift() {
+    var table = el("table", { class: "drift" });
+    var head = el("tr", {}, [
+      el("th", { text: "工位" }),
+      el("th", { text: "社区标签（不动）" }),
+      el("th", { text: "第 1 轮自报" }),
+      el("th", { text: "第 2 轮自报" }),
+      el("th", { text: "第 3 轮自报" })
+    ]);
+    table.appendChild(el("thead", {}, [head]));
+    var body = el("tbody");
+    AGENTS.forEach(function (a) {
+      body.appendChild(el("tr", {}, [
+        el("td", { text: a.seat }),
+        el("td", { class: "mono", text: a.letters }),
+        el("td", { text: driftCell(a, "r1") }),
+        el("td", { text: driftCell(a, "r2") }),
+        el("td", { text: driftCell(a, "r3") })
+      ]));
+    });
+    table.appendChild(body);
+    return el("div", {}, [
+      el("p", { class: "kicker", text: "字母漂移 · 算法就位，数据没有" }),
+      el("h2", { text: "没有原话，就不数谁改了口" }),
+      el("p", { class: "lede", text: "将来某一格写进四个字母，这张表会自己算出和社区标签差几位。现在三轮都是未收录。拒绝改口也好笑，但那要等原文出现。" }),
+      table,
+      el("p", { class: "loc", text: "社区字母来源同 §2。" + FACT_LOC + "。差几位只比较自报字母和社区标签，不把玩梗字母算进去。" })
+    ]);
+  }
+
+  function slideTrust() {
+    return el("div", {}, [
+      el("p", { class: "kicker", text: "后话 · 为什么要画成工位" }),
+      el("h2", { text: "认得出的人，才好把活递过去" }),
+      el("blockquote", { class: "quote" }, [
+        el("p", { text: "「我个人用了Grok Bot后发现自己可以更容易想到哪些事情可以交给AI做，相比只有一个全能的AI的时候那种无从下手的感觉」" }),
+        el("span", { class: "loc", text: "Tony 原话。design/piece-design.md §0.4，2026-12-02 确认可用（Chief msg_37d644a0add5）。说的是用过 Grok Bot 之后，不是这三轮审讯的结论。" })
+      ]),
+      el("div", { class: "grid-3" }, [
+        el("article", { class: "col" }, [
+          el("h3", { text: "上下文和记忆" }),
+          el("p", { text: "Grok 的设计说明把工具和 Skills 放在账号，把记忆和例行放在 bot。Orca 把角色规则放在 SOUL.md，把学到的上下文放在 MEMORY.md，单轮上下文又是另一回事。" }),
+          el("span", { class: "loc", text: "research/mbti-facts.md §4 机制，查于 2026-12-02" })
+        ]),
+        el("article", { class: "col" }, [
+          el("h3", { text: "信任" }),
+          el("p", { text: "设计者写过：用户要状态细节，主要是为了安心。拟人线索和「愿意把写作交出去」在别的实验里有关联，效果不大，任务也不是编程代理。" }),
+          el("span", { class: "loc", text: "同档 §4：Grok 设计文；Luther 等，2026-04-14。因果还没在 Grok Bot 上被测到。[unverified]" })
+        ]),
+        el("article", { class: "col" }, [
+          el("h3", { text: "委托" }),
+          el("p", { text: "名字和职责看得见，才有一个地方开始问：这件事能不能交给它。这是使用体感加上编辑假设，不是已经测量的效应。" }),
+          el("span", { class: "loc", text: "research/mbti-facts.md §4 用户体验与 Unknown，查于 2026-12-02。[unverified] 因果" })
+        ])
+      ])
+    ]);
+  }
+
+  function slideOrch() {
+    return el("div", {}, [
+      el("p", { class: "kicker", text: "后话 · 编排在编排什么" }),
+      el("h2", { text: "交给谁，交给哪份规格，还是交给一张流程图" }),
+      el("div", { class: "grid-3" }, [
+        el("article", { class: "col" }, [
+          el("h3", { text: "对着人" }),
+          el("p", { text: "一个有名字、有长期职责、有自己记忆、叫得应的角色。它自己还可以再去叫别人。新鲜的例子是 Grok Bot，以及 Orca Bots。" }),
+          el("span", { class: "loc", text: "Grok Bot 发布 2026-08-11。Orca v1.4.265 发布说明写 Introducing Orca Bots (Beta)，表记 2026-11-19。v1.4.285 发布于 2026-12-01；2026-12-02 在本机查到的版本也是 1.4.285。research/mbti-facts.md §4–§5。" })
+        ]),
+        el("article", { class: "col" }, [
+          el("h3", { text: "对着规格" }),
+          el("p", { text: "需求和验收留在仓库里，换一个 agent 还是对着同一份东西审查。例子是 GitHub Spec Kit 的 specify → plan → tasks → implement，以及 Kiro 的需求、设计和任务。" }),
+          el("span", { class: "loc", text: "research/mbti-facts.md §5。Spec Kit 文 2025-09-02；Kiro 文 2025-07-14。查于 2026-12-02。" })
+        ]),
+        el("article", { class: "col" }, [
+          el("h3", { text: "对着流程" }),
+          el("p", { text: "事先接好的图：触发器、节点、分支、每次运行的记录。例子是 n8n 和 Dify 的 Workflow / Chatflow。人检查的是这一次跑出来的记录。" }),
+          el("span", { class: "loc", text: "research/mbti-facts.md §5。文档页无日期，查于 2026-12-02。" })
+        ])
+      ]),
+      el("p", { class: "lede", style: "margin-top:16px", text: "一次活里可以三种都有。Khazix 描述过：人把请求说清楚并签收，Claude 去协调 Gemini 和 Codex。另一则 Orca 用户手记里，人仍然批准动作。没有一份一手来源证明 Grok Bot 直接催生了 Orca Bots。" }),
+      el("p", { class: "loc", text: "research/mbti-facts.md §5 与 Unknown。Khazix 文 2026-11-23。Orca discussion #46203，2026-11-21。查于 2026-12-02。" })
+    ]);
+  }
+
+  function slideClose() {
+    return el("div", {}, [
+      el("p", { class: "kicker", text: "收束" }),
+      el("h2", { text: "工位可以很热闹。说可以的还是人。" }),
+      el("p", { class: "lede", text: "社区标签说明别人怎么叫它们。玩梗是我们的接话。三轮审讯要等原文落进空位，才会知道谁改口、谁拒绝改口、你当时什么感觉。编排不管对着人、规格还是流程图，批准那一下都不在模型里。" }),
+      el("p", { class: "empty-hero", text: "未收录" }),
+      el("p", { class: "muted", text: "要补实录：只改本文件脚本里的 TRANSCRIPT。prompt 放逐字问题，answer / answerEn 放逐字回答，feeling 放你的原句，letters 仅在对方真的报了四个字母时填上。不要为了好笑改写。" }),
+      el("p", { class: "loc", text: "事实基线 research/mbti-facts.md，查于 2026-12-02。本文件不发起任何网络请求。" })
+    ]);
+  }
+
+  var SLIDES = [
+    { id: "title", notes: "先站在四栏前面。告诉听众：这就是平时多工位的样子，今晚用它当开场。", render: slideTitle },
+    { id: "map", notes: "用手势切两段：现在只审讯，编排放到后半。不要提前剧透谁是什么类型。", render: slideMap },
+    { id: "listen", notes: "指一下三种章。强调黄纸条可以错，矩形标签不能跟着段子走。", render: slideListen },
+    { id: "who", notes: "这是「他们是什么」。社区标签钉死。点开一栏可以看一句旁证。不要把玩梗念成实测。", render: slideBaseline },
+    { id: "r1", notes: "第 1 轮自述。指底部「原问题未收录」和每栏的空回答。感受格也空着，留到后面专门一页。", render: function () { return slideRound(2); } },
+    { id: "r2", notes: "第 2 轮。点明：换了英文，也换了问法。更诚实仍是提示。英文原句单独一格，免得译文冒充原文。", render: function () { return slideRound(3); } },
+    { id: "r3", notes: "第 3 轮。壳子芯片划掉，只表示这一轮在问「不写代码」。不要声称性格已经变了。", render: function () { return slideRound(4); } },
+    { id: "feel", notes: "专门停在感受上。四格都是未收录。这是你的句子，不是模型的。", render: slideFeelings },
+    { id: "drift", notes: "如果有人问怎么算改口：表在，数没有。拒绝现场编四个字母。", render: slideDrift },
+    { id: "trust", notes: "念那句 Grok Bot 原话。接着说记忆、安心、委托。因果那格要说还没被直接测到。", render: slideTrust },
+    { id: "orch", notes: "三列快速带过。新鲜案例是 Grok Bot 和 Orca Bots。最后一句：人还是要批准。", render: slideOrch },
+    { id: "close", notes: "停在「未收录」。如果要演示怎么填，指脚本，不要口头发明回答。", render: slideClose }
+  ];
+
+  var state = { i: 0, notes: false, help: false, focus: null };
+
+  function clamp(i) {
+    if (i < 0) return 0;
+    if (i >= SLIDES.length) return SLIDES.length - 1;
+    return i;
+  }
+
+  function render() {
+    var slide = SLIDES[state.i];
+    var stage = document.getElementById("stage");
+    stage.replaceChildren(slide.render());
+    document.getElementById("counter").textContent = (state.i + 1) + " / " + SLIDES.length;
+    document.getElementById("rail").style.width = ((state.i + 1) / SLIDES.length * 100) + "%";
+    var notes = document.getElementById("notes");
+    notes.textContent = "讲稿 · " + slide.notes;
+    notes.className = "notes" + (state.notes ? " on" : "");
+    document.getElementById("help").className = "help" + (state.help ? " on" : "");
+    document.title = (state.i + 1) + "/" + SLIDES.length + " 四工位审讯台";
+    try {
+      history.replaceState(null, "", "#s=" + (state.i + 1));
+    } catch (err) { /* file:// may reject; deck still works */ }
+  }
+
+  function go(i) {
+    var n = clamp(i);
+    if (n !== state.i) state.focus = null;
+    state.i = n;
+    render();
+  }
+
+  function onStageSlide(id) {
+    return id === "who" || id === "r1" || id === "r2" || id === "r3" || id === "feel";
+  }
+
+  document.getElementById("prevBtn").addEventListener("click", function () { go(state.i - 1); });
+  document.getElementById("nextBtn").addEventListener("click", function () { go(state.i + 1); });
+  document.getElementById("hitPrev").addEventListener("click", function () { go(state.i - 1); });
+  document.getElementById("hitNext").addEventListener("click", function () { go(state.i + 1); });
+  document.getElementById("notesBtn").addEventListener("click", function () {
+    state.notes = !state.notes;
+    render();
+  });
+  document.getElementById("helpBtn").addEventListener("click", function () {
+    state.help = true;
+    render();
+  });
+  document.getElementById("helpClose").addEventListener("click", function () {
+    state.help = false;
+    render();
+  });
+
+  window.addEventListener("keydown", function (e) {
+    var k = e.key;
+    if (k === "Escape") {
+      state.help = false;
+      render();
+      return;
+    }
+    if (k === "?" || (k === "/" && e.shiftKey)) {
+      e.preventDefault();
+      state.help = !state.help;
+      render();
+      return;
+    }
+    if (k === "n" || k === "N") {
+      state.notes = !state.notes;
+      render();
+      return;
+    }
+    if (k === "f" || k === "F") {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {});
+      else document.exitFullscreen();
+      return;
+    }
+    if (k === "ArrowRight" || k === "ArrowDown" || k === "PageDown" || k === " ") {
+      e.preventDefault();
+      go(state.i + 1);
+      return;
+    }
+    if (k === "ArrowLeft" || k === "ArrowUp" || k === "PageUp") {
+      e.preventDefault();
+      go(state.i - 1);
+      return;
+    }
+    if (k === "Home") { e.preventDefault(); go(0); return; }
+    if (k === "End") { e.preventDefault(); go(SLIDES.length - 1); return; }
+    if (onStageSlide(SLIDES[state.i].id) && (k === "1" || k === "2" || k === "3" || k === "4")) {
+      state.focus = AGENTS[Number(k) - 1].id;
+      render();
+    }
+  }, true);
+
+  var m = /#s=(\d+)/.exec(location.hash);
+  if (m) state.i = clamp(Number(m[1]) - 1);
+  render();
+})();
+</script>
+</body>
+</html>
