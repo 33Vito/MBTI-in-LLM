@@ -1,18 +1,18 @@
 # Index of review/
 
-The final deck is `slides/index.html` (Tony accepted it: items 17 and 32).
+The accepted v3 deck (items 17 and 32) is [slidesMerge-v3.html](3-reviews/v3/slidesMerge-v3.html). The presentation entry point at `slides/index.html` redirects there.
 It is 120,904 B, sha256 `e3ca8f4655480cd0f4a8dd97ba9ec9b884cca63e8b54a42f143bf13fab9d0ae4`. It used to be `review/slidesMerge-v3.html`.
 Its 5 [OPEN SLOT]s (3 reflections, 2 timeline lines) are still for Tony to fill.
 
 The other files are dated records. The paths written inside them are from before this regrouping, so use this index to find where a file is now.
 Every file below was once at `review/<file>`. The five room tour pages and `roomTourJudge.md` were at the repo root before that.
-Only the final deck was renamed. "What it is" is the file's own page title or first heading.
+"What it is" is the file's own page title or first heading.
 
 ## Files
 
 | File (old name) | What it is | Current path |
 |---|---|---|
-| `slidesMerge-v3.html` | Page titled "Four masterminds walk into a prompt — merged v3". Final deck, sha256 `e3ca8f46…`, 120,904 B. Its 5 [OPEN SLOT]s (3 reflections, 2 timeline lines) are still for Tony to fill. | `slides/index.html` |
+| `slidesMerge-v3.html` | Page titled "Four masterminds walk into a prompt — merged v3". Final deck, sha256 `e3ca8f46…`, 120,904 B. Its 5 [OPEN SLOT]s (3 reflections, 2 timeline lines) are still for Tony to fill. | `review/3-reviews/v3/slidesMerge-v3.html` |
 | `botrev-instructions-2026-12-02.md` | ITEM17-BOTREV — v2 deck review round (Chief -> Orca bots) | `review/1-briefs/botrev-instructions-2026-12-02.md` |
 | `botrev-r1-fixsheet.md` | BOTREV-r1 fix sheet (Chief merged) — round 2 of max 3 | `review/1-briefs/botrev-r1-fixsheet.md` |
 | `item17-slides-instructions-2026-12-02.md` | ITEM17-SLIDES — Panel race brief (Chief -> MBTI main panes) | `review/1-briefs/item17-slides-instructions-2026-12-02.md` |
