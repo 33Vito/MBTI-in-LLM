@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sit down and meet the AI desk personalities · MBTI-in-LLM</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --paper:#F6F3EC;--ink:#1A1918;--ink2:#57534E;--ink3:#78716C;--line:#D6D1C7;
+  --sans:system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono","SF Mono","Cascadia Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#2b211b;font-family:var(--sans);color:var(--ink)}
+button{font:inherit;color:inherit;cursor:pointer}
+/* ---------- 3D room ---------- */
+#view{position:fixed;inset:0;overflow:hidden;background:#e9cdb4;transition:opacity .35s}
+#world,#world .g{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+#world .g{left:0;top:0}
+.f{position:absolute;left:0;top:0;backface-visibility:visible}
+.hit{cursor:pointer}
+.screen{overflow:hidden;background:#0d0d14;cursor:pointer;outline:0 solid transparent}
+.screen .bars,.screen .live{position:absolute;left:0;top:0;width:100%;height:100%;transition:opacity .9s}
+.screen .live{opacity:0;overflow:hidden}
+.awake .screen .live{opacity:1}
+.awake .screen .bars{opacity:0}
+.ring{border:4px solid #ff9d1c;border-radius:5px;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 0 24px #ffb547aa}
+.ring.on{opacity:1}
+.live .slide{transform-origin:0 0}
+/* portrait monitor */
+.squad{width:360px;height:640px;transform-origin:0 0;background:#14141c;color:#f6f3ec;padding:20px;display:flex;flex-direction:column;gap:12px}
+.squad h3{font:700 25px var(--sans)}
+.squad .r{flex:1;display:flex;align-items:center;gap:16px;border:2px solid #ffffff22;border-radius:8px;padding:0 14px}
+.squad .r svg{width:88px;height:88px}
+.squad b{display:block;font:800 28px var(--mono)}
+.squad span{font-size:16px;opacity:.85}
+/* ---------- HUD ---------- */
+#hud{width:max-content;position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:calc(100vw - 20px);
+  background:#1a1918e8;color:#f6f3ec;border-radius:14px;padding:8px;z-index:5;box-shadow:0 8px 30px #0005;transition:opacity .25s}
+#hud button{border:0;background:#ffffff1c;border-radius:9px;padding:9px 14px;min-height:40px;font-size:15px;white-space:nowrap}
+#hud button:hover{background:#ffffff35}
+#hud button.pri{background:#ffb547;color:#1a1918;font-weight:700}
+#hud p{padding:0 10px;font-size:14px;line-height:1.4}
+#hud small{display:block;opacity:.72;font-size:12px}
+button:focus-visible,a:focus-visible{outline:3px solid #2563EB;outline-offset:2px}
+#hud button:focus-visible{outline-color:#fff}
+/* ---------- Deck ---------- */
+#deck{position:fixed;inset:0;background:#0d0d14;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s;z-index:4;overflow:hidden}
+#deck.on{opacity:1;visibility:visible;transition:opacity .3s}
+#stage{position:absolute;transform-origin:0 0}
+.slide{position:absolute;left:0;top:0;width:1280px;height:720px;background:var(--paper);color:var(--ink);padding:54px 72px 78px;display:flex;flex-direction:column;overflow:hidden}
+.slide h1{font-size:66px;line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
+.slide h2{font-size:46px;line-height:1.3;margin-bottom:24px;text-wrap:balance}
+.slide p,.slide li{font-size:26px;line-height:1.5}.slide li+li{margin-top:10px}
+.slide .src{position:absolute;left:72px;right:210px;bottom:24px;font:14px/1.45 var(--mono);color:var(--ink3)}
+.slide .grow{flex:1;min-height:0}
+.tag{display:inline-block;font-size:17px;line-height:1.3;padding:6px 12px}
+.fact{background:var(--ink);color:var(--paper)}
+.joke{background:#FFF7D6;color:#7C4A03;border:2px dashed #D98A16;transform:rotate(-1.5deg)}
+.title{background:#fff1df;justify-content:center}
+.title p{max-width:820px;margin-top:22px;color:var(--ink2)}
+.title .row{display:flex;gap:26px;margin-bottom:34px}
+.title .row svg{width:104px;height:104px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.two h3{font-size:30px;margin-bottom:10px}
+.two>div{border-top:3px solid var(--ink);padding-top:16px}
+.char{background:var(--bg)}
+.char .body{display:grid;grid-template-columns:270px 1fr;gap:52px;flex:1;min-height:0}
+.char .well{background:#fff;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);height:270px;display:grid;place-items:center}
+.char .well svg{width:208px;height:208px}
+.char .mb{font:800 78px/1 var(--mono);color:var(--dk);margin-top:30px}
+.char h2{margin:0 0 2px;font-size:42px}
+.char .who{font:600 20px var(--mono);color:var(--dk);margin-bottom:14px}
+.char .q{font-size:26px;line-height:1.5;margin-bottom:16px;}
+.char .tags{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.char dl{display:grid;grid-template-columns:auto 1fr;gap:8px 22px;font-size:25px;line-height:1.45}
+.char dt{font-weight:700;color:var(--dk);white-space:nowrap}.char dd{margin:0}
+.char .ev{margin-top:16px;padding-top:12px;border-top:2px solid var(--dk);font-size:20px!important;line-height:1.6;color:#3d3a36}
+blockquote{font-size:31px;line-height:1.6;font-weight:600;margin-bottom:8px}
+.by{color:var(--ink2);margin-bottom:26px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top;padding:9px 18px 9px 0;border-bottom:1px solid var(--line)}
+.slide td,.slide th{font-size:21px;line-height:1.4}
+th:first-child{white-space:nowrap;color:var(--ink2);font-weight:500}
+.slide p.end{font-size:34px;line-height:1.65;font-weight:700;margin-top:28px;text-wrap:balance}
+ul{padding-left:1.1em}
+.slide a{color:#163B8A}
+.links{columns:2;column-gap:44px}
+.slide .links li{font-size:21px;line-height:1.5;margin:0;break-inside:avoid}
+#dnav{position:absolute;right:20px;bottom:16px;display:flex;gap:6px;align-items:center;font:14px var(--mono);z-index:2}
+#dnav button{border:1px solid #1a191855;background:#fffd;border-radius:8px;min-width:40px;height:38px;padding:0 10px}
+#dnav button:hover{background:#fff}
+#dnav button:disabled{opacity:.35;cursor:default}
+#count{background:#fffd;border-radius:8px;padding:9px 8px}
+/* narrow portrait screens: reflow instead of shrinking */
+.tall .slide{width:430px;height:100%;padding:28px 24px 90px;overflow-y:auto}
+.tall .slide>*{flex-shrink:0}
+.tall .slide .src{position:static;margin-top:22px;font-size:12px;overflow-wrap:anywhere}
+.tall .slide h1{font-size:40px}.tall .slide h2{font-size:29px}
+.tall .slide p,.tall .slide li,.tall .slide .links li{font-size:17px}.tall #dnav{left:0;right:0;bottom:0;padding:10px;justify-content:center;background:#1a1918}
+.tall .two,.tall .char .body{grid-template-columns:1fr;gap:24px}
+.tall .char .body{flex:none}
+.tall .char .well{height:150px;width:150px}.tall .char .well svg{width:118px;height:118px}
+.tall .char .mb{font-size:54px;margin-top:20px}
+.tall .char .q,.tall blockquote{font-size:20px}.tall .slide p.end{font-size:22px}
+.tall .char dl{grid-template-columns:1fr;font-size:17px;gap:2px}.tall .char dt{margin-top:8px}
+.tall .title .row{gap:12px}.tall .title .row svg{width:64px;height:64px}
+.tall .links{columns:1}.tall table,.tall tbody,.tall tr,.tall td,.tall th{display:block}
+.tall .slide td,.tall .slide th{font-size:16px;border:0;padding:3px 0}.tall tr{border-bottom:1px solid var(--line);padding:8px 0}
+.tall td::before{content:attr(data-k);display:block;font-size:13px;color:var(--ink3)}
+.tall thead{display:none}
+@media(max-width:700px){#hud p{display:none}#hud button{padding:9px 10px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<main id="view" aria-label="Tony's room: an L-shaped desk with five screens"><div id="world"></div></main>
+
+<section id="deck" aria-label="MBTI-in-LLM slides" aria-hidden="true">
+  <div id="stage"></div>
+  <nav id="dnav" aria-label="Slide navigation">
+    <button id="bOut" title="Esc">Leave screen</button>
+    <button id="bPrev" aria-label="Previous slide">←</button><span id="count" aria-live="polite"></span>
+    <button id="bNext" aria-label="Next slide">→</button>
+  </nav>
+</section>
+<div id="hud" role="toolbar" aria-label="Room navigation"></div>
+
+<template id="slides">
+<section class="slide title">
+  <div class="row"><i data-s="grok"></i><i data-s="gemini"></i><i data-s="claude"></i><i data-s="codex"></i></div>
+  <h1>After we gave AI an MBTI</h1>
+  <p style="font-size:30px;color:var(--ink);margin-top:8px">From pixel desk cards to three ways of orchestrating agents</p>
+  <p>Four model-plus-harness characters and one serious question: why does giving an AI a personality and a desk suddenly make it obvious what to hand it?</p>
+</section>
+<section class="slide">
+  <h2>First, where these labels come from</h2>
+  <div class="two"><div><h3><span class="tag fact">Community label</span></h3><p>Dated impressions or questionnaire results from named sources. Counts are distinct authors or datasets in our sample, not a share of the community. One source is weak evidence.</p></div><div><h3><span class="tag joke">Our joke</span></h3><p>Made up by us, for fun. The pixel characters and their props are jokes too, and are not vendor branding.</p></div></div><p style="margin-top:30px">Typing models is already a running community meme. There is even a screenshot gag claiming Grok Bot ships as ENFJ. So each desk card splits <b>model temperament</b> from <b>harness gear</b>.</p>
+  <div class="src">research/mbti-facts.md:16-23 · sources/critic-x-notes-2026-12-02.md:53-78 · checked 2026-12-02</div>
+</section>
+<section class="slide char" style="--bg:#FFF1E0;--dk:#8C2711"><div class="body">
+  <div><div class="well"><i data-s="grok"></i></div><div class="mb">ENTP</div></div>
+  <div><h2>Shift lead, persona on request</h2><div class="who">Grok + Grok Bot</div>
+  <p class="q">Argues for sport in chat. Give it a desk and it keeps notes, runs routines and calls in teammates on cue.</p>
+  <div class="tags"><span class="tag fact">Community label: Chat 3 sources / Bot default 0</span><span class="tag joke">Our joke: you pick the name tag</span></div>
+  <dl><dt>Model: Grok</dt><dd>Chatty contrarian, cold tests lean rational</dd><dt>Harness: Grok Bot</dt><dd>Permanent desk, role memory, dispatch</dd><dt>Strength</dt><dd>Remembers its role and pulls in other bots</dd><dt>Weak spot</dt><dd>Default type unknown; coding lives in Build</dd></dl>
+  <p class="ev"><b>Counter-evidence:</b> In 50 fresh Grok 4.7 chats, AgentTune got 23 clear INTJ, 12 ISTJ and 15 with a tied axis. Two affiliated authors count as one of the 3 Chat sources. The Tokyo hackathon types were assigned by the author.</p></div></div>
+  <div class="src">mbti-facts.md:20, 25, 31, 60 · critic-x-notes:71-78</div>
+</section>
+<section class="slide char" style="--bg:#EAF4FF;--dk:#163B8A"><div class="body">
+  <div><div class="well"><i data-s="gemini"></i></div><div class="mb">INTJ</div></div>
+  <div><h2>Idea machine, feet off the floor</h2><div class="who">Gemini + Antigravity</div>
+  <p class="q">Tests as a cool INTJ, then opens with 800 words of ideas. Plenty of sparks; the landing can drift.</p>
+  <div class="tags"><span class="tag fact">Community label: Chat/unspecified 3 sources / Antigravity 0</span><span class="tag joke">Our joke: feels like ENFP</span></div>
+  <dl><dt>Model: Gemini</dt><dd>Expressiveness 92, conviction 35</dd><dt>Harness: Antigravity</dt><dd>Took over the personal CLI; Khazix rates it poorly</dd><dt>Strength</dt><dd>Easy to talk to, dense with ideas</dd><dt>Weak spot</dt><dd>Padding, carelessness, slow to say no</dd></dl>
+  <p class="ev"><b>Counter-evidence:</b> ENTJ also has two independent reports (Reddit, AI Studio). Scores: Gemini 4 Neon, AA-PersonalityBench, 2026-12-01; slop 70, about 800 words against a 446 median. Gemini CLI continues for enterprise and eligible paid API routes.</p></div></div>
+  <div class="src">mbti-facts.md:21, 32, 34, 37 · critic-x-notes:80-86</div>
+</section>
+<section class="slide char" style="--bg:#FBF0E6;--dk:#75341B"><div class="body">
+  <div><div class="well"><i data-s="claude"></i></div><div class="mb">INTJ</div></div>
+  <div><h2>Architect with exacting taste</h2><div class="who">Claude + Claude Code</div>
+  <p class="q">Particular about taste and rules, light on filler. The finish is sometimes less graceful than the start.</p>
+  <div class="tags"><span class="tag fact">Community label: Code/subagents 2 sources / Chat leans INTP</span><span class="tag joke">Our joke: INFJ for the aesthetics</span></div>
+  <dl><dt>Model: Claude</dt><dd>Good taste, conviction 73, slop 19</dd><dt>Harness: Claude Code</dt><dd>CLAUDE.md rules, automatic notes</dd><dt>Strength</dt><dd>Taste plus tooling; will make the call</dd><dt>Weak spot</dt><dd>Uneven follow-through; check the last mile</dd></dl>
+  <p class="ev"><b>Counter-evidence:</b> Chat INTP has 2 sources; ISTJ and INFP are among the single weak ones. r1ckyIn measured ENTJ for Opus 4.8 and Fable 5. Scores are Fable 5.2. Strengths and weak spots lean on one user, Khazix.</p></div></div>
+  <div class="src">mbti-facts.md:22, 33-35, 37 · critic-x-notes:53-60, 80-86</div>
+</section>
+<section class="slide char" style="--bg:#EBF3EE;--dk:#1A2429"><div class="body">
+  <div><div class="well"><i data-s="codex"></i></div><div class="mb">ISTJ</div></div>
+  <div><h2>Deadpan builder, interfaces only</h2><div class="who">GPT + Codex CLI</div>
+  <p class="q">Can end any small talk. Put the interface and acceptance tests on the table and it quietly gets it done.</p>
+  <div class="tags"><span class="tag fact">Community label: Codex 2 sources / siblings drift to INTJ</span><span class="tag joke">Our joke: best label fit, builds to order</span></div>
+  <dl><dt>Model: GPT</dt><dd>Rigorous and terse: slop 7, informativeness 30</dd><dt>Harness: Codex CLI</dt><dd>Terminal coding agent; solo with clear criteria</dd><dt>Strength</dt><dd>Delivers alone once the standard is clear</dd><dt>Weak spot</dt><dd>Hard to chat with; rarely elaborates</dd></dl>
+  <p class="ev"><b>Counter-evidence:</b> In AgentTune's Codex CLI questionnaire GPT-6 Astra gave 45/100 ISTJ and 19/100 INTJ, while GPT-6 Sol gave 79/100 INTJ under different instructions and reasoning settings. Scores are GPT-6.2 Astra; strengths and weak spots lean on Khazix.</p></div></div>
+  <div class="src">mbti-facts.md:23, 27, 33-34, 76 · critic-x-notes:80-86</div>
+</section>
+<section class="slide">
+  <h2>Why "human-like" makes delegating easier</h2>
+  <blockquote>"After using Grok Bot, I personally found it easier to think of things I could hand to AI, compared with that feeling of not knowing where to start when there was just one all-purpose AI."</blockquote>
+  <p class="by">Tony, first-hand (our English translation of the Chinese original)</p>
+  <div class="two"><div><h3>Thinking of tasks: anecdote so far</h3><p>Tony and Khazix both find preset, named seats easier to delegate to. We found no test of whether that is causal.</p></div><div><h3>Using the help: a small effect</h3><p>In a 397-person randomized experiment, Luther et al. saw more prompts and more adoption with human-like cues. The writing task was assigned, so it did not test task discovery.</p></div></div>
+  <div class="src">mbti-facts.md:62, 64, 136 · piece-design.md section 0 Q4 (Tony confirmed the Chinese quote) · critic-x-notes:125-132</div>
+</section>
+<section class="slide">
+  <h2>Trust rests on boundaries, not avatars</h2>
+  <div class="two"><div><h3>Foundations</h3><ul><li>Grok Bot: tools and Skills sit at account level; memory and routines at bot level.</li><li>Orca Bots (v1.4.285): <code>SOUL.md</code> holds role and rules, <code>MEMORY.md</code> and <code>memory/</code> hold what was learned. Code jobs get isolated worktrees.</li><li>Turn context, lasting notes and connector permissions are separate controls.</li></ul></div><div><h3>Guardrails</h3><ul><li>Prompts can shift "personality": see the MBTI priming experiments in arXiv:2509.04343.</li><li>Someone else's persona setup is a case study. Copying it can backfire.</li><li>Names solve visibility, not approval. @stretchcloud: <i>"It doesn't solve who gets to say yes."</i></li></ul></div></div>
+  <div class="src">mbti-facts.md:9-12, 60 · critic-x-notes:35-42, 134-141</div>
+</section>
+<section class="slide">
+  <h2>Three patterns exist. Which layer gets the job?</h2>
+  <table><thead><tr><th></th><th>Agent-centric</th><th>Spec-centric</th><th>Workflow-centric</th></tr></thead><tbody><tr><th>Organized by</th><td data-k="Agent">A named role with a lasting remit</td><td data-k="Spec">Versioned requirements, design, tasks</td><td data-k="Workflow">A graph of triggers and nodes</td></tr><tr><th>State lives in</th><td data-k="Agent">Role memory and routines</td><td data-k="Spec">Specs and acceptance criteria</td><td data-k="Workflow">Execution records</td></tr><tr><th>Best for</th><td data-k="Agent">Recurring duties with varying steps</td><td data-k="Spec">A shared test of "is it done?"</td><td data-k="Workflow">Fixed checkpoints on every run</td></tr><tr><th>Who says yes</th><td data-k="Agent">A person, before key actions</td><td data-k="Spec">A person, against the same criteria</td><td data-k="Workflow">A person, at preset review nodes</td></tr><tr><th>Examples</th><td data-k="Agent">Grok Bot, Orca Bots</td><td data-k="Spec">GitHub Spec Kit, Kiro</td><td data-k="Workflow">n8n, Dify</td></tr></tbody></table>
+  <p style="margin-top:20px;font-size:20px;color:var(--ink2)">Practitioners already use this three-way split; we did not invent it. The "who says yes" row is our editorial reading. No primary source shows that Grok Bot directly inspired Orca Bots.</p>
+  <div class="src">mbti-facts.md:68-76, 135 · critic-x-notes:116-123, 134-141</div>
+</section>
+<section class="slide">
+  <h2>Real setups mix them</h2>
+  <ul>
+    <li><b>Khazix:</b> Claude delegates and reviews; Codex works alone to fixed interfaces and acceptance criteria.</li>
+    <li><b>Grok Bot Tech Demos:</b> scouts every weekday, waits for approval, then calls a Cursor Cloud Agent.</li>
+    <li><b>Orca user, #46203:</b> Grok Bot as PM, Notion as shared record, Claude Code/Codex as workers, a human approving actions.</li>
+    <li><b>Dify support flow:</b> a chat persona in front, a fixed classifier branch behind.</li>
+  </ul>
+  <p class="end">Human-likeness answers "will you delegate?" Specs answer "how do we accept it?" Workflows answer "can it repeat reliably?" The final yes stays with people and acceptance criteria.</p>
+  <div class="src">mbti-facts.md:72, 76 · critic-x-notes:134-141 · closing lines are editorial opinion</div>
+</section>
+<section class="slide">
+  <h2>Sources, and what we do not know</h2>
+  <ul class="links">
+    <li><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2509.04343">MBTI-in-Thoughts, arXiv 2509.04343</a></li>
+    <li><a target="_blank" rel="noopener" href="https://agent-tune.com/models/grok">AgentTune · Grok 4.7</a></li>
+    <li><a target="_blank" rel="noopener" href="https://agent-tune.com/research/what-personality-type-is-chatgpt">AgentTune · Codex CLI questionnaire</a></li>
+    <li><a target="_blank" rel="noopener" href="https://github.com/r1ckyIn/mbti-bench/blob/main/run-full-01/REPORT.md">r1ckyIn · mbti-bench</a></li>
+    <li><a target="_blank" rel="noopener" href="https://zonted.com/posts/every-ai-is-intj">Huang · Every AI is INTJ</a></li>
+    <li><a target="_blank" rel="noopener" href="https://artificialanalysis.ai/evaluations/aa-personalitybench">AA-PersonalityBench</a></li>
+    <li><a target="_blank" rel="noopener" href="https://x.com/Khazix0918/status/2124680457623425334">Khazix, 2026-11-23</a></li>
+    <li><a target="_blank" rel="noopener" href="https://www.tandfonline.com/doi/pdf/10.1080/29974100.2026.2652861">Luther et al., 2026-04-14</a></li>
+    <li><a target="_blank" rel="noopener" href="https://grok.com/news/designing-grok-bot">Grok Bot design article</a></li>
+    <li><a target="_blank" rel="noopener" href="https://orca.dev/docs/bots">Orca Bots docs</a></li>
+  </ul>
+  <div class="two" style="margin-top:26px"><div><h3>Not found</h3><p>Representative vote shares, or default-type reports for Grok Bot, Grok Build TUI, Antigravity or Gemini CLI.</p></div><div><h3>Not verified or collected</h3><p>Whether separate roles help people find more tasks; why Grok Bot took off. Tony's three-round transcript is <b>not collected</b>, so none is shown.</p></div></div>
+  <div class="src">Full numbering and checks: research/mbti-facts.md (Sources, Unknown) · checked 2026-12-02</div>
+</section>
+</template>
+
+<script>
+(()=>{'use strict';
+const $=s=>document.querySelector(s), world=$('#world'), view=$('#view'), deck=$('#deck'), stage=$('#stage'), hud=$('#hud');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- pixel sprites: grids from design/piece-design.md §5.3 ---------- */
+const SP={
+grok:[{K:'#1A1918',B:'#E04F2E',H:'#FF855E',S:'#9E2F18',W:'#fff',A:'#F5B700',G:'#FFE26A'},
+`....KKKKKK......|...KAAAAAAK.....|..K.KKKKKK.K....|..KKHHHHHHKK....|..KBBBBBBBBK....|..KBKWBBKWBK....|..KBKKBBKKBK....|..KBBBBBBBBK.AA.|..KBBKWWKBBKAAG.|..KBBSSSSBBKAA..|..KBBAAABBBK....|..KSSAAASSSK....|...KKKKKKKK.....|....KK..KK......|....KK..KK......|................`],
+gemini:[{K:'#1A1918',B:'#2B6CF6',H:'#6CA8FF',S:'#1B47A8',W:'#fff',A:'#00C2D1',G:'#FFD447'},
+`.......G........|......GAG.......|.......G........|...KKKKKKKK.....|..KHHHHHHHHK....|..KBBBBBBBBK....|..KBWWBBWWBK....|..KBWKBBKWBK....|..KBBBBBBBBK....|..KBBKGGKBBK....|..KBBBBBBBBK....|..KSSSSSSSSK....|...KKKKKKKK.....|....KK..KK......|................|....SSSSSS......`],
+claude:[{K:'#1A1918',B:'#C86A45',H:'#E89B78',S:'#8F4226',W:'#fff',A:'#EFE6D8',G:'#F5B700'},
+`................|....KKKKKK......|...KHHHHHHK.....|..KBBBBBBBBK....|..KBBBBBBBBK....|..KKKKKKKKKK....|..KWWWKKWWWK.AA.|..KWKWKKWKWKAAG.|..KKKKKKKKKKAAA.|..KBBBBBBBBKAAA.|..KBBKKKKBBKAA..|..KSSSSSSSSK....|...KKKKKKKK.....|....KK..KK......|....KK..KK......|................`],
+codex:[{K:'#1A1918',B:'#3E4C52',H:'#6B7D85',S:'#263035',W:'#D8E2E6',A:'#1F9D55',G:'#7CE8A5'},
+`................|...KKKKKKKK.....|..KHHHHHHHHK....|..KBBBBBBBBK....|..KKKKKKKKKK....|..KKGKKKKKKK.WW.|..KKKGKKKKKKWAK.|..KKGKKKGGKKWWK.|..KKKKKKKKKKWAK.|..KBBBBBBBBKWWK.|..KBBSSSSBBK....|..KSSSSSSSSK....|...KKKKKKKK.....|....KK..KK......|....KK..KK......|................`]};
+const sprite=n=>{const[p,g]=SP[n];let r='';g.split('|').forEach((row,y)=>{for(let x=0;x<16;){const c=row[x];let w=1;while(row[x+w]===c)w++;if(p[c])r+=`<rect x="${x}" y="${y}" width="${w}" height="1" fill="${p[c]}"/>`;x+=w}});
+  return `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" role="img" aria-label="${n} pixel character">${r}</svg>`};
+const slides=[...$('#slides').content.children];
+slides.forEach(s=>s.querySelectorAll('[data-s]').forEach(e=>e.outerHTML=sprite(e.dataset.s)));
+
+/* ---------- 3D builders (CSS 3D; corner of room = origin, desk top = y 0) ---------- */
+const group=(par,t='')=>{const e=document.createElement('div');e.className='g';e.style.transform=t;par.append(e);return e};
+const face=(par,w,h,t,bg,html='',cls='')=>{const e=document.createElement('div');e.className='f '+cls;e.style.cssText=`width:${w}px;height:${h}px;margin:${-h/2}px 0 0 ${-w/2}px;transform:${t}`;e.style.background=bg;e.innerHTML=html;par.append(e);return e};
+const T=(x,y,z)=>`translate3d(${x}px,${y}px,${z}px)`;
+/* box centred at x,y,z ; colours: front, top, side */
+const box=(par,x,y,z,w,h,d,c,top=c,side=c,r='')=>{const g=group(par,T(x,y,z)+r);
+  face(g,w,h,T(0,0,d/2),c);face(g,w,h,T(0,0,-d/2)+'rotateY(180deg)',side);
+  face(g,d,h,T(w/2,0,0)+'rotateY(90deg)',side);face(g,d,h,T(-w/2,0,0)+'rotateY(-90deg)',side);
+  face(g,w,d,T(0,-h/2,0)+'rotateX(90deg)',top);if(h>12)face(g,w,d,T(0,h/2,0)+'rotateX(-90deg)',side);return g};
+
+const L=group(world,'rotateY(45deg)'), R=group(world,'rotateY(-45deg)');
+const FLOOR=430,CEIL=-860,WL=2600,H=FLOOR-CEIL,MY=(FLOOR+CEIL)/2;
+const wallBG=(gx)=>`radial-gradient(1000px 420px at ${gx}px ${-CEIL-20}px,#ffd489ee,#ffd08a66 45%,transparent 75%),linear-gradient(#e9cdb8,#f1d8c3 45%,#dcbda3)`;
+face(L,WL,H,T(-WL/2,MY,0),wallBG(WL-560));
+face(R,WL,H,T(WL/2,MY,0),wallBG(680));
+for(const[g,s]of[[L,-1],[R,1]]){
+  face(g,WL,44,T(s*WL/2,CEIL+22,3),'linear-gradient(#fff3e6,#dcc0a8 60%,#f5e0cd)');
+  face(g,WL,50,T(s*WL/2,FLOOR-25,3),'linear-gradient(#f7e8da,#e2cbb7)');
+}
+face(R,WL,WL,T(WL/2,FLOOR,WL/2)+'rotateX(90deg)','repeating-linear-gradient(90deg,#0000 0 148px,#6d544333 148px 150px),repeating-linear-gradient(#a98d7a 0 230px,#b09481 230px 460px,#a38774 460px 690px)');
+face(R,WL,WL,T(WL/2,CEIL,WL/2)+'rotateX(90deg)','#f3e2d2');
+
+/* L desk */
+const wood='linear-gradient(90deg,#e3b985,#edc898 30%,#dfb27c 60%,#e8c08c)',edge='linear-gradient(#d9a972,#b98850)';
+box(L,-540,11,170,1080,22,340,edge,wood,'#c4945c');
+box(R,825,11,170,970,22,340,edge,wood,'#c4945c');
+const leg=(g,x,z)=>{for(const a of[0,60,120])face(g,36,FLOOR-22,T(x,(FLOOR+22)/2,z)+`rotateY(${a}deg)`,'linear-gradient(90deg,#d9c8b4,#fff6ea 45%,#cdb9a3)')};
+leg(L,-1040,40);leg(L,-1040,305);leg(L,-40,300);leg(R,1270,40);leg(R,1270,305);leg(R,375,305);
+/* soft floor shadow */
+face(L,1150,420,T(-540,FLOOR-2,190)+'rotateX(90deg)','radial-gradient(closest-side,#4a342455,transparent)');
+face(R,1050,420,T(830,FLOOR-2,190)+'rotateX(90deg)','radial-gradient(closest-side,#4a342455,transparent)');
+
+/* wall art, redrawn as SVG from the reference photo */
+const px=(rows,c,x,y,s)=>rows.map((r,j)=>[...r].map((v,i)=>v==='#'?`<rect x="${x+i*s}" y="${y+j*s}" width="${s+.4}" height="${s+.4}" fill="${c}"/>`:'').join('')).join('');
+const pad=['..##......##..','.#..######..#.','#............#','#..#.....#...#','#.###...#.#..#','#..#.....#...#','#....####....#','#...#....#...#','.###......###.'];
+const inv=['..#.....#..','...#...#...','..#######..','.##.###.##.','###########','#.#######.#','#.#.....#.#','...##.##...'];
+face(L,820,480,T(-520,-590,4)+'scale(.94)','none',`<svg viewBox="0 0 820 480" width="820" height="480"><g font-family="monospace" font-weight="700" fill="#43324f" font-size="58"><text x="40" y="180">Another video or</text><text x="110" y="250">another game?</text></g>
+${px(pad,'#2c2430',90,20,8)}${px(inv,'#5b3f86',480,50,6)}
+<rect x="650" y="45" width="94" height="74" rx="4" fill="#3a2a45"/><path d="M684 62v40l34-20z" fill="#f1d8c3"/>
+<g stroke="#3a2c26" stroke-width="4" stroke-linejoin="round"><path d="M270 420q200-30 480 0l20 34q-250 22-540 6z" fill="#e2a862"/>
+<path d="M60 452h150v-24H60z" fill="#4b6b57"/><path d="M70 428h130v-24H70z" fill="#b4533a"/><path d="M60 404h140v-22H60z" fill="#6f4a35"/>
+<path d="M250 340h84v104h-84z" fill="#fbeedd"/><path d="M334 362q34 0 30 30t-30 28" fill="none"/>
+<path d="M440 436q-30-96 110-96 130 0 160 60 20 44-40 44z" fill="#8c7a72"/><path d="M700 420q50 10 30 24-60 16-120-2" fill="#6d5d57"/>
+<path d="M372 400l-4-74 38 24q36-10 62 0l36-24 2 74q-10 44-66 44t-68-44z" fill="#8c7a72"/><path d="M410 400q28-40 60 0 8 38-32 40-40-4-28-40z" fill="#fbeedd"/>
+<path d="M396 386q12 10 24 0M456 386q12 10 24 0M432 404l6 6 6-6" fill="none"/><path d="M364 380q0-90 74-90t74 90" fill="none" stroke-width="11"/><rect x="352" y="360" width="26" height="52" rx="10" fill="#33283c"/><rect x="498" y="360" width="26" height="52" rx="10" fill="#33283c"/></g>
+<g font-family="monospace" font-weight="700" fill="#3a2c26"><text x="266" y="402" font-size="27">&lt;/&gt;</text><text x="580" y="322" font-size="30">z</text><text x="620" y="296" font-size="38">z</text><text x="668" y="268" font-size="46">z</text></g></svg>`);
+const tree=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-6 0v-44h12V0z" fill="#8a5a34"/><circle cy="-70" r="40" fill="#8fb45a"/><circle cx="-22" cy="-54" r="24" fill="#7da54b"/></g>`;
+const cloud=(x,y)=>`<path d="M${x} ${y}h92q10-22-18-24-8-28-38-16-28-4-24 22-18 2-12 18z" fill="#fffaf0"/>`;
+face(R,980,320,T(790,-640,10),'#fff3dc',`<svg viewBox="0 0 980 320" width="980" height="320"><rect x="5" y="5" width="970" height="310" fill="none" stroke="#b07a42" stroke-width="10"/><path d="M10 290q300-30 480-10t480-14v44H10z" fill="#b9cf7a"/><g stroke="#4a3a2c" stroke-width="3">${tree(66,290,.8)}${tree(560,286,.5)}${tree(640,286,.8)}${tree(920,290,1.25)}${cloud(50,160)}${cloud(780,86)}
+<path d="M700 284v-66l40-26 40 26v-84l14-36 14 36v18h24v-18l14-36 14 36v150z" fill="#e8c79b"/><path d="M806 284v-40q12-18 24 0v40z" fill="#8a5a34"/><path d="M148 232h92l-8 52h-92z" fill="#fff"/><path d="M130 286h104v10H126z" fill="#c99a6b"/><path d="M256 296h80v-14h-80z" fill="#b4533a"/><path d="M262 282h70v-14h-70z" fill="#6f8a5a"/></g>
+<g font-family="monospace" font-weight="700" fill="#3c2b22"><text x="165" y="100" font-size="56">&gt;_</text><text x="265" y="100" font-size="60">To code or</text><text x="265" y="172" font-size="60">not to code</text><text x="160" y="268" font-size="26">&lt;/&gt;</text></g><path d="M340 200q170-24 320-12" stroke="#f0a02c" stroke-width="7" fill="none"/></svg>`);
+/* trailing plant */
+{let s='';for(let v=0;v<4;v++){const x=60+v*70,n=12-Math.abs(v-1)*3;s+=`<path d="M${x} 0q${v%2?26:-26} ${n*18} 8 ${n*38}" stroke="#4f7a35" stroke-width="4" fill="none"/>`;
+ for(let i=0;i<n;i++){const d=i%2?1:-1,lx=x+d*10,ly=14+i*38;s+=`<path transform="translate(${lx} ${ly}) rotate(${d*-38})" d="M0 0q32-8 26 22-4 18-26 28-22-10-26-28-6-30 26-22z" fill="${['#5f9440','#74a94e','#4f8236'][(i+v)%3]}"/>`}}
+ face(L,340,520,T(-1190,CEIL+300,8),'none',`<svg viewBox="0 0 340 520" width="340" height="520">${s}</svg>`)}
+
+/* ---------- screens ---------- */
+const bars=(seed)=>{let s='',k=seed;const rnd=()=>(k=(k*9301+49297)%233280)/233280;for(let c=0;c<3;c++)for(let i=0;i<19;i++){const w=20+rnd()*80;s+=`<rect x="${12+c*132+(rnd()*20|0)}" y="${12+i*11}" width="${w}" height="5" rx="2" fill="${['#8d7bd8','#4d5a86','#6fb3c9','#3f3f5a','#b98be0'][rnd()*5|0]}"/>`}
+  return `<svg class="bars" preserveAspectRatio="none" viewBox="0 0 400 225"><rect width="400" height="225" fill="#14131f"/>${s}</svg>`};
+const screens={};
+/* key,{group,x,y(centre),z,ry,w,h,slide} */
+const mk=(key,o)=>{const{g,x,y,z,ry,w,h}=o,m=group(g,T(x,y,z)+`rotateY(${ry}deg)`);
+  box(m,0,0,-11,w+20,h+20,18,'#111114','#2a2a2e','#19191c');
+  o.el=face(m,w,h,T(0,0,1),'#0d0d14',bars(key.charCodeAt(0)*77)+'<div class="live"></div>','screen');
+  o.ring=face(m,w+34,h+34,T(0,0,3),'none','','ring');
+  o.el.addEventListener('click',()=>onScreen(key));o.node=m;screens[key]=o;return m};
+const la=45*Math.PI/180;
+mk('A',{g:L,x:-925,y:-252,z:190,ry:14,w:240,h:427,slide:2,name:'Desk cards'});
+mk('B',{g:L,x:-555,y:-206,z:130,ry:0,w:432,h:243,slide:1,name:'Where labels come from'});
+mk('C',{g:L,x:-180,y:-182,z:150,ry:-16,w:320,h:180,slide:6,name:'Why human-like helps'});
+mk('D',{g:R,x:600,y:-300,z:130,ry:0,w:540,h:304,slide:0,name:'Main screen: slides'});
+mk('E',{g:R,x:1060,y:-215,z:170,ry:-12,w:288,h:162,slide:10,name:'Sources and unknowns'});
+const mirror=(k,i)=>{const o=screens[k],l=o.el.querySelector('.live');l.replaceChildren();
+  if(k==='A'){l.innerHTML='<div class="squad"><h3>Four desk cards</h3>'+[['grok','ENTP','Grok Chat: 3 sources'],['gemini','INTJ','Gemini: 3 sources'],['claude','INTJ','Claude Code: 2 sources'],['codex','ISTJ','Codex: 2 sources']].map(r=>`<div class="r">${sprite(r[0])}<div><b>${r[1]}</b><span>${r[2]}</span></div></div>`).join('')+'</div>';l.firstChild.style.transform=`scale(${o.w/360})`;return}
+  const c=slides[i].cloneNode(true);c.style.transform=`scale(${o.w/1280})`;c.querySelectorAll('a').forEach(a=>a.removeAttribute('href'));l.append(c)};
+for(const k in screens)mirror(k,screens[k].slide);
+
+/* stands and desk objects */
+box(L,-925,-16,165,30,32,60,'#17171a');box(L,-925,-3,190,210,6,130,'#202024','#26262b');
+box(L,-555,-42,115,200,60,50,'#17171a','#26262b');box(L,-555,-6,125,430,12,200,'#d7a76c','#e9c08c','#b98850');
+box(L,-555,-345,122,46,30,20,'#141416');                                       /* webcam */
+box(L,-180,-45,135,18,90,18,'#1b1b1e');box(L,-180,-3,135,120,6,90,'#202024','#2a2a2e');
+box(R,600,-75,112,40,150,20,'#1b1b1e');box(R,600,-3,120,220,6,130,'#202024','#2a2a2e');
+const keys=(w,h,c)=>`<svg width="${w}" height="${h}">${Array.from({length:5},(_,r)=>Array.from({length:15},(_,i)=>`<rect x="${6+i*(w-12)/15}" y="${6+r*(h-12)/5}" width="${(w-12)/15-4}" height="${(h-12)/5-4}" rx="2" fill="${c}"/>`).join('')).join('')}</svg>`;
+const kb=(g,x,z,w,h,c,bg)=>{box(g,x,-7,z,w,12,h,bg,bg,bg);face(g,w,h,T(x,-14.5,z)+'rotateX(90deg)','none',keys(w,h,c))};
+kb(L,-560,282,340,96,'#19c5c9','#1b1d22');
+face(R,520,170,T(610,-1.5,250)+'rotateX(90deg)','#e3d0be').style.border='5px solid #2a2523';
+kb(R,545,255,290,88,'#3d3d44','#17171a');
+const mouse=(g,x,z)=>{const m=box(g,x,-8,z,34,16,54,'#141416','linear-gradient(#333,#151517)','#1b1b1e')};
+mouse(L,-345,290);mouse(R,770,260);
+/* clocks */
+box(L,-120,-36,245,104,64,12,'#1b2233','#2c3550','#151a28');
+const clk=face(L,96,56,T(-120,-36,252),'#27365c','<div style="font:700 30px/56px monospace;color:#fff;text-align:center"></div>').firstChild;
+const tick=()=>clk.textContent=new Date().toTimeString().slice(0,5);tick();setInterval(tick,15e3);
+box(R,690,-18,165,130,36,30,'#19191c');
+face(R,122,30,T(690,-18,181),'#101012','<div style="font:600 17px/30px monospace;color:#eee;text-align:center">To code ▮</div>');
+/* speakers, mic, duck lamp */
+for(const[g,x,z]of[[R,420,190],[R,880,200]]){box(g,x,-26,z,56,50,40,'#17171a','#29292d');face(g,40,40,T(x,-26,z+21.5),'radial-gradient(circle,#000 25%,#3a3a3f 30%,#111 70%)').style.borderRadius='50%'}
+box(L,-330,-24,180,70,46,50,'#17171a','#29292d');
+box(R,490,-30,165,14,60,14,'#111');
+{const d=face(R,92,104,T(1225,-52,225)+'rotateY(-15deg)','none','<svg viewBox="0 0 92 104" width="92" height="104"><path d="M18 100q-6-16 14-18h30q18 2 12 18z" fill="#fff4e4"/><circle cx="46" cy="46" r="42" fill="#fff7ea"/><circle cx="46" cy="46" r="31" fill="#ffdc9c"/><circle cx="46" cy="52" r="20" fill="#fffaf0"/><circle cx="46" cy="38" r="12" fill="#fff"/><path d="M40 40h12l-6 7z" fill="#f09a2c"/><circle cx="41" cy="35" r="2"/><circle cx="51" cy="35" r="2"/></svg>')}
+/* laptop base + stand */
+{const g=group(R,T(1060,-118,170)+'rotateY(-12deg)');const b=group(g,T(0,0,0)+'rotateX(-14deg)');box(b,0,0,100,308,10,200,'#202126','#2b2d33','#1b1c20');face(b,270,100,T(0,-6.5,66)+'rotateX(90deg)','none',keys(270,100,'#111215'));face(b,110,64,T(0,-6.5,158)+'rotateX(90deg)','#3a3c43');
+ box(g,-90,60,60,14,120,14,'#151518');box(g,90,60,60,14,120,14,'#151518');box(g,0,114,90,250,6,170,'#1a1a1d','#242428')}
+/* chair */
+const chair=group(world);
+box(chair,0,175,0,250,44,230,'#3b3f4a','#4a4f5c','#31343d');
+box(chair,0,50,110,200,190,30,'#3f4451','#555b69','#343842','rotateX(-6deg)');
+box(chair,0,290,0,26,190,26,'#222');
+for(const a of[0,36,72,108,144])box(chair,0,400,0,230,14,20,'#26272c','#303238','#1e1f23',`rotateY(${a}deg)`);
+box(chair,-140,95,0,22,16,170,'#2b2e36');box(chair,140,95,0,22,16,170,'#2b2e36');
+let ch={x:0,z:1010,r:0};
+const setChair=c=>{ch=c;chair.style.transform=T(c.x,0,c.z)+`rotateY(${c.r}deg)`};
+
+/* ---------- camera ---------- */
+let P=800,cam,anim=null,mx=0,my=0,state='room',vi=2,fk='D',si=0,origin='D';
+const VW=()=>innerWidth,VH=()=>innerHeight,tall=()=>VW()<700&&VH()>VW();
+const toWorld=(g,x,y,z)=>{const a=g===L?la:-la;return[x*Math.cos(a)+z*Math.sin(a),y,-x*Math.sin(a)+z*Math.cos(a)]};
+const shot=(t,yaw,pitch,w,h)=>{const d=Math.max(w*P/VW(),h*P/VH()),a=yaw*Math.PI/180,p=pitch*Math.PI/180;
+  return{x:t[0]+d*Math.sin(a)*Math.cos(p),y:t[1]-d*Math.sin(p),z:t[2]+d*Math.cos(a)*Math.cos(p),yaw,pitch}};
+const sp=k=>{const o=screens[k];return{t:toWorld(o.g,o.x,o.y,o.z),yaw:(o.g===L?45:-45)+o.ry}};
+const roomPose=()=>shot([0,-165,560],0,7,tall()?1650:2480,1500);
+const VIEWS=[['A','B'],['C','B'],['D'],['E','D']];
+const viewPose=i=>{switch(i){
+  case 0:return shot(toWorld(L,-725,-235,165),50,3,820,560);
+  case 1:return shot(toWorld(L,-390,-195,150),39,4,900,470);
+  case 2:return shot(toWorld(R,600,-270,130),-45,4,780,520);
+  default:return shot(toWorld(R,790,-235,150),-50,4,1010,580)}};
+const divePose=k=>{const o=screens[k],{t,yaw}=sp(k),s=deckScale();
+  /* screen plane sits 1px in front of the node origin */
+  const a=yaw*Math.PI/180,d=tall()||k==='A'?Math.max(o.w*P/VW(),o.h*P/VH())*.9:P*o.w/(1280*s);
+  return{x:t[0]+(d+1)*Math.sin(a),y:t[1],z:t[2]+(d+1)*Math.cos(a),yaw,pitch:0}};
+const apply=()=>{const still=anim||state==='deck'||calm,y=cam.yaw+(still?0:mx*2.2),p=cam.pitch+(still?0:my*1.4);
+  world.style.transform=`translateZ(${P}px) rotateX(${-p}deg) rotateY(${-y}deg) translate3d(${-cam.x}px,${-cam.y}px,${-cam.z}px)`};
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, out=t=>1-Math.pow(1-t,3);
+/* run a list of segments; any key/click while running finishes it immediately */
+function play(segs,done){
+  if(anim)anim.finish(false);
+  const a=anim={i:0,raf:0};let from=cam,t0=performance.now(),cf=ch;
+  const fin=()=>{cancelAnimationFrame(a.raf);const l=segs[segs.length-1];cam=l.to;for(const s of segs){s.at&&!s.hit&&s.at();if(s.chair)setChair(s.chair)}anim=null;apply();done&&done();hudDraw()};
+  a.finish=()=>fin();
+  if(calm)return fin();
+  const step=now=>{const s=segs[a.i];if(!s.hit){s.hit=1;s.at&&s.at()}
+    const t=Math.min(1,Math.max(0,(now-t0)/s.ms)),e=(s.e||ease)(t),f=from,c={};
+    for(const k of['x','y','z','yaw','pitch'])c[k]=f[k]+(s.to[k]-f[k])*e;
+    if(s.bob)c.y+=Math.sin(t*Math.PI*s.bob)*9*Math.sin(t*Math.PI);
+    if(s.chair)setChair({x:cf.x+(s.chair.x-cf.x)*e,z:cf.z+(s.chair.z-cf.z)*e,r:cf.r+(s.chair.r-cf.r)*e});
+    cam=c;apply();
+    if(t>=1){from=cam=s.to;cf=ch;t0=now;if(++a.i>=segs.length)return fin()}
+    a.raf=requestAnimationFrame(step)};
+  hudDraw();a.raf=requestAnimationFrame(step)}
+
+/* ---------- flow ---------- */
+const awake=b=>world.classList.toggle('awake',b);
+const CH0={x:0,z:1010,r:0},CH1={x:290,z:1080,r:-70};
+const seat=y=>({x:0,y,z:1060,yaw:0,pitch:3});
+function sit(){state='desk';vi=2;fk='D';
+  play([{to:{x:-30,y:-400,z:1430,yaw:0,pitch:10},ms:1500,bob:5,chair:CH1},
+        {to:{x:0,y:-390,z:1110,yaw:0,pitch:16},ms:800,bob:2},
+        {to:seat(-212),ms:750,e:t=>t*t*(3-2*t),at:()=>{chair.style.display='none'}},
+        {to:seat(-238),ms:380,e:out,at:()=>awake(true)},
+        {to:viewPose(2),ms:1300}])}
+function stand(){state='room';rings();
+  play([{to:seat(-238),ms:700},{to:{x:0,y:-400,z:1150,yaw:0,pitch:8},ms:700,at:()=>awake(false)},
+        {to:roomPose(),ms:1300,bob:4,chair:CH0,at:()=>{chair.style.display=''}}])}
+function look(i){if(i<0||i>=VIEWS.length)return;vi=i;fk=VIEWS[i][0];play([{to:viewPose(i),ms:950}])}
+function dive(k,i){origin=k;fk=k;state='deck';rings();
+  show(i??screens[k].slide);
+  play([{to:divePose(k),ms:1250}],()=>{deckOn(true)})}
+function surface(){deckOn(false);state='desk';if(origin!=='A'){mirror(origin,si);screens[origin].slide=si}
+  if(!VIEWS[vi].includes(origin))vi=VIEWS.findIndex(v=>v.includes(origin));
+  fk=origin;cam=divePose(origin);apply();play([{to:viewPose(vi),ms:1100}])}
+function deckOn(b){deck.classList.toggle('on',b);deck.setAttribute('aria-hidden',!b);hud.style.visibility=b?'hidden':'';if(b)$('#bNext').focus({preventScroll:true});}
+function onScreen(k){if(anim){anim.finish();return}
+  if(state==='room')sit();
+  else if(state==='desk'){if(VIEWS[vi].includes(k))dive(k);else look(VIEWS.findIndex(v=>v[0]===k||v.includes(k)))}}
+function show(i){si=Math.max(0,Math.min(slides.length-1,i));stage.replaceChildren(slides[si]);slides[si].scrollTop=0;
+  $('#count').textContent=`${si+1}/${slides.length}`;$('#bPrev').disabled=!si;$('#bNext').disabled=si===slides.length-1}
+const rings=()=>{for(const k in screens)screens[k].ring.classList.toggle('on',state==='desk'&&!anim&&k===fk)};
+function hudDraw(){rings();hud.replaceChildren();
+  const b=(t,f,c='',l)=>{const e=document.createElement('button');e.textContent=t;e.className=c;if(l)e.setAttribute('aria-label',l);e.onclick=ev=>{ev.stopPropagation();f()};hud.append(e);return e};
+  const p=(t,s)=>{const e=document.createElement('p');e.textContent=t;const m=document.createElement('small');m.textContent=s;e.append(m);hud.append(e)};
+  if(anim){b('Skip animation',()=>anim&&anim.finish());return}
+  if(state==='room'){p("Tony's room",'Press Enter or click any screen');b('Sit down',sit,'pri')}
+  if(state==='desk'){b('Stand up',stand);b('←',()=>look(vi-1),'','Look left').disabled=!vi;
+    p(screens[fk].name,(VIEWS[vi].length>1?'↑↓ switch screen · ':'')+'←→ look around · Enter to dive in');
+    b('→',()=>look(vi+1),'','Look right').disabled=vi===VIEWS.length-1;b('Dive in',()=>dive(fk),'pri')}}
+$('#bOut').onclick=surface;$('#bPrev').onclick=()=>show(si-1);$('#bNext').onclick=()=>show(si+1);
+stage.addEventListener('click',e=>{if(e.target.closest('a')||String(getSelection()))return;if(!tall())show(si+(e.clientX<VW()/3?-1:1))});
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key,btn=e.target.closest&&e.target.closest('button,a');
+  if(btn&&(k==='Enter'||k===' '))return;
+  const go=[' ','Enter','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Escape','PageUp','PageDown','Home','End','1','2','3','4','5'];
+  if(!go.includes(k))return;
+  if(state==='deck'&&tall()&&(k==='ArrowUp'||k==='ArrowDown'))return;
+  e.preventDefault();if(anim){if(!e.repeat)anim.finish();return}
+  if(state==='room'){if(k==='Enter'||k===' '||k==='ArrowRight'||k==='ArrowUp')sit()}
+  else if(state==='desk'){
+    if(k==='ArrowLeft')look(vi-1);else if(k==='ArrowRight')look(vi+1);
+    else if(k==='ArrowUp'||k==='ArrowDown'){const v=VIEWS[vi];fk=v[(v.indexOf(fk)+1)%v.length];hudDraw()}
+    else if(k==='Enter'||k===' ')dive(fk);else if(k==='Escape')stand();
+    else if(k>='1'&&k<='5')dive('ABCDE'[k-1])}
+  else{if(k==='Escape')surface();else if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k))show(si+1);
+    else if(['ArrowLeft','ArrowUp','PageUp'].includes(k))show(si-1);else if(k==='Home')show(0);else if(k==='End')show(slides.length-1)}});
+let tx0=null;deck.addEventListener('touchstart',e=>{tx0=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});
+deck.addEventListener('touchend',e=>{if(!tx0)return;const dx=e.changedTouches[0].clientX-tx0[0],dy=e.changedTouches[0].clientY-tx0[1];tx0=null;if(Math.abs(dx)>50&&Math.abs(dx)>2*Math.abs(dy))show(si+(dx<0?1:-1))},{passive:true});
+view.addEventListener('click',e=>{if(!e.target.closest('.screen')){if(anim)anim.finish();else if(state==='room')sit()}});
+addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=e.clientX/VW()*2-1;my=e.clientY/VH()*2-1;if(!anim&&cam)apply()});
+/* keep the browser from scrolling the 3D viewport when focus moves */
+view.addEventListener('scroll',()=>{view.scrollTop=view.scrollLeft=0});
+
+/* ---------- layout ---------- */
+const deckScale=()=>tall()?VW()/430:Math.min(VW()/1280,VH()/720);
+function layout(){P=VH()*.95;view.style.perspective=P+'px';const s=deckScale(),t=tall();deck.classList.toggle('tall',t);
+  stage.style.cssText=t?`width:430px;height:${VH()/s}px;transform:scale(${s})`:`width:1280px;height:720px;left:${(VW()-1280*s)/2}px;top:${(VH()-720*s)/2}px;transform:scale(${s})`;
+  if(anim)anim.finish();
+  cam=state==='room'?roomPose():state==='desk'?viewPose(vi):divePose(origin);apply()}
+addEventListener('resize',layout);
+setChair(CH0);layout();show(0);
+/* deep links: #desk0..3, #s1..11 */
+const h=location.hash.match(/^#(desk|s)(\d+)$/);
+if(h){chair.style.display='none';awake(true);setChair(CH1);const n=+h[2];
+  if(h[1]==='desk'){state='desk';vi=Math.min(3,n);fk=VIEWS[vi][0]}else{state='deck';show(n-1);deckOn(true)}
+  layout()}
+hudDraw();
+})();
+</script>
+</body>
+</html>
