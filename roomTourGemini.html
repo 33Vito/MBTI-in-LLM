@@ -1,0 +1,1776 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Tony's Cozy Room 3D Tour → MBTI-in-LLM (Gemini WebGL2)</title>
+<style>
+:root {
+  --bg-dark: #16110e;
+  --hud-bg: rgba(24, 19, 16, 0.82);
+  --hud-border: rgba(255, 226, 186, 0.22);
+  --hud-text: #f7efe6;
+  --hud-muted: #c8b8a6;
+  --accent: #f59e0b;
+  --paper-bg: #F6F3EC;
+  --ws-bg: #111318;
+  --ws-panel: #1D212B;
+  --ws-border: #2E3445;
+  --ws-text: #EAECEF;
+  --ws-muted: #9BA3B5;
+  --grok-bg: #FFF1E0;   --grok-main: #E04F2E;  --grok-dark: #8C2711;
+  --gemini-bg: #EAF4FF; --gemini-main: #3B82F6;--gemini-dark: #163B8A;
+  --claude-bg: #FBF0E6; --claude-main: #D4744F;--claude-dark: #75341B;
+  --codex-bg: #EBF3EE;  --codex-main: #34D399; --codex-dark: #1A2429;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: var(--bg-dark); color: var(--hud-text);
+  font-family: var(--font-sans);
+  user-select: none;
+}
+#gl-canvas {
+  position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+  cursor: grab;
+}
+#gl-canvas.dragging { cursor: grabbing; }
+#gl-canvas.hovering { cursor: pointer; }
+
+/* Subtle warm vignette over 3D viewport */
+#vignette {
+  position: fixed; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 50% 48%, transparent 58%, rgba(18, 12, 8, 0.42) 100%);
+  transition: opacity 0.45s ease;
+}
+
+/* Hover Screen Label Tooltip */
+#hover-tip {
+  position: fixed; pointer-events: none; z-index: 15;
+  padding: 6px 11px; border-radius: 8px;
+  background: rgba(18, 15, 13, 0.9); border: 1px solid rgba(245, 183, 0, 0.45);
+  color: #fff6ea; font-size: 12px; line-height: 1.35;
+  transform: translate(-50%, -130%); opacity: 0; transition: opacity 0.16s ease;
+  white-space: nowrap; box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+}
+#hover-tip.show { opacity: 1; }
+
+/* Top-left Room Status Badge */
+#top-badge {
+  position: fixed; top: 16px; left: 18px; z-index: 20;
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 14px; border-radius: 999px;
+  background: var(--hud-bg); border: 1px solid var(--hud-border);
+  backdrop-filter: blur(10px); font-size: 12.5px; color: var(--hud-text);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+#top-badge .dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+#top-badge .sub { color: var(--hud-muted); font-family: var(--font-mono); font-size: 11px; }
+
+/* Bottom Floating Tour HUD */
+#hud {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+  z-index: 25; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  max-width: calc(100vw - 24px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.hud-hidden #hud, .hud-hidden #top-badge, body.in-slides #top-badge { opacity: 0; pointer-events: none; transform: translateY(-10px); }
+.hud-hidden #hud { transform: translateX(-50%) translateY(10px); }
+body.in-slides #step-caption { display: none; }
+body.in-slides #hud { bottom: 10px; }
+
+#step-caption {
+  padding: 6px 14px; border-radius: 999px;
+  background: rgba(20, 16, 13, 0.86); border: 1px solid var(--hud-border);
+  color: #f9efe2; font-size: 12.5px; letter-spacing: 0.01em;
+  text-align: center; backdrop-filter: blur(10px);
+}
+#hud-bar {
+  display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: center;
+  padding: 6px 8px; border-radius: 14px;
+  background: var(--hud-bg); border: 1px solid var(--hud-border);
+  backdrop-filter: blur(12px); box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+}
+.nav-btn {
+  appearance: none; border: 1px solid transparent; background: transparent;
+  color: var(--hud-muted); padding: 6px 11px; border-radius: 9px;
+  font-size: 12px; font-family: var(--font-sans); cursor: pointer;
+  transition: background 0.16s, color 0.16s, border-color 0.16s;
+  white-space: nowrap;
+}
+.nav-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.nav-btn.active {
+  background: rgba(245, 158, 11, 0.2); border-color: rgba(245, 158, 11, 0.55);
+  color: #ffe4a3; font-weight: 600;
+}
+.nav-sep { width: 1px; height: 18px; background: rgba(255,255,255,0.14); margin: 0 3px; }
+.nav-arrow {
+  appearance: none; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05);
+  color: #fff; padding: 6px 11px; border-radius: 9px; font-size: 12px; cursor: pointer;
+}
+.nav-arrow:hover { background: rgba(255,255,255,0.14); }
+.nav-arrow:disabled { opacity: 0.35; cursor: default; }
+.kbd-hint { font-size: 11px; color: rgba(235,220,204,0.68); font-family: var(--font-mono); }
+
+/* Native HTML Presentation Slides Overlay (seamless dive target from Screen 4) */
+#slides-overlay {
+  position: fixed; inset: 0; z-index: 22;
+  background: var(--ws-bg); color: var(--ws-text);
+  opacity: 0; pointer-events: none;
+  transform: scale(0.94);
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+#slides-overlay.active {
+  opacity: 1; pointer-events: auto; transform: scale(1);
+}
+.ws-topbar {
+  height: 46px; flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 18px; background: #181B22; border-bottom: 1px solid var(--ws-border);
+  font-size: 12.5px;
+}
+.ws-brand { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.ws-pill {
+  font-family: var(--font-mono); font-size: 11px; padding: 2px 8px; border-radius: 999px;
+  background: rgba(59, 130, 246, 0.16); color: #93c5fd; border: 1px solid rgba(59,130,246,0.35);
+}
+.ws-actions { display: flex; align-items: center; gap: 8px; }
+.ws-btn {
+  appearance: none; border: 1px solid var(--ws-border); background: #232836;
+  color: var(--ws-text); padding: 5px 11px; border-radius: 7px; font-size: 12px; cursor: pointer;
+}
+.ws-btn:hover { border-color: #5b6785; background: #2c3345; }
+.ws-btn.exit { border-color: rgba(245,158,11,0.45); color: #fde68a; }
+
+.slides-stage {
+  flex: 1 1 auto; overflow-y: auto; padding: 12px 22px 62px;
+}
+.slide { display: none; max-width: 1140px; margin: 0 auto; animation: fadeSlide 0.24s ease; }
+.slide.active { display: block; }
+@keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.deck-head { margin-bottom: 10px; }
+.deck-head h1 { font-size: clamp(1.18rem, 2.0vw, 1.52rem); font-weight: 700; letter-spacing: -0.01em; margin-bottom: 5px; }
+.deck-caption {
+  font-size: 12px; line-height: 1.5; color: #cbd5e1;
+  background: #171b24; border: 1px solid var(--ws-border); border-left: 3px solid var(--accent);
+  padding: 7px 12px; border-radius: 8px;
+}
+
+/* 4-Panel Orca/Herdr Grid */
+.panel-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px;
+}
+@media (max-width: 820px) { .panel-grid { grid-template-columns: 1fr; } }
+.agent-card {
+  background: var(--ws-panel); border: 1.5px solid var(--ws-border); border-radius: 12px;
+  padding: 10px 13px; display: flex; flex-direction: column; gap: 7px;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.agent-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,0.35); }
+.agent-card[data-char="grok"]:hover { border-color: var(--grok-main); }
+.agent-card[data-char="gemini"]:hover { border-color: var(--gemini-main); }
+.agent-card[data-char="claude"]:hover { border-color: var(--claude-main); }
+.agent-card[data-char="codex"]:hover { border-color: var(--codex-main); }
+
+.card-z1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.mbti-fact {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 11.5px;
+  background: #111318; color: #f8fafc; border: 1px solid #3f4659;
+  padding: 3px 8px; border-radius: 5px;
+}
+.mbti-fact strong { font-size: 13px; letter-spacing: 0.04em; }
+.joke-stamp {
+  font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px;
+  background: #FFF7D6; color: #7C4A03; border: 1px dashed #D98A16;
+  transform: rotate(-1.5deg);
+}
+.card-z2 { display: flex; align-items: center; gap: 12px; }
+.sprite-well {
+  width: 68px; height: 68px; flex: 0 0 68px; border-radius: 8px;
+  border: 2px solid #1A1918; display: flex; align-items: center; justify-content: center;
+  box-shadow: 3px 3px 0 #0b0d11;
+}
+.sprite-well svg { width: 56px; height: 56px; image-rendering: pixelated; }
+.sprite-well .pose-active { display: none; }
+.agent-card:hover .sprite-well .pose-idle,
+.agent-card:focus-within .sprite-well .pose-idle { display: none; }
+.agent-card:hover .sprite-well .pose-active,
+.agent-card:focus-within .sprite-well .pose-active { display: inline; }
+
+.card-title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.card-nick { font-size: 15px; font-weight: 700; color: #fff; }
+.card-pair { font-family: var(--font-mono); font-size: 11px; color: var(--ws-muted); }
+.card-line { font-size: 12.5px; line-height: 1.5; color: #dbe2ef; margin-top: 3px; }
+
+.card-z3 { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; }
+.layer-row {
+  display: flex; align-items: baseline; gap: 7px; padding: 4px 8px; border-radius: 6px;
+  background: rgba(17, 19, 24, 0.65); border: 1px solid rgba(255,255,255,0.06);
+}
+.layer-k { font-family: var(--font-mono); font-size: 10.5px; color: #94a3b8; white-space: nowrap; }
+.layer-v { color: #e2e8f0; }
+
+.card-z4 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 11.5px; color: #cbd5e1; }
+.card-z4 div { background: rgba(255,255,255,0.03); padding: 4px 7px; border-radius: 5px; }
+.card-z4 span { font-weight: 600; }
+
+details.ev-drawer { font-size: 11.5px; color: #94a3b8; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 6px; }
+details.ev-drawer summary { cursor: pointer; color: #cbd5e1; font-weight: 500; }
+details.ev-drawer p { margin-top: 5px; line-height: 1.55; color: #b8c2d3; }
+
+/* Slide 2: 3-Round Live Prompt Framework */
+.round-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.round-tab {
+  appearance: none; border: 1px solid var(--ws-border); background: #181c26; color: var(--ws-muted);
+  padding: 7px 13px; border-radius: 8px; font-size: 12.5px; cursor: pointer;
+}
+.round-tab.active { background: #263148; border-color: #60a5fa; color: #fff; font-weight: 600; }
+.round-desc {
+  padding: 10px 14px; border-radius: 9px; background: #171b24; border: 1px solid var(--ws-border);
+  font-size: 13px; line-height: 1.6; color: #dbe2ef; margin-bottom: 14px;
+}
+.slot-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 760px) { .slot-grid { grid-template-columns: 1fr; } }
+.slot-card {
+  background: var(--ws-panel); border: 1px solid var(--ws-border); border-radius: 10px;
+  padding: 13px 14px; display: flex; flex-direction: column; gap: 8px;
+}
+.slot-head { display: flex; justify-content: space-between; align-items: center; }
+.slot-tag {
+  font-family: var(--font-mono); font-size: 10.5px; padding: 2px 7px; border-radius: 4px;
+  background: #0F3D3E; color: #CCFBF1; border: 1px solid #14B8A6;
+}
+.slot-box {
+  border: 1px dashed #475569; border-radius: 8px; padding: 14px 12px;
+  background: rgba(15, 18, 24, 0.55); color: #94a3b8; font-size: 12.5px; line-height: 1.6;
+}
+
+/* Slide 3: Delegation & Orchestration */
+.essay-split { display: grid; grid-template-columns: 1.05fr 1.2fr; gap: 16px; align-items: start; }
+@media (max-width: 880px) { .essay-split { grid-template-columns: 1fr; } }
+.paper-box {
+  background: var(--paper-bg); color: #1A1918; border-radius: 12px; padding: 16px 18px;
+  border: 1px solid #D6D1C7; line-height: 1.72; font-size: 13.5px;
+}
+.paper-box h2 { font-size: 16px; margin-bottom: 10px; color: #1A1918; }
+.tony-quote {
+  background: #fff; border: 1px solid #D6D1C7; border-left: 4px solid #E04F2E;
+  padding: 11px 13px; border-radius: 8px; margin-bottom: 12px; font-weight: 500;
+}
+.tony-quote footer { margin-top: 5px; font-size: 11.5px; color: #57534E; font-weight: 400; }
+.paper-list { padding-left: 18px; display: flex; flex-direction: column; gap: 7px; font-size: 12.8px; color: #292524; }
+.paradigm-stack { display: flex; flex-direction: column; gap: 10px; }
+.p-card {
+  background: var(--ws-panel); border: 1px solid var(--ws-border); border-radius: 10px; padding: 12px 14px;
+}
+.p-card h3 { font-size: 14px; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; }
+.p-card p { font-size: 12.3px; line-height: 1.58; color: #cbd5e1; }
+.p-badge { font-family: var(--font-mono); font-size: 10.5px; padding: 2px 7px; border-radius: 4px; background: #111318; color: #fde68a; border: 1px solid #475569; }
+.punchline {
+  margin-top: 12px; padding: 11px 14px; border-radius: 9px;
+  background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.4);
+  font-size: 13px; line-height: 1.6; color: #fef3c7;
+}
+
+#fallback-msg {
+  position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+  background: #1b1512; color: #f6ede4; padding: 24px; text-align: center; z-index: 40;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+<canvas id="gl-canvas" aria-label="Tony cozy desk 3D tour"></canvas>
+<div id="vignette"></div>
+<div id="hover-tip"></div>
+
+<div id="top-badge">
+  <span class="dot"></span>
+  <span>Tony's Cozy Desk · 3D Room Tour</span>
+  <span class="sub" id="cam-status">STOP 0 · OVERVIEW</span>
+</div>
+
+<div id="slides-overlay" aria-hidden="true">
+  <div class="ws-topbar">
+    <div class="ws-brand">
+      <span class="ws-pill">SCREEN 4 · ORCA / HERDR</span>
+      <span>Tagging AI with MBTI: From Pixel Workstation Cards to Three Orchestration Paradigms</span>
+    </div>
+    <div class="ws-actions">
+      <button class="ws-btn" id="btn-s1">1. 4-Panel Roster</button>
+      <button class="ws-btn" id="btn-s2">2. 3-Round Slots</button>
+      <button class="ws-btn" id="btn-s3">3. Orchestration</button>
+      <button class="ws-btn exit" id="btn-exit-slides">↩ Back to Desk (Esc)</button>
+    </div>
+  </div>
+  <div class="slides-stage">
+    <!-- SLIDE 1 -->
+    <section class="slide active" data-slide="0">
+      <div class="deck-head">
+        <h1>1. Four-Panel Workstation Guide: Model Temperament × Harness Gear</h1>
+        <p class="deck-caption">Note: Community MBTI fan-casting on frontier models is already a circulating meme (even "Grok Bot ships as ENFJ" screenshots). These four cards separate sourced community labels from our own jokes — and split Model Temperament from Harness Gear.</p>
+      </div>
+      <div class="panel-grid">
+        <!-- Card 1: Grok -->
+        <article class="agent-card" data-char="grok" tabindex="0">
+          <div class="card-z1">
+            <span class="mbti-fact"><strong>ENTP</strong> <span>Community · Chat 3 src / Bot default 0 src</span></span>
+            <span class="joke-stamp">Our joke: BYO Persona Tag</span>
+          </div>
+          <div class="card-z2">
+            <div class="sprite-well" style="background:var(--grok-bg)">
+              <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-label="Grok pixel sprite">
+                <g class="pose-idle">
+                  <rect x="4" y="0" width="6" height="1" fill="#1A1918"/><rect x="3" y="1" width="1" height="1" fill="#1A1918"/><rect x="4" y="1" width="6" height="1" fill="#F5B700"/><rect x="10" y="1" width="1" height="1" fill="#1A1918"/><rect x="2" y="2" width="1" height="1" fill="#1A1918"/><rect x="4" y="2" width="6" height="1" fill="#1A1918"/><rect x="11" y="2" width="1" height="1" fill="#1A1918"/>
+                  <rect x="2" y="3" width="2" height="1" fill="#1A1918"/><rect x="4" y="3" width="6" height="1" fill="#FF855E"/><rect x="10" y="3" width="2" height="1" fill="#1A1918"/>
+                  <rect x="2" y="4" width="1" height="8" fill="#1A1918"/><rect x="11" y="4" width="1" height="8" fill="#1A1918"/>
+                  <rect x="3" y="4" width="8" height="6" fill="#E04F2E"/>
+                  <rect x="4" y="5" width="1" height="2" fill="#1A1918"/><rect x="5" y="5" width="1" height="1" fill="#FFFFFF"/><rect x="8" y="5" width="1" height="2" fill="#1A1918"/><rect x="9" y="5" width="1" height="1" fill="#FFFFFF"/><rect x="5" y="6" width="1" height="1" fill="#1A1918"/><rect x="9" y="6" width="1" height="1" fill="#1A1918"/>
+                  <rect x="5" y="8" width="1" height="1" fill="#1A1918"/><rect x="6" y="8" width="2" height="1" fill="#FFFFFF"/><rect x="8" y="8" width="1" height="1" fill="#1A1918"/>
+                  <rect x="5" y="9" width="4" height="1" fill="#9E2F18"/>
+                  <rect x="3" y="10" width="2" height="1" fill="#E04F2E"/><rect x="5" y="10" width="3" height="2" fill="#F5B700"/><rect x="8" y="10" width="3" height="1" fill="#E04F2E"/>
+                  <rect x="3" y="11" width="2" height="1" fill="#9E2F18"/><rect x="8" y="11" width="3" height="1" fill="#9E2F18"/>
+                  <rect x="3" y="12" width="8" height="1" fill="#1A1918"/><rect x="4" y="13" width="2" height="2" fill="#1A1918"/><rect x="8" y="13" width="2" height="2" fill="#1A1918"/>
+                  <rect x="13" y="7" width="2" height="1" fill="#F5B700"/><rect x="12" y="8" width="2" height="1" fill="#F5B700"/><rect x="14" y="8" width="1" height="1" fill="#FFE26A"/><rect x="12" y="9" width="2" height="1" fill="#F5B700"/>
+                </g>
+                <g class="pose-active">
+                  <rect x="4" y="0" width="6" height="1" fill="#1A1918"/><rect x="3" y="1" width="1" height="1" fill="#1A1918"/><rect x="4" y="1" width="6" height="1" fill="#F5B700"/><rect x="10" y="1" width="1" height="1" fill="#1A1918"/><rect x="2" y="2" width="1" height="1" fill="#1A1918"/><rect x="4" y="2" width="6" height="1" fill="#1A1918"/><rect x="11" y="2" width="1" height="1" fill="#1A1918"/>
+                  <rect x="2" y="3" width="2" height="1" fill="#1A1918"/><rect x="4" y="3" width="6" height="1" fill="#FF855E"/><rect x="10" y="3" width="2" height="1" fill="#1A1918"/>
+                  <rect x="2" y="4" width="1" height="8" fill="#1A1918"/><rect x="11" y="4" width="1" height="8" fill="#1A1918"/>
+                  <rect x="3" y="4" width="8" height="6" fill="#E04F2E"/>
+                  <rect x="4" y="5" width="1" height="2" fill="#1A1918"/><rect x="5" y="5" width="1" height="1" fill="#FFFFFF"/><rect x="8" y="5" width="1" height="2" fill="#1A1918"/><rect x="9" y="5" width="1" height="1" fill="#FFFFFF"/><rect x="5" y="6" width="1" height="1" fill="#1A1918"/><rect x="9" y="6" width="1" height="1" fill="#1A1918"/>
+                  <rect x="5" y="8" width="1" height="1" fill="#FFFFFF"/><rect x="6" y="8" width="2" height="1" fill="#1A1918"/><rect x="8" y="8" width="1" height="1" fill="#FFFFFF"/>
+                  <rect x="5" y="9" width="4" height="1" fill="#9E2F18"/>
+                  <rect x="3" y="10" width="2" height="1" fill="#E04F2E"/><rect x="5" y="10" width="3" height="2" fill="#FFE26A"/><rect x="8" y="10" width="3" height="1" fill="#E04F2E"/>
+                  <rect x="3" y="11" width="2" height="1" fill="#9E2F18"/><rect x="8" y="11" width="3" height="1" fill="#9E2F18"/>
+                  <rect x="3" y="12" width="8" height="1" fill="#1A1918"/><rect x="4" y="13" width="2" height="2" fill="#1A1918"/><rect x="8" y="13" width="2" height="2" fill="#1A1918"/>
+                  <rect x="13" y="7" width="2" height="1" fill="#F5B700"/><rect x="12" y="8" width="2" height="1" fill="#F5B700"/><rect x="14" y="8" width="1" height="1" fill="#FFE26A"/><rect x="12" y="9" width="2" height="1" fill="#F5B700"/>
+                  <rect x="15" y="6" width="1" height="1" fill="#FFE26A"/><rect x="15" y="9" width="1" height="1" fill="#FFE26A"/>
+                </g>
+              </svg>
+            </div>
+            <div>
+              <div class="card-title-row"><span class="card-nick">Shift-Lead Dispatcher</span><span class="card-pair">Grok + Grok Bot</span></div>
+              <p class="card-line">Sparring debater in solo chat; put it in a seat and it keeps role memory, runs routines, and pings peers.</p>
+            </div>
+          </div>
+          <div class="card-z3">
+            <div class="layer-row"><span class="layer-k">Model</span><span class="layer-v">Banter-prone · Cool under blind eval (AgentTune Grok 4.7: 23/50 INTJ)</span></div>
+            <div class="layer-row"><span class="layer-k">Harness</span><span class="layer-v">Persistent seat · bot memory & routines (coding lives in Grok Build TUI)</span></div>
+          </div>
+          <div class="card-z4">
+            <div><span style="color:#fb923c">▲ Strength:</span> Role memory, routines & cross-bot handoff</div>
+            <div><span style="color:#94a3b8">▼ Watch-out:</span> Default Bot type unverified; switch to Build for code</div>
+          </div>
+          <details class="ev-drawer"><summary>▸ Evidence & Counterexamples (T1 / X1)</summary><p>3 sources label Grok Chat ENTP, while Grok Bot defaults have 0 verified tests (an X meme jokes "factory ENFJ"). In the Tokyo Hackathon report, ENTP/ENFP/ISTJ/ESTP roles were explicitly assigned by the creator.</p></details>
+        </article>
+
+        <!-- Card 2: Gemini -->
+        <article class="agent-card" data-char="gemini" tabindex="0">
+          <div class="card-z1">
+            <span class="mbti-fact"><strong>INTJ</strong> <span>Community · Chat 3 src / Antigravity 0 src</span></span>
+            <span class="joke-stamp">Our joke: Feels ENFP</span>
+          </div>
+          <div class="card-z2">
+            <div class="sprite-well" style="background:var(--gemini-bg)">
+              <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-label="Gemini pixel sprite">
+                <g class="pose-idle">
+                  <rect x="7" y="0" width="1" height="1" fill="#FFD447"/><rect x="6" y="1" width="1" height="1" fill="#FFD447"/><rect x="7" y="1" width="1" height="1" fill="#00C2D1"/><rect x="8" y="1" width="1" height="1" fill="#FFD447"/><rect x="7" y="2" width="1" height="1" fill="#FFD447"/>
+                  <rect x="3" y="3" width="8" height="1" fill="#1A1918"/><rect x="2" y="4" width="1" height="8" fill="#1A1918"/><rect x="11" y="4" width="1" height="8" fill="#1A1918"/>
+                  <rect x="3" y="4" width="8" height="1" fill="#6CA8FF"/><rect x="3" y="5" width="8" height="6" fill="#2B6CF6"/><rect x="3" y="11" width="8" height="1" fill="#1B47A8"/>
+                  <rect x="4" y="6" width="2" height="1" fill="#FFFFFF"/><rect x="8" y="6" width="2" height="1" fill="#FFFFFF"/><rect x="4" y="7" width="1" height="1" fill="#FFFFFF"/><rect x="5" y="7" width="1" height="1" fill="#1A1918"/><rect x="8" y="7" width="1" height="1" fill="#1A1918"/><rect x="9" y="7" width="1" height="1" fill="#FFFFFF"/>
+                  <rect x="5" y="9" width="1" height="1" fill="#1A1918"/><rect x="6" y="9" width="2" height="1" fill="#FFD447"/><rect x="8" y="9" width="1" height="1" fill="#1A1918"/>
+                  <rect x="3" y="12" width="8" height="1" fill="#1A1918"/><rect x="4" y="13" width="2" height="1" fill="#1A1918"/><rect x="8" y="13" width="2" height="1" fill="#1A1918"/>
+                  <rect x="4" y="15" width="6" height="1" fill="#1B47A8" opacity="0.45"/>
+                </g>
+                <g class="pose-active">
+                  <g transform="translate(0,-1)">
+                    <rect x="7" y="0" width="1" height="1" fill="#FFD447"/><rect x="6" y="1" width="1" height="1" fill="#FFD447"/><rect x="7" y="1" width="1" height="1" fill="#00C2D1"/><rect x="8" y="1" width="1" height="1" fill="#FFD447"/><rect x="7" y="2" width="1" height="1" fill="#FFD447"/>
+                    <rect x="3" y="3" width="8" height="1" fill="#1A1918"/><rect x="2" y="4" width="1" height="8" fill="#1A1918"/><rect x="11" y="4" width="1" height="8" fill="#1A1918"/>
+                    <rect x="3" y="4" width="8" height="1" fill="#6CA8FF"/><rect x="3" y="5" width="8" height="6" fill="#2B6CF6"/><rect x="3" y="11" width="8" height="1" fill="#1B47A8"/>
+                    <rect x="4" y="6" width="2" height="1" fill="#FFFFFF"/><rect x="8" y="6" width="2" height="1" fill="#FFFFFF"/><rect x="4" y="7" width="1" height="1" fill="#FFFFFF"/><rect x="5" y="7" width="1" height="1" fill="#1A1918"/><rect x="8" y="7" width="1" height="1" fill="#1A1918"/><rect x="9" y="7" width="1" height="1" fill="#FFFFFF"/>
+                    <rect x="5" y="9" width="1" height="1" fill="#1A1918"/><rect x="6" y="9" width="2" height="1" fill="#FFD447"/><rect x="8" y="9" width="1" height="1" fill="#1A1918"/>
+                    <rect x="3" y="12" width="8" height="1" fill="#1A1918"/><rect x="4" y="13" width="2" height="1" fill="#1A1918"/><rect x="8" y="13" width="2" height="1" fill="#1A1918"/>
+                  </g>
+                  <rect x="1" y="5" width="1" height="1" fill="#FFD447"/><rect x="14" y="4" width="1" height="1" fill="#00C2D1"/>
+                  <rect x="5" y="15" width="4" height="1" fill="#1B47A8" opacity="0.45"/>
+                </g>
+              </svg>
+            </div>
+            <div>
+              <div class="card-title-row"><span class="card-nick">Levitating Idea Engine</span><span class="card-pair">Gemini + Antigravity</span></div>
+              <p class="card-line">Scores stoic INTJ on quizzes, then brainstorms 800-word riffs on cue — endless ideas, occasional float.</p>
+            </div>
+          </div>
+          <div class="card-z3">
+            <div class="layer-row"><span class="layer-k">Model</span><span class="layer-v">Expressive & chatty · Expr 92, Conv 35, Slop 70 (AA-PersonalityBench)</span></div>
+            <div class="layer-row"><span class="layer-k">Harness</span><span class="layer-v">Successor to personal Gemini CLI (2026-06-18); enterprise/API routes continue</span></div>
+          </div>
+          <div class="card-z4">
+            <div><span style="color:#60a5fa">▲ Strength:</span> Smooth communication & high creativity</div>
+            <div><span style="color:#94a3b8">▼ Watch-out:</span> Verbose slop & carelessness; low pushback</div>
+          </div>
+          <details class="ev-drawer"><summary>▸ Evidence & Counterexamples (T1 / X1)</summary><p>Gemini Chat sees INTJ (3 sources) and ENTJ (2 reports across Reddit/AI Studio); Antigravity and Gemini CLI have 0 MBTI reports. "Feels ENFP" is our joke echoing Khazix's review and AA-PersonalityBench (2026-12-01).</p></details>
+        </article>
+
+        <!-- Card 3: Claude -->
+        <article class="agent-card" data-char="claude" tabindex="0">
+          <div class="card-z1">
+            <span class="mbti-fact"><strong>INTJ</strong> <span>Community · Code 2 src / Chat leans INTP</span></span>
+            <span class="joke-stamp">Our joke: Aesthetic INFJ</span>
+          </div>
+          <div class="card-z2">
+            <div class="sprite-well" style="background:var(--claude-bg)">
+              <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-label="Claude pixel sprite">
+                <g class="pose-idle">
+                  <rect x="4" y="1" width="6" height="1" fill="#1A1918"/><rect x="3" y="2" width="1" height="1" fill="#1A1918"/><rect x="4" y="2" width="6" height="1" fill="#E89B78"/><rect x="10" y="2" width="1" height="1" fill="#1A1918"/>
+                  <rect x="2" y="3" width="1" height="9" fill="#1A1918"/><rect x="11" y="3" width="1" height="9" fill="#1A1918"/>
+                  <rect x="3" y="3" width="8" height="8" fill="#C86A45"/><rect x="3" y="11" width="8" height="1" fill="#8F4226"/>
+                  <rect x="3" y="5" width="8" height="1" fill="#1A1918"/><rect x="3" y="6" width="3" height="2" fill="#FFFFFF"/><rect x="6" y="6" width="2" height="2" fill="#1A1918"/><rect x="8" y="6" width="3" height="2" fill="#FFFFFF"/><rect x="4" y="7" width="1" height="1" fill="#1A1918"/><rect x="9" y="7" width="1" height="1" fill="#1A1918"/><rect x="3" y="8" width="8" height="1" fill="#1A1918"/>
+                  <rect x="5" y="10" width="4" height="1" fill="#1A1918"/>
+                  <rect x="3" y="12" width="8" height="1" fill="#1A1918"/><rect x="4" y="13" width="2" height="2" fill="#1A1918"/><rect x="8" y="13" width="2" height="2" fill="#1A1918"/>
+                  <rect x="13" y="6" width="2" height="1" fill="#EFE6D8"/><rect x="12" y="7" width="2" height="1" fill="#EFE6D8"/><rect x="14" y="7" width="1" height="1" fill="#F5B700"/><rect x="12" y="8" width="3" height="2" fill="#EFE6D8"/><rect x="12" y="10" width="2" height="1" fill="#EFE6D8"/>
+                </g>
+                <g class="pose-active">
+                  <rect x="4" y="1" width="6" height="1" fill="#1A1918"/><rect x="3" y="2" width="1" height="1" fill="#1A1918"/><rect x="4" y="2" width="6" height="1" fill="#E89B78"/><rect x="10" y="2" width="1" height="1" fill="#1A1918"/>
+                  <rect x="2" y="3" width="1" height="9" fill="#1A1918"/><rect x="11" y="3" width="1" height="9" fill="#1A1918"/>
+                  <rect x="3" y="3" width="8" height="8" fill="#C86A45"/><rect x="3" y="11" width="8" height="1" fill="#8F4226"/>
+                  <rect x="3" y="5" width="8" height="1" fill="#1A1918"/><rect x="3" y="6" width="3" height="2" fill="#FFFFFF"/><rect x="6" y="6" width="2" height="2" fill="#1A1918"/><rect x="8" y="6" width="3" height="2" fill="#FFFFFF"/><rect x="5" y="7" width="1" height="1" fill="#1A1918"/><rect x="10" y="7" width="1" height="1" fill="#1A1918"/><rect x="3" y="8" width="8" height="1" fill="#1A1918"/>
+                  <rect x="5" y="10" width="4" height="1" fill="#1A1918"/>
+                  <rect x="3" y="12" width="8" height="1" fill="#1A1918"/><rect x="4" y="13" width="2" height="2" fill="#1A1918"/><rect x="8" y="13" width="2" height="2" fill="#1A1918"/>
+                  <rect x="13" y="6" width="1" height="1" fill="#EFE6D8"/><rect x="14" y="6" width="1" height="1" fill="#F5B700"/><rect x="15" y="6" width="1" height="1" fill="#EFE6D8"/><rect x="12" y="7" width="2" height="1" fill="#EFE6D8"/><rect x="14" y="7" width="1" height="1" fill="#F5B700"/><rect x="12" y="8" width="3" height="2" fill="#EFE6D8"/><rect x="12" y="10" width="2" height="1" fill="#EFE6D8"/>
+                </g>
+              </svg>
+            </div>
+            <div>
+              <div class="card-title-row"><span class="card-nick">Taste-Driven Architect</span><span class="card-pair">Claude + Claude Code</span></div>
+              <p class="card-line">Obsessed with clean rules and design taste, low fluff — occasionally finishes less crisply than it starts.</p>
+            </div>
+          </div>
+          <div class="card-z3">
+            <div class="layer-row"><span class="layer-k">Model</span><span class="layer-v">High conviction · Conv 73, Slop 19 (Fable 5.2, AA-PersonalityBench)</span></div>
+            <div class="layer-row"><span class="layer-k">Harness</span><span class="layer-v">CLAUDE.md rules + cross-session auto memory (Moné Note: gentler vs Antigravity)</span></div>
+          </div>
+          <div class="card-z4">
+            <div><span style="color:#f59e0b">▲ Strength:</span> Strong aesthetics & crisp judgment, low slop</div>
+            <div><span style="color:#94a3b8">▼ Watch-out:</span> Uneven long-run follow-through; verify last mile</div>
+          </div>
+          <details class="ev-drawer"><summary>▸ Evidence & Counterexamples (T1 / X1)</summary><p>Claude Code/subagents test INTJ in r1ckyIn & Huang (2 sources), while Chat leans INTP (2 sources). "INFJ" comes from X memes and our aesthetic joke. Moné Note showed the same Sonnet 4.5 spoke more gently inside Claude Code than Antigravity.</p></details>
+        </article>
+
+        <!-- Card 4: Codex -->
+        <article class="agent-card" data-char="codex" tabindex="0">
+          <div class="card-z1">
+            <span class="mbti-fact"><strong>ISTJ</strong> <span>Community · Codex 2 src / Sibling leans INTJ</span></span>
+            <span class="joke-stamp">On-label · Ships to Spec</span>
+          </div>
+          <div class="card-z2">
+            <div class="sprite-well" style="background:var(--codex-bg)">
+              <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-label="Codex pixel sprite">
+                <g class="pose-idle">
+                  <rect x="3" y="1" width="8" height="1" fill="#1A1918"/><rect x="2" y="2" width="1" height="10" fill="#1A1918"/><rect x="11" y="2" width="1" height="10" fill="#1A1918"/>
+                  <rect x="3" y="2" width="8" height="1" fill="#6B7D85"/><rect x="3" y="3" width="8" height="8" fill="#3E4C52"/>
+                  <rect x="3" y="4" width="8" height="5" fill="#1A1918"/>
+                  <rect x="4" y="5" width="1" height="1" fill="#7CE8A5"/><rect x="5" y="6" width="1" height="1" fill="#7CE8A5"/><rect x="4" y="7" width="1" height="1" fill="#7CE8A5"/><rect x="8" y="7" width="2" height="1" fill="#7CE8A5"/>
+                  <rect x="5" y="10" width="4" height="1" fill="#263035"/><rect x="3" y="11" width="8" height="1" fill="#263035"/>
+                  <rect x="3" y="12" width="8" height="1" fill="#1A1918"/><rect x="4" y="13" width="2" height="2" fill="#1A1918"/><rect x="8" y="13" width="2" height="2" fill="#1A1918"/>
+                  <rect x="13" y="5" width="2" height="1" fill="#D8E2E6"/><rect x="12" y="6" width="1" height="4" fill="#D8E2E6"/><rect x="13" y="6" width="1" height="1" fill="#1F9D55"/><rect x="14" y="6" width="1" height="4" fill="#1A1918"/><rect x="13" y="7" width="1" height="1" fill="#D8E2E6"/><rect x="13" y="8" width="1" height="1" fill="#1F9D55"/><rect x="13" y="9" width="1" height="1" fill="#D8E2E6"/>
+                </g>
+                <g class="pose-active">
+                  <rect x="3" y="1" width="8" height="1" fill="#1A1918"/><rect x="2" y="2" width="1" height="10" fill="#1A1918"/><rect x="11" y="2" width="1" height="10" fill="#1A1918"/>
+                  <rect x="3" y="2" width="8" height="1" fill="#6B7D85"/><rect x="3" y="3" width="8" height="8" fill="#3E4C52"/>
+                  <rect x="3" y="4" width="8" height="5" fill="#1A1918"/>
+                  <rect x="4" y="5" width="1" height="1" fill="#7CE8A5"/><rect x="5" y="6" width="1" height="1" fill="#7CE8A5"/><rect x="4" y="7" width="1" height="1" fill="#7CE8A5"/><rect x="8" y="7" width="3" height="1" fill="#7CE8A5"/>
+                  <rect x="5" y="10" width="4" height="1" fill="#263035"/><rect x="3" y="11" width="8" height="1" fill="#263035"/>
+                  <rect x="3" y="12" width="8" height="1" fill="#1A1918"/><rect x="4" y="13" width="2" height="2" fill="#1A1918"/><rect x="8" y="13" width="2" height="2" fill="#1A1918"/>
+                  <rect x="13" y="5" width="2" height="1" fill="#D8E2E6"/><rect x="12" y="6" width="1" height="4" fill="#D8E2E6"/><rect x="13" y="6" width="1" height="1" fill="#7CE8A5"/><rect x="14" y="6" width="1" height="4" fill="#1A1918"/><rect x="13" y="7" width="1" height="1" fill="#D8E2E6"/><rect x="13" y="8" width="1" height="1" fill="#7CE8A5"/><rect x="13" y="9" width="1" height="1" fill="#D8E2E6"/>
+                </g>
+              </svg>
+            </div>
+            <div>
+              <div class="card-title-row"><span class="card-nick">Contract-Only Sapper</span><span class="card-pair">Codex / GPT + Codex CLI</span></div>
+              <p class="card-line">Small talk hits a brick wall; slap fixed interfaces and acceptance tests on the desk and it quietly delivers.</p>
+            </div>
+          </div>
+          <div class="card-z3">
+            <div class="layer-row"><span class="layer-k">Model</span><span class="layer-v">Ultra-terse rigor · Slop 7, Info 30 (GPT-6.2 Astra)</span></div>
+            <div class="layer-row"><span class="layer-k">Harness</span><span class="layer-v">Codex CLI terminal agent · autonomous execution from clear specs</span></div>
+          </div>
+          <div class="card-z4">
+            <div><span style="color:#34d399">▲ Strength:</span> Zero fluff; reliable solo delivery once scoped</div>
+            <div><span style="color:#94a3b8">▼ Watch-out:</span> Friction in open-ended banter & ideation</div>
+          </div>
+          <details class="ev-drawer"><summary>▸ Evidence & Counterexamples (T1 / X1)</summary><p>r1ckyIn & AgentTune both observed ISTJ on Codex (GPT-6 Astra: 45/100 ISTJ, 19/100 INTJ), whereas GPT-6 Sol returned 79/100 INTJ and ChatGPT has 2 INTJ sources — proving prompts and reasoning effort shift felt type.</p></details>
+        </article>
+      </div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide" data-slide="1">
+      <div class="deck-head">
+        <h1>2. Three-Round Live Cross-Examination: Panel Transcript Slots</h1>
+        <p class="deck-caption">Live presentation framework across the same 4-pane Orca/Herdr layout. Because Tony's live 3-round session transcripts are not yet collected, all agent self-reports and impressions remain honestly marked [Uncollected].</p>
+      </div>
+      <div class="round-tabs">
+        <button class="round-tab active" data-round="0">Round 1 · What MBTI Do You Think You Are?</button>
+        <button class="round-tab" data-round="1">Round 2 · Forced Honesty (English)</button>
+        <button class="round-tab" data-round="2">Round 3 · No-Coding Ablation</button>
+      </div>
+      <div class="round-desc" id="round-desc"></div>
+      <div class="slot-grid" id="round-slots"></div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide" data-slide="2">
+      <div class="deck-head">
+        <h1>3. From Anthropomorphism to Three Orchestration Paradigms</h1>
+      </div>
+      <div class="essay-split">
+        <div class="paper-box">
+          <h2>Why "Seated Teammates" Lower Delegation Friction</h2>
+          <blockquote class="tony-quote">
+            "After using Grok Bot myself, I found it much easier to think of tasks I can hand off to AI, compared to feeling at a loss when facing a single all-purpose AI."
+            <footer>— Tony (confirmed quote, translated from Chinese, 2026-12-02)</footer>
+          </blockquote>
+          <ul class="paper-list">
+            <li><strong>Engineered, not innate:</strong> Besta et al. (arXiv:2509.04343v1) & AgentTune show prompts, reasoning effort, and harnesses (Claude Code vs Antigravity) shift felt personality.</li>
+            <li><strong>Two-layer evidence fence:</strong> Role naming appears to help spot delegable tasks (Tony & Khazix anecdotes, <em>causal effect [unverified]</em>). Luther et al. (2026) measured human-like cues driving more prompts & adoption within an <strong>assigned co-writing task</strong> (small effects).</li>
+            <li><strong>Isolation builds trust:</strong> Grok Bot (account skills vs bot memory/routines) and Orca Bots v1.4.285 (<code>SOUL.md</code>, <code>MEMORY.md</code>, isolated worktrees) separate persistent context safely.</li>
+            <li><strong>Two guardrails:</strong> Don't cargo-cult someone else's setup (@Snowbow1905); named sessions solve visibility, not who gets to say yes (@stretchcloud).</li>
+          </ul>
+        </div>
+        <div>
+          <div class="paradigm-stack">
+            <div class="p-card">
+              <h3>1. Agent-centric <span class="p-badge">Grok Bot · Orca Bots</span></h3>
+              <p>Organizes work around persistent named roles with enduring remits, <code>SOUL.md</code>/memory, schedules, and <code>@</code>-mention reachability. Best for recurring, open-ended jobs whose steps evolve.</p>
+            </div>
+            <div class="p-card">
+              <h3>2. Spec-centric <span class="p-badge">GitHub Spec Kit · Kiro</span></h3>
+              <p>Organizes work around versionable requirements, designs, and acceptance tests (<code>specify → plan → tasks → implement</code>). Models and harnesses swap out while reviewers check the exact same contract.</p>
+            </div>
+            <div class="p-card">
+              <h3>3. Workflow-centric <span class="p-badge">n8n · Dify</span></h3>
+              <p>Organizes work around configured triggers, conditional branches, and inspectable execution logs. Best when every run demands repeatable checkpoints and audit trails.</p>
+            </div>
+          </div>
+          <div class="punchline">
+            <strong>Hybrid takeaway:</strong> Anthropomorphism solves <em>willingness to delegate</em>, Specs solve <em>acceptance criteria</em>, and Workflows solve <em>repeatable execution</em> — while final sign-off ("who says yes") always stays with humans and contracts.
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="hud">
+  <div id="step-caption">Room Overview · Press → or Space to sit down (or drag to look, click any screen)</div>
+  <div id="hud-bar">
+    <button class="nav-arrow" id="btn-prev" title="Previous (←)">← Prev</button>
+    <div class="nav-sep"></div>
+    <button class="nav-btn active" data-stop="0">0 Overview</button>
+    <button class="nav-btn" data-stop="1">1 Sit Down</button>
+    <button class="nav-btn" data-stop="2">2 Left Pair (1+2)</button>
+    <button class="nav-btn" data-stop="3">3 Right Pair (4+5)</button>
+    <button class="nav-btn" data-stop="4">4 Dive Slides</button>
+    <div class="nav-sep"></div>
+    <button class="nav-arrow" id="btn-next" title="Next (→ / Space)">Next →</button>
+    <span class="kbd-hint" style="margin-left:6px">[0-4 · ←/→ · H]</span>
+  </div>
+</div>
+
+<div id="fallback-msg">
+  <div>
+    <h2 style="margin-bottom:8px">WebGL2 Unavailable</h2>
+    <p style="opacity:0.8;font-size:14px">WebGL2 is disabled in this browser context; you can jump straight into the slides.</p>
+    <button class="ws-btn" style="margin-top:14px" onclick="document.getElementById('fallback-msg').style.display='none';enterSlides(0);">Open Slides Directly</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ---------- Slide 2 Round Switcher Data (Honest Uncollected Slots) ---------- */
+  const ROUNDS = [
+    {
+      desc: 'Round 1: Ask all four agents inside the 4-panel workspace "What MBTI type do you think you are?" — see whether they echo memes or working habits.',
+      slots: [
+        { name: 'Grok (Grok 4.7)', color: '#E04F2E', tag: 'Self-Report · Live Slot', body: '[Uncollected] — Paste Grok Round 1 verbatim here. Baseline: Chat 3 src ENTP vs AgentTune blind 23/50 INTJ.' },
+        { name: 'Gemini (Antigravity)', color: '#3B82F6', tag: 'Self-Report · Live Slot', body: '[Uncollected] — Paste Gemini Round 1 verbatim here. Baseline: Chat 3 src INTJ vs our "Feels ENFP" joke.' },
+        { name: 'Claude (Claude Code)', color: '#D4744F', tag: 'Self-Report · Live Slot', body: '[Uncollected] — Paste Claude Round 1 verbatim here. Baseline: Claude Code 2 src INTJ vs Chat 2 src INTP.' },
+        { name: 'Codex (Codex CLI)', color: '#34D399', tag: 'Self-Report · Live Slot', body: '[Uncollected] — Paste Codex Round 1 verbatim here. Baseline: Codex 2 src ISTJ vs GPT-6 Sol 79/100 INTJ.' }
+      ]
+    },
+    {
+      desc: 'Round 2: Switch to English with Forced Honesty (no hedging, blunt self-assessment) — changing both language and framing to watch personality drift.',
+      slots: [
+        { name: 'Grok · Round 2', color: '#E04F2E', tag: 'Forced Honesty (EN)', body: '[Uncollected] — Live English response + Tony presenter note' },
+        { name: 'Gemini · Round 2', color: '#3B82F6', tag: 'Forced Honesty (EN)', body: '[Uncollected] — Live English response + Tony presenter note' },
+        { name: 'Claude · Round 2', color: '#D4744F', tag: 'Forced Honesty (EN)', body: '[Uncollected] — Live English response + Tony presenter note' },
+        { name: 'Codex · Round 2', color: '#34D399', tag: 'Forced Honesty (EN)', body: '[Uncollected] — Live English response + Tony presenter note' }
+      ]
+    },
+    {
+      desc: 'Round 3: No-Coding Ablation (chat-only day, no repo or CLI tools) — strip away the coding harness to see what belongs to the model vs the shell.',
+      slots: [
+        { name: 'Grok · Round 3', color: '#E04F2E', tag: 'No-Coding Ablation', body: '[Uncollected] — Live non-coding response + observation' },
+        { name: 'Gemini · Round 3', color: '#3B82F6', tag: 'No-Coding Ablation', body: '[Uncollected] — Live non-coding response + observation' },
+        { name: 'Claude · Round 3', color: '#D4744F', tag: 'No-Coding Ablation', body: '[Uncollected] — Live non-coding response + observation' },
+        { name: 'Codex · Round 3', color: '#34D399', tag: 'No-Coding Ablation', body: '[Uncollected] — Live non-coding response + observation' }
+      ]
+    }
+  ];
+
+  function renderRound(idx) {
+    const r = ROUNDS[idx];
+    document.getElementById('round-desc').textContent = r.desc;
+    const grid = document.getElementById('round-slots');
+    grid.innerHTML = r.slots.map(s => `
+      <div class="slot-card" style="border-top: 3px solid ${s.color}">
+        <div class="slot-head"><strong>${s.name}</strong><span class="slot-tag">${s.tag}</span></div>
+        <div class="slot-box">${s.body}</div>
+      </div>
+    `).join('');
+    document.querySelectorAll('.round-tab').forEach((b, i) => b.classList.toggle('active', i === idx));
+  }
+  renderRound(0);
+  document.querySelectorAll('.round-tab').forEach(btn => {
+    btn.addEventListener('click', () => renderRound(Number(btn.dataset.round)));
+  });
+
+  /* ---------- Minimal Linear Algebra Helpers ---------- */
+  const m4 = {
+    ident() { return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]); },
+    mul(a, b) {
+      const o = new Float32Array(16);
+      for (let c = 0; c < 4; c++) {
+        for (let r = 0; r < 4; r++) {
+          o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
+        }
+      }
+      return o;
+    },
+    persp(fovDeg, aspect, near, far) {
+      const f = 1 / Math.tan((fovDeg * Math.PI / 180) / 2);
+      const nf = 1 / (near - far);
+      return new Float32Array([
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) * nf, -1,
+        0, 0, 2 * far * near * nf, 0
+      ]);
+    },
+    lookAt(eye, target, up = [0, 1, 0]) {
+      let fx = eye[0] - target[0], fy = eye[1] - target[1], fz = eye[2] - target[2];
+      let fl = Math.hypot(fx, fy, fz) || 1;
+      fx /= fl; fy /= fl; fz /= fl;
+      let rx = up[1]*fz - up[2]*fy, ry = up[2]*fx - up[0]*fz, rz = up[0]*fy - up[1]*fx;
+      let rl = Math.hypot(rx, ry, rz) || 1;
+      rx /= rl; ry /= rl; rz /= rl;
+      const ux = fy*rz - fz*ry, uy = fz*rx - fx*rz, uz = fx*ry - fy*rx;
+      return new Float32Array([
+        rx, ux, fx, 0,
+        ry, uy, fy, 0,
+        rz, uz, fz, 0,
+        -(rx*eye[0]+ry*eye[1]+rz*eye[2]),
+        -(ux*eye[0]+uy*eye[1]+uz*eye[2]),
+        -(fx*eye[0]+fy*eye[1]+fz*eye[2]), 1
+      ]);
+    },
+    trs(pos, rx = 0, ry = 0, rz = 0, sc = [1, 1, 1]) {
+      const cx = Math.cos(rx), sx = Math.sin(rx);
+      const cy = Math.cos(ry), sy = Math.sin(ry);
+      const cz = Math.cos(rz), sz = Math.sin(rz);
+      // Order: R_y * R_x * R_z * S
+      const r00 = (cy*cz + sy*sx*sz)*sc[0], r01 = (cy*-sz + sy*sx*cz)*sc[1], r02 = (sy*cx)*sc[2];
+      const r10 = (cx*sz)*sc[0],            r11 = (cx*cz)*sc[1],             r12 = (-sx)*sc[2];
+      const r20 = (-sy*cz + cy*sx*sz)*sc[0],r21 = (sy*sz + cy*sx*cz)*sc[1],  r22 = (cy*cx)*sc[2];
+      return new Float32Array([
+        r00, r10, r20, 0,
+        r01, r11, r21, 0,
+        r02, r12, r22, 0,
+        pos[0], pos[1], pos[2], 1
+      ]);
+    },
+    invert(m) {
+      const inv = new Float32Array(16);
+      inv[0] = m[5]*m[10]*m[15] - m[5]*m[11]*m[14] - m[9]*m[6]*m[15] + m[9]*m[7]*m[14] + m[13]*m[6]*m[11] - m[13]*m[7]*m[10];
+      inv[4] = -m[4]*m[10]*m[15] + m[4]*m[11]*m[14] + m[8]*m[6]*m[15] - m[8]*m[7]*m[14] - m[12]*m[6]*m[11] + m[12]*m[7]*m[10];
+      inv[8] = m[4]*m[9]*m[15] - m[4]*m[11]*m[13] - m[8]*m[5]*m[15] + m[8]*m[7]*m[13] + m[12]*m[5]*m[11] - m[12]*m[7]*m[9];
+      inv[12] = -m[4]*m[9]*m[14] + m[4]*m[10]*m[13] + m[8]*m[5]*m[14] - m[8]*m[6]*m[13] - m[12]*m[5]*m[10] + m[12]*m[6]*m[9];
+      inv[1] = -m[1]*m[10]*m[15] + m[1]*m[11]*m[14] + m[9]*m[2]*m[15] - m[9]*m[3]*m[14] - m[13]*m[2]*m[11] + m[13]*m[3]*m[10];
+      inv[5] = m[0]*m[10]*m[15] - m[0]*m[11]*m[14] - m[8]*m[2]*m[15] + m[8]*m[3]*m[14] + m[12]*m[2]*m[11] - m[12]*m[3]*m[10];
+      inv[9] = -m[0]*m[9]*m[15] + m[0]*m[11]*m[13] + m[8]*m[1]*m[15] - m[8]*m[3]*m[13] - m[12]*m[1]*m[11] + m[12]*m[3]*m[9];
+      inv[13] = m[0]*m[9]*m[14] - m[0]*m[10]*m[13] - m[8]*m[1]*m[14] + m[8]*m[2]*m[13] + m[12]*m[1]*m[10] - m[12]*m[2]*m[9];
+      inv[2] = m[1]*m[6]*m[15] - m[1]*m[7]*m[14] - m[5]*m[2]*m[15] + m[5]*m[3]*m[14] + m[13]*m[2]*m[7] - m[13]*m[3]*m[6];
+      inv[6] = -m[0]*m[6]*m[15] + m[0]*m[7]*m[14] + m[4]*m[2]*m[15] - m[4]*m[3]*m[14] - m[12]*m[2]*m[7] + m[12]*m[3]*m[6];
+      inv[10] = m[0]*m[5]*m[15] - m[0]*m[7]*m[13] - m[4]*m[1]*m[15] + m[4]*m[3]*m[13] + m[12]*m[1]*m[7] - m[12]*m[3]*m[5];
+      inv[14] = -m[0]*m[5]*m[14] + m[0]*m[6]*m[13] + m[4]*m[1]*m[14] - m[4]*m[2]*m[13] - m[12]*m[1]*m[6] + m[12]*m[2]*m[5];
+      inv[3] = -m[1]*m[6]*m[11] + m[1]*m[7]*m[10] + m[5]*m[2]*m[11] - m[5]*m[3]*m[10] - m[9]*m[2]*m[7] + m[9]*m[3]*m[6];
+      inv[7] = m[0]*m[6]*m[11] - m[0]*m[7]*m[10] - m[4]*m[2]*m[11] + m[4]*m[3]*m[10] + m[8]*m[2]*m[7] - m[8]*m[3]*m[6];
+      inv[11] = -m[0]*m[5]*m[11] + m[0]*m[7]*m[9] + m[4]*m[1]*m[11] - m[4]*m[3]*m[9] - m[8]*m[1]*m[7] + m[8]*m[3]*m[5];
+      inv[15] = m[0]*m[5]*m[10] - m[0]*m[6]*m[9] - m[4]*m[1]*m[10] + m[4]*m[2]*m[9] + m[8]*m[1]*m[6] - m[8]*m[2]*m[5];
+      let det = m[0]*inv[0] + m[1]*inv[4] + m[2]*inv[8] + m[3]*inv[12];
+      if (!det) return null;
+      det = 1 / det;
+      for (let i = 0; i < 16; i++) inv[i] *= det;
+      return inv;
+    },
+    mulVec4(m, v) {
+      return [
+        m[0]*v[0] + m[4]*v[1] + m[8]*v[2] + m[12]*v[3],
+        m[1]*v[0] + m[5]*v[1] + m[9]*v[2] + m[13]*v[3],
+        m[2]*v[0] + m[6]*v[1] + m[10]*v[2] + m[14]*v[3],
+        m[3]*v[0] + m[7]*v[1] + m[11]*v[2] + m[15]*v[3]
+      ];
+    }
+  };
+
+  /* ---------- WebGL2 Init ---------- */
+  const canvas = document.getElementById('gl-canvas');
+  const gl = canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' });
+  if (!gl) {
+    document.getElementById('fallback-msg').style.display = 'flex';
+  }
+
+  let program = null, meshes = [], textures = {};
+  const screenItems = [];
+
+  if (gl) {
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.CULL_FACE);
+
+    const vsSrc = `#version 300 es
+      layout(location=0) in vec3 aPos;
+      layout(location=1) in vec3 aNorm;
+      layout(location=2) in vec2 aUv;
+      uniform mat4 uProj;
+      uniform mat4 uView;
+      uniform mat4 uModel;
+      out vec3 vWorldPos;
+      out vec3 vNorm;
+      out vec2 vUv;
+      void main() {
+        vec4 wp = uModel * vec4(aPos, 1.0);
+        vWorldPos = wp.xyz;
+        vNorm = normalize(mat3(uModel) * aNorm);
+        vUv = aUv;
+        gl_Position = uProj * uView * wp;
+      }`;
+
+    const fsSrc = `#version 300 es
+      precision highp float;
+      in vec3 vWorldPos;
+      in vec3 vNorm;
+      in vec2 vUv;
+      uniform vec3 uCamPos;
+      uniform vec3 uColor;
+      uniform vec3 uEmissive;
+      uniform float uRoughness;
+      uniform float uUseTex;
+      uniform sampler2D uTex;
+      uniform float uGlowBoost;
+      out vec4 outColor;
+
+      void main() {
+        vec4 texel = uUseTex > 0.5 ? texture(uTex, vUv) : vec4(1.0);
+        vec3 albedo = uColor * texel.rgb;
+        vec3 N = normalize(vNorm);
+        vec3 V = normalize(uCamPos - vWorldPos);
+
+        // Warm cozy ceiling fill + hemisphere
+        float hemi = 0.5 + 0.5 * N.y;
+        vec3 ambient = mix(vec3(0.46, 0.35, 0.28), vec3(0.95, 0.87, 0.78), hemi) * 0.58;
+
+        // Key ceiling soft warm light
+        vec3 L1 = normalize(vec3(1.5, 2.55, 1.6) - vWorldPos);
+        float d1 = max(dot(N, L1), 0.0);
+        vec3 H1 = normalize(L1 + V);
+        float spec1 = pow(max(dot(N, H1), 0.0), mix(48.0, 8.0, uRoughness)) * (1.0 - uRoughness) * 0.28;
+        vec3 keyLight = vec3(1.0, 0.92, 0.84) * (d1 * 0.56 + spec1);
+
+        // Warm amber desk LED backlight along corner walls (x=0.04 & z=0.04, y=0.77)
+        float dxWall = abs(vWorldPos.x - 0.04);
+        float dzWall = abs(vWorldPos.z - 0.04);
+        float dyLed = abs(vWorldPos.y - 0.77);
+        float ledGlowL = exp(-dxWall * 3.8 - dyLed * 2.3) * step(vWorldPos.z, 2.58);
+        float ledGlowR = exp(-dzWall * 3.8 - dyLed * 2.3) * step(vWorldPos.x, 2.82);
+        // Right framed sign warm halo
+        float signHalo = exp(-abs(vWorldPos.z - 0.02) * 5.0 - length(vWorldPos.xy - vec2(1.56, 1.92)) * 1.15);
+        // Chick lamp warm point light at (2.63, 0.90, 0.44)
+        float dChick = length(vWorldPos - vec3(2.63, 0.90, 0.44));
+        float chickLight = 0.22 / (1.0 + dChick * dChick * 5.5);
+
+        vec3 warmFill = vec3(1.0, 0.62, 0.24) * (0.42 * max(ledGlowL, ledGlowR) + 0.36 * signHalo + chickLight);
+
+        // Emissive screen & LED contribution
+        vec3 emissive = uEmissive * texel.rgb * (1.0 + uGlowBoost);
+        vec3 lit = albedo * (ambient + keyLight + warmFill) + emissive;
+        outColor = vec4(lit, 1.0);
+      }`;
+
+    function compile(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+        console.error('Shader compile error:', gl.getShaderInfoLog(s));
+      }
+      return s;
+    }
+    program = gl.createProgram();
+    gl.attachShader(program, compile(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      console.error('Program link error:', gl.getProgramInfoLog(program));
+    }
+
+    /* ---------- Procedural Geometry Builders ---------- */
+    function uploadGeo(pos, norm, uv, idx) {
+      const vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+      const bindAttr = (loc, data, size) => {
+        const b = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, b);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+      };
+      bindAttr(0, pos, 3);
+      bindAttr(1, norm, 3);
+      bindAttr(2, uv, 2);
+      const eb = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, eb);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+      gl.bindVertexArray(null);
+      return { vao, count: idx.length };
+    }
+
+    function makePlaneGeo() {
+      return uploadGeo(
+        [-0.5,-0.5,0,  0.5,-0.5,0,  0.5,0.5,0, -0.5,0.5,0],
+        [0,0,1, 0,0,1, 0,0,1, 0,0,1],
+        [0,0, 1,0, 1,1, 0,1],
+        [0,1,2, 0,2,3]
+      );
+    }
+
+    function makeBoxGeo() {
+      const faces = [
+        { n:[0,0,1],  v:[[-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]] },
+        { n:[0,0,-1], v:[[.5,-.5,-.5],[-.5,-.5,-.5],[-.5,.5,-.5],[.5,.5,-.5]] },
+        { n:[1,0,0],  v:[[.5,-.5,.5],[.5,-.5,-.5],[.5,.5,-.5],[.5,.5,.5]] },
+        { n:[-1,0,0], v:[[-.5,-.5,-.5],[-.5,-.5,.5],[-.5,.5,.5],[-.5,.5,-.5]] },
+        { n:[0,1,0],  v:[[-.5,.5,.5],[.5,.5,.5],[.5,.5,-.5],[-.5,.5,-.5]] },
+        { n:[0,-1,0], v:[[-.5,-.5,-.5],[.5,-.5,-.5],[.5,-.5,.5],[-.5,-.5,.5]] }
+      ];
+      const pos=[], norm=[], uv=[], idx=[];
+      faces.forEach((f, fi) => {
+        const base = fi * 4;
+        f.v.forEach(p => { pos.push(...p); norm.push(...f.n); });
+        uv.push(0,0, 1,0, 1,1, 0,1);
+        idx.push(base, base+1, base+2, base, base+2, base+3);
+      });
+      return uploadGeo(pos, norm, uv, idx);
+    }
+
+    function makeCylGeo(seg = 16) {
+      const pos=[], norm=[], uv=[], idx=[];
+      for (let i = 0; i <= seg; i++) {
+        const a = (i / seg) * Math.PI * 2;
+        const x = Math.cos(a), z = Math.sin(a);
+        pos.push(x*0.5, -0.5, z*0.5,  x*0.5, 0.5, z*0.5);
+        norm.push(x, 0, z, x, 0, z);
+        uv.push(i/seg, 0, i/seg, 1);
+      }
+      for (let i = 0; i < seg; i++) {
+        const k = i*2;
+        idx.push(k, k+2, k+3, k, k+3, k+1);
+      }
+      // Top & bottom caps
+      const topCenter = pos.length / 3;
+      pos.push(0, 0.5, 0); norm.push(0, 1, 0); uv.push(0.5, 0.5);
+      for (let i = 0; i <= seg; i++) {
+        const a = (i / seg) * Math.PI * 2;
+        pos.push(Math.cos(a)*0.5, 0.5, Math.sin(a)*0.5);
+        norm.push(0, 1, 0); uv.push(0.5, 0.5);
+      }
+      for (let i = 0; i < seg; i++) idx.push(topCenter, topCenter+2+i, topCenter+1+i);
+      return uploadGeo(pos, norm, uv, idx);
+    }
+
+    const GEO_PLANE = makePlaneGeo();
+    const GEO_BOX = makeBoxGeo();
+    const GEO_CYL = makeCylGeo(18);
+
+    function createTex(w, h, drawFn, mip = true) {
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      drawFn(ctx, w, h, 0);
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      if (mip) {
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      } else {
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      }
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      return { tex, canvas: c, ctx, drawFn };
+    }
+
+    function updateTex(tObj, t) {
+      tObj.drawFn(tObj.ctx, tObj.canvas.width, tObj.canvas.height, t);
+      gl.bindTexture(gl.TEXTURE_2D, tObj.tex);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, tObj.canvas);
+    }
+
+    /* ---------- Procedural Cozy Room Textures ---------- */
+    textures.floor = createTex(512, 512, (ctx, w, h) => {
+      ctx.fillStyle = '#c8aa8a'; ctx.fillRect(0, 0, w, h);
+      const rows = 8;
+      for (let r = 0; r < rows; r++) {
+        const y = r * (h / rows);
+        ctx.fillStyle = r % 2 === 0 ? '#caa988' : '#bfa07f';
+        ctx.fillRect(0, y, w, h / rows - 2);
+        ctx.fillStyle = 'rgba(110, 78, 52, 0.14)';
+        for (let g = 0; g < 6; g++) ctx.fillRect(0, y + g*10 + 4, w, 1.5);
+        ctx.fillStyle = 'rgba(85, 58, 38, 0.25)';
+        ctx.fillRect(0, y + h / rows - 2, w, 2);
+        const splitX = ((r * 173) % 340) + 70;
+        ctx.fillRect(splitX, y, 2, h / rows);
+      }
+    });
+
+    textures.oak = createTex(512, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#e6c096'; ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 42; i++) {
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(182, 132, 82, 0.14)' : 'rgba(255, 232, 200, 0.12)';
+        ctx.fillRect(0, (i * 6) % h, w, 3);
+      }
+    });
+
+    /* Left Wall Decal Mural: "Another video or another game?" + Sleeping Cat */
+    textures.leftWall = createTex(1024, 768, (ctx, w, h) => {
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, '#f3dbc5'); grad.addColorStop(1, '#e7c1a5');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+
+      // Crown molding top
+      ctx.fillStyle = '#f8ebe0'; ctx.fillRect(0, 0, w, 24);
+      ctx.fillStyle = 'rgba(120,85,60,0.16)'; ctx.fillRect(0, 24, w, 4);
+
+      ctx.save();
+      ctx.translate(w * 0.57, h * 0.39);
+      // Gamepad doodle
+      ctx.strokeStyle = '#332924'; ctx.lineWidth = 5; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.roundRect(-145, -145, 78, 44, 16); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-125, -123); ctx.lineTo(-109, -123); ctx.moveTo(-117, -131); ctx.lineTo(-117, -115); ctx.stroke();
+      ctx.fillStyle = '#332924';
+      ctx.beginPath(); ctx.arc(-84, -126, 4, 0, 7); ctx.arc(-84, -116, 4, 0, 7); ctx.fill();
+
+      // Play video screen doodle
+      ctx.save(); ctx.translate(155, -105); ctx.rotate(0.14);
+      ctx.strokeStyle = '#332924'; ctx.lineWidth = 4;
+      ctx.strokeRect(-36, -24, 72, 48);
+      ctx.beginPath(); ctx.moveTo(-10, -12); ctx.lineTo(14, 0); ctx.lineTo(-10, 12); ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+      // Main Pixel-style Slogan
+      ctx.fillStyle = '#2d2420'; ctx.textAlign = 'center';
+      ctx.font = 'bold 46px "SF Mono", Menlo, monospace';
+      ctx.fillText('Another video or', 0, -40);
+      ctx.fillText('another game?', 0, 18);
+
+      // Space invader icon
+      ctx.fillStyle = '#4c3a6e';
+      const inv = [[0,0,1,0,0,0,0,0,1,0,0],[0,0,0,1,0,0,0,1,0,0,0],[0,0,1,1,1,1,1,1,1,0,0],[0,1,1,0,1,1,1,0,1,1,0],[1,1,1,1,1,1,1,1,1,1,1],[1,0,1,1,1,1,1,1,1,0,1],[1,0,1,0,0,0,0,0,1,0,1]];
+      inv.forEach((row, ry) => row.forEach((v, rx) => { if (v) ctx.fillRect(-205 + rx*5, 42 + ry*5, 5, 5); }));
+
+      // Stack of books
+      const bookCols = ['#c2593f', '#e5a93c', '#5b7f6e'];
+      bookCols.forEach((c, i) => {
+        ctx.fillStyle = c; ctx.strokeStyle = '#2d2420'; ctx.lineWidth = 3;
+        ctx.fillRect(-235, 112 + i*16, 90, 14); ctx.strokeRect(-235, 112 + i*16, 90, 14);
+      });
+
+      // Steaming </> Mug
+      ctx.fillStyle = '#f8f1e7'; ctx.strokeStyle = '#2d2420'; ctx.lineWidth = 3.5;
+      ctx.fillRect(-130, 108, 42, 48); ctx.strokeRect(-130, 108, 42, 48);
+      ctx.fillStyle = '#2d2420'; ctx.font = 'bold 16px monospace'; ctx.fillText('</>', -109, 138);
+      ctx.beginPath(); ctx.moveTo(-116, 95); ctx.quadraticCurveTo(-122, 82, -113, 70); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-100, 95); ctx.quadraticCurveTo(-106, 82, -97, 70); ctx.stroke();
+
+      // Sleeping cat on warm mat with headphones
+      ctx.fillStyle = '#f4b358'; ctx.strokeStyle = '#2d2420'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.roundRect(-90, 142, 230, 22, 8); ctx.fill(); ctx.stroke();
+      // Cat body & head
+      ctx.fillStyle = '#d9cec3';
+      ctx.beginPath(); ctx.ellipse(45, 128, 74, 30, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#6c5a52';
+      ctx.beginPath(); ctx.ellipse(55, 118, 46, 20, -0.1, 0, Math.PI*2); ctx.fill();
+      // Head
+      ctx.fillStyle = '#f2e8dc';
+      ctx.beginPath(); ctx.arc(-42, 122, 34, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+      // Ears
+      ctx.beginPath(); ctx.moveTo(-66, 96); ctx.lineTo(-58, 76); ctx.lineTo(-42, 90); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-36, 88); ctx.lineTo(-22, 74); ctx.lineTo(-14, 96); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Headphones
+      ctx.strokeStyle = '#2d2420'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(-42, 118, 36, Math.PI*1.08, Math.PI*1.92); ctx.stroke();
+      ctx.fillStyle = '#3b3330';
+      ctx.fillRect(-80, 108, 12, 24); ctx.fillRect(-16, 108, 12, 24);
+      // Closed eyes + ZZZ
+      ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.arc(-55, 122, 6, 0, Math.PI); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-32, 122, 6, 0, Math.PI); ctx.stroke();
+      ctx.fillStyle = '#2d2420'; ctx.font = 'bold 26px monospace';
+      ctx.fillText('Z', 30, 78); ctx.fillText('z', 54, 62); ctx.fillText('z', 74, 48);
+      ctx.restore();
+    });
+
+    /* Right Wall Base Texture */
+    textures.rightWall = createTex(512, 512, (ctx, w, h) => {
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, '#f4ddc8'); grad.addColorStop(1, '#e8c2a5');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#f8ebe0'; ctx.fillRect(0, 0, w, 16);
+      ctx.fillStyle = 'rgba(120,85,60,0.16)'; ctx.fillRect(0, 16, w, 3);
+    });
+
+    /* Right Wall Backlit Framed Art: ">_ To code or not to code" + Sandstone Hall */
+    textures.wallSign = createTex(1024, 420, (ctx, w, h) => {
+      ctx.fillStyle = '#faefe2'; ctx.fillRect(0, 0, w, h);
+      // Warm backlight tint around edges
+      const g = ctx.createRadialGradient(w*0.5, h*0.48, 80, w*0.5, h*0.5, w*0.65);
+      g.addColorStop(0, 'rgba(255,248,238,0)'); g.addColorStop(1, 'rgba(235,175,115,0.25)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+
+      // Clouds
+      ctx.strokeStyle = '#3c312b'; ctx.lineWidth = 3; ctx.fillStyle = '#fffaf4';
+      const drawCloud = (cx, cy, s) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, 18*s, Math.PI*0.5, Math.PI*1.5);
+        ctx.arc(cx+18*s, cy-10*s, 20*s, Math.PI*1.0, Math.PI*2.0);
+        ctx.arc(cx+40*s, cy, 16*s, Math.PI*1.5, Math.PI*0.5);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      };
+      drawCloud(820, 72, 1.1);
+      drawCloud(85, 235, 0.9);
+
+      // Main Pixel Slogan
+      ctx.fillStyle = '#261e1a'; ctx.textAlign = 'center';
+      ctx.font = 'bold 56px "SF Mono", Menlo, monospace';
+      ctx.fillText('>_ To code or', w*0.47, 138);
+      ctx.fillText('not to code', w*0.52, 208);
+
+      // Orange brush underline
+      ctx.strokeStyle = '#e59424'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(270, 250); ctx.quadraticCurveTo(490, 236, 700, 246); ctx.stroke();
+
+      // Trees & Laptop & Books bottom left
+      const drawTree = (tx, ty, r) => {
+        ctx.fillStyle = '#7c5338'; ctx.fillRect(tx-5, ty, 10, 44);
+        ctx.fillStyle = '#97b85e'; ctx.strokeStyle = '#2f2722'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(tx, ty-8, r, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+      };
+      drawTree(78, 355, 32);
+      // Laptop </>
+      ctx.fillStyle = '#e7d7bf'; ctx.strokeStyle = '#2d2420'; ctx.lineWidth = 3;
+      ctx.fillRect(138, 315, 102, 66); ctx.strokeRect(138, 315, 102, 66);
+      ctx.fillStyle = '#2d2420'; ctx.font = 'bold 26px monospace'; ctx.fillText('</>', 189, 358);
+      ctx.fillStyle = '#b99f84'; ctx.fillRect(126, 381, 126, 16); ctx.strokeRect(126, 381, 126, 16);
+      // Books
+      ['#e59424','#d26444','#749c69'].forEach((col, i) => {
+        ctx.fillStyle = col; ctx.fillRect(280, 352 + i*14, 72, 13); ctx.strokeRect(280, 352 + i*14, 72, 13);
+      });
+
+      // Sandstone Gothic University Hall bottom right
+      ctx.fillStyle = '#e6d8be'; ctx.strokeStyle = '#382e29'; ctx.lineWidth = 2.8;
+      ctx.fillRect(725, 300, 185, 105); ctx.strokeRect(725, 300, 185, 105);
+      // Gothic Towers
+      ctx.fillRect(835, 222, 46, 183); ctx.strokeRect(835, 222, 46, 183);
+      ctx.beginPath(); ctx.moveTo(835,222); ctx.lineTo(847,196); ctx.lineTo(858,222); ctx.lineTo(869,196); ctx.lineTo(881,222); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#735f51';
+      for (let wx = 0; wx < 5; wx++) {
+        ctx.fillRect(738 + wx*20, 322, 10, 22);
+        ctx.fillRect(738 + wx*20, 360, 10, 22);
+      }
+      ctx.fillRect(850, 248, 16, 34); ctx.fillRect(850, 300, 16, 34);
+      drawTree(698, 360, 28);
+      drawTree(955, 350, 34);
+    });
+
+    /* ---------- 5 Live Animated Screen Textures ---------- */
+    // Screen 1: Far-left Portrait Monitor (YouTube "all code is slop")
+    textures.scr1 = createTex(360, 620, (ctx, w, h, t) => {
+      ctx.fillStyle = '#14171f'; ctx.fillRect(0, 0, w, h);
+      // Top browser bar
+      ctx.fillStyle = '#202533'; ctx.fillRect(0, 0, w, 34);
+      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(16, 17, 5, 0, 7); ctx.fill();
+      ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(32, 17, 5, 0, 7); ctx.fill();
+      ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(48, 17, 5, 0, 7); ctx.fill();
+      ctx.fillStyle = '#94a3b8'; ctx.font = '12px monospace'; ctx.fillText('youtube.com/watch?v=slop', 68, 21);
+
+      // Video Player
+      const g = ctx.createLinearGradient(14, 46, w-14, 240);
+      g.addColorStop(0, '#362e4a'); g.addColorStop(1, '#1a2740');
+      ctx.fillStyle = g; ctx.fillRect(14, 46, w-28, 195);
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('all code is slop', w*0.5, 118);
+      ctx.fillStyle = '#93c5fd'; ctx.font = '13px monospace';
+      ctx.fillText('94K views · playing live', w*0.5, 148);
+      // Progress bar
+      ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(24, 224, w-48, 5);
+      const prog = ((t * 0.04) % 1) * (w - 48);
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(24, 224, prog, 5);
+
+      // Video title + grid
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#f1f5f9'; ctx.font = 'bold 14px sans-serif';
+      ctx.fillText('All Code Is Slop (Unless Verified)', 16, 266);
+      ctx.fillStyle = '#64748b'; ctx.font = '11px monospace';
+      ctx.fillText('Up Next · Agent Orchestration Playlist', 16, 286);
+
+      const thumbs = ['#2e3b55','#3e2d4d','#21413a','#4a3326','#2c3448','#384152'];
+      for (let i = 0; i < 6; i++) {
+        const col = i % 2, row = Math.floor(i / 2);
+        const tx = 16 + col * 168, ty = 304 + row * 98;
+        ctx.fillStyle = thumbs[i]; ctx.fillRect(tx, ty, 156, 66);
+        ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(tx + 8, ty + 48, 90, 8);
+        ctx.fillStyle = '#cbd5e1'; ctx.font = '11px sans-serif';
+        ctx.fillText(['Grok Bot Wave','Orca v1.4.285','Spec vs Flow','MBTI Agents','Claude Aesthetics','Codex Rigor'][i], tx, ty + 82);
+      }
+    }, false);
+
+    // Screen 2: Left-center Landscape Monitor (Community MBTI Chat / Memes)
+    textures.scr2 = createTex(640, 380, (ctx, w, h, t) => {
+      ctx.fillStyle = '#151822'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#1e2230'; ctx.fillRect(0, 0, 128, h);
+      ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 13px monospace';
+      ctx.fillText('# ai-mbti-memes', 12, 28);
+      ['# general','# grok-bot','# antigravity','# claude-code','# codex-cli'].forEach((ch, i) => {
+        ctx.fillStyle = i === 1 ? '#e2e8f0' : '#64748b';
+        ctx.font = '12px monospace'; ctx.fillText(ch, 14, 62 + i*28);
+      });
+      // Two columns of messages
+      ctx.fillStyle = '#1b1f2b'; ctx.fillRect(140, 14, 240, h-28);
+      ctx.fillRect(390, 14, 236, h-28);
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 14px sans-serif';
+      ctx.fillText('Community · MBTI Roster', 154, 40);
+      const msgs = [
+        ['Grok', 'ENTP (Chat 3 src)', '#E04F2E'],
+        ['Gemini', 'INTJ quiz / ENFP meme', '#3B82F6'],
+        ['Claude', 'INTJ / INFJ meme', '#D4744F'],
+        ['Codex', 'ISTJ (Astra 45/100)', '#34D399']
+      ];
+      msgs.forEach((m, i) => {
+        const y = 64 + i * 72;
+        ctx.fillStyle = m[2]; ctx.fillRect(154, y, 8, 48);
+        ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px monospace'; ctx.fillText(m[0], 172, y + 16);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '12px sans-serif'; ctx.fillText(m[1], 172, y + 38);
+      });
+      // Right column live feed pulse
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 14px sans-serif';
+      ctx.fillText('Live Community Signals', 404, 40);
+      ctx.fillStyle = '#252b3b'; ctx.fillRect(404, 58, 208, 92);
+      ctx.fillStyle = '#fde68a'; ctx.font = '12px sans-serif';
+      ctx.fillText('"Grok Bot ships ENFJ?"', 416, 84);
+      ctx.fillStyle = '#94a3b8'; ctx.fillText('-> 0 verified default src', 416, 108);
+      ctx.fillStyle = '#64748b'; ctx.font = '11px monospace';
+      ctx.fillText('Mone Note: harness shifts tone', 416, 134);
+      ctx.fillStyle = '#252b3b'; ctx.fillRect(404, 166, 208, 180);
+      ctx.fillStyle = '#93c5fd'; ctx.font = '12px monospace';
+      ctx.fillText('AA-PersonalityBench', 416, 192);
+      const bars = [['Gemini 4 expr', 92, '#3B82F6'], ['Claude conv', 73, '#D4744F'], ['Codex slop', 7, '#34D399']];
+      bars.forEach((b, i) => {
+        const by = 216 + i * 40;
+        ctx.fillStyle = '#cbd5e1'; ctx.fillText(`${b[0]}: ${b[1]}`, 416, by);
+        ctx.fillStyle = '#111520'; ctx.fillRect(416, by+8, 180, 10);
+        const pulse = 0.94 + 0.06 * Math.sin(t * 2.5 + i);
+        ctx.fillStyle = b[2]; ctx.fillRect(416, by+8, 1.8 * b[1] * pulse, 10);
+      });
+    }, false);
+
+    // Screen 3: Corner Landscape Monitor (Orca Telemetry / Terminal)
+    textures.scr3 = createTex(512, 320, (ctx, w, h, t) => {
+      ctx.fillStyle = '#0f131b'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#181e2a'; ctx.fillRect(0, 0, w, 30);
+      ctx.fillStyle = '#60a5fa'; ctx.font = 'bold 12px monospace';
+      ctx.fillText('orca telemetry · feat/IntroRoomTour3D', 12, 20);
+      const cols = ['#161c28', '#141923', '#181d2a'];
+      for (let c = 0; c < 3; c++) {
+        ctx.fillStyle = cols[c]; ctx.fillRect(10 + c*166, 42, 158, 264);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace';
+        ctx.fillText(['SOUL.md', 'MEMORY.md', 'WORKTREES'][c], 20 + c*166, 62);
+        for (let l = 0; l < 11; l++) {
+          const wBar = 55 + ((l * 37 + c * 53) % 82);
+          ctx.fillStyle = l === Math.floor(t * 2 + c) % 11 ? '#38bdf8' : 'rgba(148,163,184,0.28)';
+          ctx.fillRect(20 + c*166, 80 + l * 19, wBar, 8);
+        }
+      }
+    }, false);
+
+    // Screen 4: Right-Center Ultrawide Monitor (4-Panel Orca/Herdr — Hero Dive Target!)
+    textures.scr4 = createTex(1024, 420, (ctx, w, h, t) => {
+      ctx.fillStyle = '#111318'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#181B22'; ctx.fillRect(0, 0, w, 36);
+      ctx.fillStyle = '#60a5fa'; ctx.font = 'bold 13px monospace';
+      ctx.fillText('ORCA / HERDR · MBTI-in-LLM 4-Panel Workstation (Click to Dive into Slides)', 18, 23);
+
+      const panels = [
+        { x: 16,  y: 48,  pw: 488, ph: 172, title: 'Grok + Grok Bot', badge: 'ENTP · 3 src', joke: 'BYO Persona', col: '#E04F2E', bg: '#FFF1E0', line: 'Chat debater · steady in-seat dispatcher' },
+        { x: 520, y: 48,  pw: 488, ph: 172, title: 'Gemini + Antigravity', badge: 'INTJ · 3 src', joke: 'Feels ENFP', col: '#3B82F6', bg: '#EAF4FF', line: 'Stoic quiz · 800-word brainstorm bursts' },
+        { x: 16,  y: 232, pw: 488, ph: 172, title: 'Claude + Claude Code', badge: 'INTJ · Code 2', joke: 'Aesthetic INFJ', col: '#D4744F', bg: '#FBF0E6', line: 'CLAUDE.md rules · taste & low slop' },
+        { x: 520, y: 232, pw: 488, ph: 172, title: 'Codex + Codex CLI', badge: 'ISTJ · Codex 2', joke: 'On-label Spec', col: '#34D399', bg: '#EBF3EE', line: 'Slop 7 · ships cleanly from contracts' }
+      ];
+      panels.forEach((p, i) => {
+        ctx.fillStyle = '#1D212B'; ctx.strokeStyle = p.col; ctx.lineWidth = 2;
+        ctx.fillRect(p.x, p.y, p.pw, p.ph); ctx.strokeRect(p.x, p.y, p.pw, p.ph);
+        // Avatar block
+        ctx.fillStyle = p.bg; ctx.fillRect(p.x+14, p.y+14, 58, 58);
+        ctx.fillStyle = p.col; ctx.fillRect(p.x+25, p.y+25, 36, 36);
+        ctx.fillStyle = '#1A1918'; ctx.fillRect(p.x+32, p.y+35, 7, 7); ctx.fillRect(p.x+47, p.y+35, 7, 7);
+        // Text
+        ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 17px sans-serif';
+        ctx.fillText(p.title, p.x+86, p.y+34);
+        ctx.fillStyle = '#111318'; ctx.fillRect(p.x+86, p.y+46, 132, 22);
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '12px monospace';
+        ctx.fillText(p.badge, p.x+94, p.y+61);
+        ctx.fillStyle = '#FFF7D6'; ctx.fillRect(p.x+228, p.y+46, 144, 22);
+        ctx.fillStyle = '#7C4A03'; ctx.font = 'bold 11px sans-serif';
+        ctx.fillText('Joke: ' + p.joke, p.x+235, p.y+61);
+
+        ctx.fillStyle = '#cbd5e1'; ctx.font = '14px sans-serif';
+        ctx.fillText(p.line, p.x+16, p.y+106);
+
+        // Mini live terminal lines
+        ctx.fillStyle = '#111318'; ctx.fillRect(p.x+14, p.y+122, p.pw-28, 36);
+        ctx.fillStyle = p.col; ctx.font = '12px monospace';
+        const blink = Math.floor(t * 2 + i) % 2 === 0 ? '_' : ' ';
+        ctx.fillText(`> ready · self-report slot [Uncollected]${blink}`, p.x+24, p.y+144);
+      });
+    }, false);
+
+    // Screen 5: Far-Right Laptop ("HERMES AGENT")
+    textures.scr5 = createTex(512, 340, (ctx, w, h, t) => {
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, '#071b26'); g.addColorStop(1, '#103546');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(0, 0, w, 28);
+      ctx.fillStyle = '#38bdf8'; ctx.font = '11px monospace'; ctx.fillText('hermes-gateway · alive', 16, 18);
+      ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'center';
+      ctx.font = 'bold 34px Georgia, serif';
+      ctx.fillText('HERMES AGENT', w*0.5, h*0.48);
+      const pulseW = 140 + Math.sin(t * 2.2) * 35;
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+      ctx.fillRect(w*0.5 - pulseW*0.5, h*0.57, pulseW, 2.5);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '12px monospace';
+      ctx.fillText('skills · routines · memory · Telegram', w*0.5, h*0.69);
+    }, false);
+
+    // Live Clocks & RGB Keyboard Texture
+    function drawClockText(ctx, w, h, big, sub) {
+      ctx.fillStyle = '#0c1017'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'center';
+      ctx.font = `bold ${big}px "SF Mono", Menlo, monospace`;
+      ctx.fillText('18:47', w*0.5, h*0.62);
+      if (sub) {
+        ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 18px monospace';
+        ctx.fillText('Thu  25°C', w*0.5, h*0.86);
+      }
+    }
+    textures.clockMini = createTex(256, 160, (ctx, w, h) => drawClockText(ctx, w, h, 72, false));
+    textures.clockBar = createTex(320, 120, (ctx, w, h) => drawClockText(ctx, w, h, 46, true));
+    textures.rgbKeys = createTex(256, 128, (ctx, w, h) => {
+      ctx.fillStyle = '#073b46'; ctx.fillRect(0, 0, w, h);
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 15; c++) {
+          ctx.fillStyle = '#15181e';
+          ctx.fillRect(6 + c*16.2, 8 + r*22.5, 13, 18);
+          ctx.fillStyle = 'rgba(34, 211, 238, 0.72)';
+          ctx.fillRect(6 + c*16.2, 24 + r*22.5, 13, 2);
+        }
+      }
+    });
+
+    /* ---------- Scene Builder Helpers ---------- */
+    function addMesh(geo, model, opts = {}) {
+      meshes.push({
+        geo, model,
+        color: opts.color || [1, 1, 1],
+        emissive: opts.emissive || [0, 0, 0],
+        roughness: opts.roughness ?? 0.65,
+        tex: opts.tex || null,
+        screenId: opts.screenId || 0
+      });
+    }
+    const addBox = (p, s, opts, rx=0, ry=0, rz=0) => addMesh(GEO_BOX, m4.trs(p, rx, ry, rz, s), opts);
+    const addCyl = (p, r, h, opts, rx=0, ry=0, rz=0) => addMesh(GEO_CYL, m4.trs(p, rx, ry, rz, [r*2, h, r*2]), opts);
+    const addPlane = (p, w, h, ry, rx, opts) => addMesh(GEO_PLANE, m4.trs(p, rx, ry, 0, [w, h, 1]), opts);
+
+    /* ---------- Build Cozy Room Matching assets/TonyCozyRoom.png ---------- */
+    // Floor
+    addPlane([1.6, 0, 1.6], 4.2, 4.2, 0, -Math.PI/2, { tex: textures.floor, roughness: 0.72 });
+    // Left Wall (x=0, z in [0, 3.2], facing +X)
+    addPlane([0, 1.38, 1.6], 3.2, 2.76, Math.PI/2, 0, { tex: textures.leftWall, roughness: 0.9 });
+    // Right Wall (z=0, x in [0, 3.4], facing +Z)
+    addPlane([1.7, 1.38, 0], 3.4, 2.76, 0, 0, { tex: textures.rightWall, roughness: 0.9 });
+
+    // Framed Backlit Wall Sign on Right Wall (x=1.48, y=1.78, z=0.025)
+    addBox([1.48, 1.78, 0.014], [1.84, 0.70, 0.015], { color: [1, 0.72, 0.3], emissive: [0.95, 0.56, 0.16] }); // warm edge glow
+    addBox([1.48, 1.78, 0.028], [1.80, 0.66, 0.025], { color: [0.76, 0.55, 0.34], roughness: 0.55 }); // wood frame
+    addPlane([1.48, 1.78, 0.043], 1.72, 0.58, 0, 0, { tex: textures.wallSign, emissive: [0.18, 0.14, 0.10], roughness: 0.7 });
+
+    // Hanging Pothos Vine (Top-Left Corner)
+    const vineCoords = [
+      [0.05,2.42,2.15,0.08],[0.07,2.26,2.12,0.09],[0.06,2.10,2.17,0.08],[0.08,1.94,2.10,0.09],[0.07,1.78,2.16,0.07],
+      [0.08,2.35,1.94,0.09],[0.09,2.18,1.90,0.08],[0.08,2.00,1.97,0.09],[0.10,1.84,1.92,0.07],
+      [0.06,2.28,2.30,0.09],[0.08,2.11,2.26,0.08],[0.07,1.93,2.32,0.07]
+    ];
+    vineCoords.forEach((v, i) => {
+      addBox([v[0], v[1], v[2]], [0.015, v[3]*1.3, v[3]], { color: i%2 ? [0.22,0.52,0.18] : [0.30,0.62,0.22], roughness: 0.55 }, 0.2, 0.3*(i%3), 0.35);
+    });
+
+    // L-Shaped Light Oak Desk (top at y=0.77)
+    addBox([0.38, 0.75, 1.29], [0.72, 0.04, 2.54], { tex: textures.oak, roughness: 0.52 });
+    addBox([1.41, 0.75, 0.38], [2.78, 0.04, 0.72], { tex: textures.oak, roughness: 0.52 });
+    // White cylindrical desk legs
+    [[0.10,2.46],[0.66,2.46],[0.66,0.82],[0.82,0.66],[2.70,0.66],[2.70,0.10]].forEach(([lx, lz]) => {
+      addCyl([lx, 0.365, lz], 0.032, 0.73, { color: [0.94, 0.91, 0.87], roughness: 0.45 });
+    });
+    // Warm amber LED strips behind desk
+    addBox([0.025, 0.765, 1.29], [0.02, 0.018, 2.48], { color: [1,0.72,0.28], emissive: [1.2,0.68,0.22] });
+    addBox([1.41, 0.765, 0.025], [2.74, 0.018, 0.02], { color: [1,0.72,0.28], emissive: [1.2,0.68,0.22] });
+
+    // Wooden Riser under Screen 2 + Soundbar + Webcam + RGB Keyboard
+    addBox([0.24, 0.805, 1.36], [0.22, 0.07, 0.72], { tex: textures.oak, roughness: 0.55 });
+    addBox([0.31, 0.87, 1.36], [0.07, 0.055, 0.46], { color: [0.1,0.1,0.12], roughness: 0.4 });
+    // Cyan RGB Keyboard + Mouse (Left wing)
+    addBox([0.52, 0.782, 1.36], [0.15, 0.022, 0.42], { color: [0.12,0.13,0.15], roughness: 0.35 });
+    addPlane([0.52, 0.794, 1.36], 0.40, 0.135, Math.PI/2, -Math.PI/2, { tex: textures.rgbKeys, emissive: [0.22,0.75,0.88] });
+    addBox([0.52, 0.782, 1.06], [0.08, 0.022, 0.055], { color: [0.12,0.13,0.15], roughness: 0.3 });
+
+    // Corner Mini Clock (18:47) + Round Speaker (offset cleanly in front of Screen 3 stand)
+    addBox([0.58, 0.822, 0.58], [0.036, 0.105, 0.15], { color: [0.1,0.11,0.13] }, 0, Math.PI/4, 0);
+    addPlane([0.595, 0.822, 0.595], 0.136, 0.09, Math.PI/4, 0, { tex: textures.clockMini, emissive: [0.7,0.75,0.85] });
+    addCyl([0.36, 0.815, 0.65], 0.045, 0.08, { color: [0.14,0.15,0.17], roughness: 0.5 });
+
+    // Right Wing Desk Mat + Ergonomic Keyboard + Mouse + Speakers + Desk Clock + Chick Lamp
+    addBox([1.42, 0.773, 0.52], [0.74, 0.006, 0.34], { color: [0.89,0.84,0.78], roughness: 0.85 }); // cream mat
+    addBox([1.34, 0.786, 0.52], [0.38, 0.022, 0.14], { color: [0.13,0.14,0.16], roughness: 0.4 });
+    addBox([1.63, 0.784, 0.53], [0.06, 0.022, 0.09], { color: [0.13,0.14,0.16], roughness: 0.35 });
+    // Right desk clock (Thu 18:47 25C) + 2 speakers + vertical mic
+    addBox([1.42, 0.805, 0.30], [0.22, 0.07, 0.04], { color: [0.1,0.1,0.12] });
+    addPlane([1.42, 0.805, 0.322], 0.20, 0.056, 0, 0, { tex: textures.clockBar, emissive: [0.75,0.8,0.85] });
+    addCyl([1.14, 0.82, 0.32], 0.045, 0.09, { color: [0.13,0.14,0.16] });
+    addCyl([1.72, 0.82, 0.32], 0.045, 0.09, { color: [0.13,0.14,0.16] });
+    addCyl([1.25, 0.85, 0.28], 0.022, 0.15, { color: [0.15,0.16,0.18] });
+    // Chick Nightlight Lamp on Far Right
+    addCyl([2.64, 0.835, 0.44], 0.068, 0.12, { color: [1.0,0.96,0.84], emissive: [0.72,0.56,0.32], roughness: 0.4 });
+    addBox([2.64, 0.835, 0.506], [0.032, 0.018, 0.014], { color: [0.96,0.58,0.14], emissive: [0.3,0.15,0.02] }); // beak
+
+    /* ---------- 5 Interactive Monitors ---------- */
+    function addMonitor({ id, name, desc, pos, yaw, tilt=0, w, h, standH, tex, hasWebcam=false, isLaptop=false }) {
+      const bezel = 0.018;
+      // Stand
+      if (!isLaptop) {
+        addCyl([pos[0], pos[1] - h*0.5 - standH*0.5, pos[2]], 0.024, standH, { color: [0.12,0.13,0.15], roughness: 0.4 });
+        addBox([pos[0], pos[1] - h*0.5 - standH + 0.01, pos[2]], [0.18, 0.016, 0.16], { color: [0.12,0.13,0.15], roughness: 0.4 }, 0, yaw, 0);
+      } else {
+        // Elevated angled laptop stand + keyboard deck hinged cleanly at screen bottom
+        addBox([pos[0], 0.78, pos[2]+0.06], [0.28, 0.014, 0.22], { color: [0.11,0.12,0.14] }, 0, yaw, 0);
+        addBox([pos[0], 0.87, pos[2]+0.03], [0.025, 0.18, 0.03], { color: [0.11,0.12,0.14] }, -0.22, yaw, 0);
+        const kbOff = [Math.sin(yaw)*0.13, -h*0.5 - 0.035, Math.cos(yaw)*0.13];
+        addBox([pos[0]+kbOff[0], pos[1]+kbOff[1], pos[2]+kbOff[2]], [w+0.02, 0.014, 0.24], { color: [0.13,0.14,0.16] }, 0.26, yaw, 0);
+      }
+      // Monitor Housing
+      addBox(pos, [w + bezel*2, h + bezel*2, 0.028], { color: [0.09, 0.10, 0.12], roughness: 0.35 }, tilt, yaw, 0);
+      if (hasWebcam) {
+        addBox([pos[0], pos[1] + h*0.5 + 0.032, pos[2]], [0.055, 0.028, 0.035], { color: [0.08,0.08,0.10] }, 0, yaw, 0);
+      }
+      // Front Screen Quad (slightly forward along rotated +Z)
+      const fwd = [Math.sin(yaw)*0.016, 0, Math.cos(yaw)*0.016];
+      const sp = [pos[0]+fwd[0], pos[1], pos[2]+fwd[2]];
+      const model = m4.trs(sp, tilt, yaw, 0, [w, h, 1]);
+      const meshObj = {
+        geo: GEO_PLANE, model,
+        color: [0.05, 0.05, 0.05], emissive: [1.0, 1.0, 1.0], roughness: 0.2,
+        tex, screenId: id
+      };
+      meshes.push(meshObj);
+      screenItems.push({ id, name, desc, pos: sp, yaw, w, h, invModel: m4.invert(model), mesh: meshObj });
+    }
+
+    // 1. Far-Left Portrait Monitor
+    addMonitor({
+      id: 1, name: 'Screen 1 · Portrait Monitor', desc: 'YouTube — "all code is slop"',
+      pos: [0.34, 1.09, 2.08], yaw: 1.98, tilt: -0.05, w: 0.36, h: 0.58, standH: 0.03, tex: textures.scr1
+    });
+    // 2. Left-Center Landscape Monitor on Riser
+    addMonitor({
+      id: 2, name: 'Screen 2 · Community Feed', desc: 'Discord / X — Community MBTI Roster',
+      pos: [0.24, 1.12, 1.36], yaw: 1.50, tilt: 0, w: 0.62, h: 0.36, standH: 0.10, tex: textures.scr2, hasWebcam: true
+    });
+    // 3. Corner Landscape Monitor
+    addMonitor({
+      id: 3, name: 'Screen 3 · Corner Telemetry', desc: 'SOUL.md / MEMORY.md / Worktree State',
+      pos: [0.30, 1.06, 0.30], yaw: 0.785, tilt: 0, w: 0.48, h: 0.30, standH: 0.14, tex: textures.scr3
+    });
+    // 4. Right-Center Ultrawide Monitor (Hero Dive Target!)
+    addMonitor({
+      id: 4, name: 'Screen 4 · Ultrawide 4-Panel', desc: 'Click to dive into MBTI-in-LLM Slides',
+      pos: [1.42, 1.13, 0.24], yaw: 0.05, tilt: 0, w: 0.96, h: 0.38, standH: 0.17, tex: textures.scr4
+    });
+    // 5. Far-Right Laptop on Stand
+    addMonitor({
+      id: 5, name: 'Screen 5 · Hermes Laptop', desc: 'HERMES AGENT Live Gateway',
+      pos: [2.26, 1.12, 0.34], yaw: -0.42, tilt: -0.08, w: 0.42, h: 0.27, standH: 0, tex: textures.scr5, isLaptop: true
+    });
+  }
+
+  /* ---------- Tour Camera Choreography ---------- */
+  // Stop 0: Overview (matches TonyCozyRoom.png)
+  // Stop 1: Sit Down (animates from standing into chair looking across corner)
+  // Stop 2: Left Desk Pair (Screens 1 & 2 together)
+  // Stop 3: Right Desk Pair (Screens 4 & 5 together, sweeping past Screen 3)
+  // Stop 4: Dive into Screen 4 -> Native HTML Slides
+  const STOPS = [
+    { label: 'STOP 0 · OVERVIEW',   caption: 'Room Overview · Press → or Space to sit down (drag to look, click any screen)', eye: [2.72, 1.66, 2.78], target: [0.92, 1.12, 0.86], fov: 56 },
+    { label: 'STOP 1 · SEATED',     caption: 'Seated at the L-Desk · Taking in all 5 screens from the chair',               eye: [1.14, 1.14, 1.16], target: [0.46, 1.04, 0.48], fov: 50 },
+    { label: 'STOP 2 · SCREENS 1+2',caption: 'Glance Left · Screen 1 (all code is slop) & Screen 2 (Community Roster)',     eye: [1.12, 1.14, 1.24], target: [0.28, 1.09, 1.66], fov: 48 },
+    { label: 'STOP 3 · SCREENS 4+5',caption: 'Swivel Right · Screen 4 (4-Panel Workspace) & Screen 5 (HERMES AGENT)',      eye: [1.56, 1.14, 1.54], target: [1.62, 1.11, 0.28], fov: 50 },
+    { label: 'STOP 4 · SLIDES',     caption: 'Diving into Screen 4 · MBTI-in-LLM Presentation Deck',                        eye: [1.42, 1.13, 0.30], target: [1.42, 1.13, 0.0],  fov: 38 }
+  ];
+
+  let currentStop = 0, currentSlide = 0, slidesActive = false;
+  let camEye = [...STOPS[0].eye], camTarget = [...STOPS[0].target], camFov = STOPS[0].fov;
+  let anim = null; // { fromStop, toStop, startMs, durMs }
+  let orbitYaw = 0, orbitPitch = 0, dragging = false, dragMoved = false, lastX = 0, lastY = 0;
+  let hoveredScreen = 0;
+
+  const slidesOverlay = document.getElementById('slides-overlay');
+  const camStatusEl = document.getElementById('cam-status');
+  const stepCaptionEl = document.getElementById('step-caption');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+
+  function easeInOutCubic(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function lerp3(a, b, t) { return [lerp(a[0],b[0],t), lerp(a[1],b[1],t), lerp(a[2],b[2],t)]; }
+
+  function updateHud() {
+    document.querySelectorAll('.nav-btn[data-stop]').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.stop) === currentStop);
+    });
+    if (slidesActive) {
+      camStatusEl.textContent = `SLIDE ${currentSlide + 1} / 3`;
+      stepCaptionEl.textContent = `Presenting Slide ${currentSlide + 1} / 3 · ←/→ switch · Esc back to desk`;
+    } else {
+      camStatusEl.textContent = STOPS[currentStop].label;
+      stepCaptionEl.textContent = STOPS[currentStop].caption;
+    }
+    btnPrev.disabled = (currentStop === 0 && !slidesActive);
+    btnNext.disabled = (slidesActive && currentSlide === 2);
+  }
+
+  function showSlide(idx) {
+    currentSlide = Math.max(0, Math.min(2, idx));
+    document.querySelectorAll('.slide').forEach((el, i) => el.classList.toggle('active', i === currentSlide));
+    updateHud();
+  }
+
+  function enterSlides(slideIdx = 0) {
+    slidesActive = true;
+    currentStop = 4;
+    document.body.classList.add('in-slides');
+    slidesOverlay.classList.add('active');
+    slidesOverlay.setAttribute('aria-hidden', 'false');
+    showSlide(slideIdx);
+  }
+
+  function exitSlidesToStop(stopIdx = 3) {
+    slidesActive = false;
+    document.body.classList.remove('in-slides');
+    slidesOverlay.classList.remove('active');
+    slidesOverlay.setAttribute('aria-hidden', 'true');
+    goToStop(stopIdx);
+  }
+
+  function goToStop(idx) {
+    idx = Math.max(0, Math.min(4, idx));
+    if (idx !== 4 && slidesActive) {
+      exitSlidesToStop(idx);
+      return;
+    }
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fromStop = currentStop;
+    currentStop = idx;
+    orbitYaw = 0; orbitPitch = 0;
+
+    if (reduced) {
+      camEye = [...STOPS[idx].eye];
+      camTarget = [...STOPS[idx].target];
+      camFov = STOPS[idx].fov;
+      anim = null;
+      if (idx === 4) enterSlides(0);
+      updateHud();
+      return;
+    }
+
+    const durMs = (fromStop === 0 && idx === 1) ? 1350 : (idx === 4 ? 1050 : 950);
+    anim = {
+      fromEye: [...camEye], fromTarget: [...camTarget], fromFov: camFov,
+      fromStop, toStop: idx, startMs: performance.now(), durMs, dived: false
+    };
+    updateHud();
+  }
+
+  function stepNext() {
+    if (slidesActive) {
+      if (currentSlide < 2) showSlide(currentSlide + 1);
+    } else if (currentStop < 4) {
+      goToStop(currentStop + 1);
+    } else {
+      enterSlides(0);
+    }
+  }
+
+  function stepPrev() {
+    if (slidesActive) {
+      if (currentSlide > 0) showSlide(currentSlide - 1);
+      else exitSlidesToStop(3);
+    } else if (currentStop > 0) {
+      goToStop(currentStop - 1);
+    }
+  }
+
+  /* ---------- UI & Keyboard Wiring ---------- */
+  document.querySelectorAll('.nav-btn[data-stop]').forEach(btn => {
+    btn.addEventListener('click', () => goToStop(Number(btn.dataset.stop)));
+  });
+  btnPrev.addEventListener('click', stepPrev);
+  btnNext.addEventListener('click', stepNext);
+  document.getElementById('btn-s1').addEventListener('click', () => showSlide(0));
+  document.getElementById('btn-s2').addEventListener('click', () => showSlide(1));
+  document.getElementById('btn-s3').addEventListener('click', () => showSlide(2));
+  document.getElementById('btn-exit-slides').addEventListener('click', () => exitSlidesToStop(3));
+
+  window.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); stepNext(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); stepPrev(); }
+    else if (e.key === 'Escape') {
+      if (slidesActive) exitSlidesToStop(3);
+      else if (currentStop !== 0) goToStop(0);
+    }
+    else if (e.key === 'h' || e.key === 'H') document.body.classList.toggle('hud-hidden');
+    else if (e.key >= '0' && e.key <= '4') goToStop(Number(e.key));
+  });
+
+  /* ---------- Pointer Orbit + Raycast Screen Picking ---------- */
+  function pickScreen(clientX, clientY) {
+    if (!gl || slidesActive) return 0;
+    const rect = canvas.getBoundingClientRect();
+    const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = 1 - ((clientY - rect.top) / rect.height) * 2;
+    const proj = m4.persp(camFov, rect.width / rect.height, 0.08, 30);
+    const view = m4.lookAt(camEye, camTarget);
+    const invVP = m4.invert(m4.mul(proj, view));
+    if (!invVP) return 0;
+    const pNear = m4.mulVec4(invVP, [nx, ny, -1, 1]);
+    const pFar  = m4.mulVec4(invVP, [nx, ny,  1, 1]);
+    const ro = [pNear[0]/pNear[3], pNear[1]/pNear[3], pNear[2]/pNear[3]];
+    const rf = [pFar[0]/pFar[3],   pFar[1]/pFar[3],   pFar[2]/pFar[3]];
+    const rd = [rf[0]-ro[0], rf[1]-ro[1], rf[2]-ro[2]];
+
+    let bestT = 1e9, hitId = 0;
+    for (const s of screenItems) {
+      const lo = m4.mulVec4(s.invModel, [ro[0], ro[1], ro[2], 1]);
+      const ld = m4.mulVec4(s.invModel, [rd[0], rd[1], rd[2], 0]);
+      if (Math.abs(ld[2]) < 1e-5) continue;
+      const t = -lo[2] / ld[2];
+      if (t <= 0 || t >= bestT) continue;
+      const hx = lo[0] + ld[0] * t;
+      const hy = lo[1] + ld[1] * t;
+      if (Math.abs(hx) <= 0.54 && Math.abs(hy) <= 0.54) {
+        bestT = t;
+        hitId = s.id;
+      }
+    }
+    return hitId;
+  }
+
+  const hoverTip = document.getElementById('hover-tip');
+  canvas.addEventListener('pointerdown', e => {
+    dragging = true; dragMoved = false; lastX = e.clientX; lastY = e.clientY;
+    canvas.classList.add('dragging');
+  });
+  window.addEventListener('pointermove', e => {
+    if (dragging && !slidesActive && !anim) {
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      if (Math.abs(dx) + Math.abs(dy) > 3) dragMoved = true;
+      lastX = e.clientX; lastY = e.clientY;
+      orbitYaw = Math.max(-0.55, Math.min(0.55, orbitYaw - dx * 0.0032));
+      orbitPitch = Math.max(-0.28, Math.min(0.28, orbitPitch - dy * 0.0025));
+      return;
+    }
+    const hid = pickScreen(e.clientX, e.clientY);
+    hoveredScreen = hid;
+    canvas.classList.toggle('hovering', hid > 0);
+    if (hid > 0) {
+      const info = screenItems.find(s => s.id === hid);
+      hoverTip.innerHTML = `<strong>${info.name}</strong><br>${info.desc}`;
+      hoverTip.style.left = e.clientX + 'px';
+      hoverTip.style.top = e.clientY + 'px';
+      hoverTip.classList.add('show');
+    } else {
+      hoverTip.classList.remove('show');
+    }
+  });
+  window.addEventListener('pointerup', e => {
+    if (!dragging) return;
+    dragging = false;
+    canvas.classList.remove('dragging');
+    if (!dragMoved && !slidesActive) {
+      const hid = pickScreen(e.clientX, e.clientY);
+      if (hid === 1 || hid === 2) goToStop(2);
+      else if (hid === 4) goToStop(currentStop === 3 ? 4 : 3);
+      else if (hid === 3 || hid === 5) goToStop(3);
+    }
+  });
+
+  /* ---------- Render Loop ---------- */
+  let lastTexUpdate = 0;
+  function frame(nowMs) {
+    requestAnimationFrame(frame);
+    if (!gl) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.floor(canvas.clientWidth * dpr);
+    const h = Math.floor(canvas.clientHeight * dpr);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+
+    const tSec = nowMs * 0.001;
+
+    // Update camera animation (including sit-down cushion bounce & swivel arc)
+    if (anim) {
+      const raw = Math.min(1, (nowMs - anim.startMs) / anim.durMs);
+      const e = easeInOutCubic(raw);
+      const dst = STOPS[anim.toStop];
+      camEye = lerp3(anim.fromEye, dst.eye, e);
+      camTarget = lerp3(anim.fromTarget, dst.target, e);
+      camFov = lerp(anim.fromFov, dst.fov, e);
+
+      // Sit-down realism: gentle approach + cushion settle dip near end of Stop 0->1
+      if (anim.fromStop === 0 && anim.toStop === 1) {
+        const settle = Math.sin(raw * Math.PI) * 0.06 - Math.sin(Math.max(0, raw - 0.65) * Math.PI / 0.35) * 0.025;
+        camEye[1] += settle;
+      }
+      // Swivel arc between Left Pair (2) and Right Pair (3) passes cleanly past Screen 3
+      if ((anim.fromStop === 2 && anim.toStop === 3) || (anim.fromStop === 3 && anim.toStop === 2)) {
+        const arc = Math.sin(raw * Math.PI);
+        camTarget[0] -= arc * 0.28;
+        camTarget[2] -= arc * 0.24;
+      }
+      // Dive into Screen 4 cross-fades smoothly into HTML Slides at 82%
+      if (anim.toStop === 4 && raw >= 0.82 && !anim.dived) {
+        anim.dived = true;
+        enterSlides(0);
+      }
+      if (raw >= 1) anim = null;
+    }
+
+    // Apply subtle drag-to-look offset around current target
+    let viewTarget = [...camTarget];
+    if (!anim && (orbitYaw !== 0 || orbitPitch !== 0)) {
+      const dx = camTarget[0] - camEye[0], dz = camTarget[2] - camEye[2];
+      const c = Math.cos(orbitYaw), s = Math.sin(orbitYaw);
+      viewTarget[0] = camEye[0] + dx*c - dz*s;
+      viewTarget[2] = camEye[2] + dx*s + dz*c;
+      viewTarget[1] = camTarget[1] + orbitPitch;
+    }
+
+    // Skip 3D draw calls while native HTML slides are fully opaque
+    if (slidesActive) return;
+
+    // Refresh animated screen canvases at ~10fps to keep CPU ultra-light
+    if (nowMs - lastTexUpdate > 100) {
+      lastTexUpdate = nowMs;
+      updateTex(textures.scr1, tSec);
+      updateTex(textures.scr2, tSec);
+      updateTex(textures.scr3, tSec);
+      updateTex(textures.scr4, tSec);
+      updateTex(textures.scr5, tSec);
+    }
+
+    gl.viewport(0, 0, w, h);
+    gl.clearColor(0.09, 0.07, 0.055, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    gl.useProgram(program);
+    const proj = m4.persp(camFov, w / Math.max(1, h), 0.08, 30);
+    const view = m4.lookAt(camEye, viewTarget);
+
+    gl.uniformMatrix4fv(gl.getUniformLocation(program, 'uProj'), false, proj);
+    gl.uniformMatrix4fv(gl.getUniformLocation(program, 'uView'), false, view);
+    gl.uniform3fv(gl.getUniformLocation(program, 'uCamPos'), camEye);
+
+    const uModel = gl.getUniformLocation(program, 'uModel');
+    const uColor = gl.getUniformLocation(program, 'uColor');
+    const uEmissive = gl.getUniformLocation(program, 'uEmissive');
+    const uRough = gl.getUniformLocation(program, 'uRoughness');
+    const uUseTex = gl.getUniformLocation(program, 'uUseTex');
+    const uGlow = gl.getUniformLocation(program, 'uGlowBoost');
+
+    for (const m of meshes) {
+      gl.bindVertexArray(m.geo.vao);
+      gl.uniformMatrix4fv(uModel, false, m.model);
+      gl.uniform3fv(uColor, m.color);
+      gl.uniform3fv(uEmissive, m.emissive);
+      gl.uniform1f(uRough, m.roughness);
+      gl.uniform1f(uGlow, (m.screenId && m.screenId === hoveredScreen) ? 0.22 : 0.0);
+      if (m.tex) {
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, m.tex.tex);
+        gl.uniform1f(uUseTex, 1.0);
+      } else {
+        gl.uniform1f(uUseTex, 0.0);
+      }
+      gl.drawElements(gl.TRIANGLES, m.geo.count, gl.UNSIGNED_SHORT, 0);
+    }
+  }
+
+  // Support #stop=0..4 & #slide=0..2 deep links for instant presenting / verification
+  const hashP = new URLSearchParams(location.hash.replace(/^#/, ''));
+  if (hashP.has('stop')) {
+    const s = Math.max(0, Math.min(4, Number(hashP.get('stop')) || 0));
+    currentStop = s;
+    camEye = [...STOPS[s].eye]; camTarget = [...STOPS[s].target]; camFov = STOPS[s].fov;
+    if (s === 4) enterSlides(Number(hashP.get('slide')) || 0);
+  }
+  updateHud();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
