@@ -1,0 +1,11 @@
+# MBTI-in-LLM
+
+A humorous three-part piece about four model and harness "characters" (Grok, Gemini, Claude and Codex), and slides about the same topic.
+
+| Folder | What it is | Open this file |
+|---|---|---|
+| `site/` | The essay, in Chinese. One page with no build step. `site/NOTES.md` explains how it works, and `site/check.mjs` checks it. | `site/index.html` |
+| `slides/` | The final slide deck, in English. Five [OPEN SLOT]s are still for Tony to fill. | `slides/index.html` |
+| `review/` | Dated records: task briefs, earlier decks, reviews and room tour pages. | `review/INDEX.md` |
+
+Paths written inside review records are from before the files were regrouped. `review/INDEX.md` is the map from old paths to new ones.
