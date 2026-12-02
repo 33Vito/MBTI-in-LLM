@@ -1,0 +1,2216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Four Panes, Three Rounds, One Suit — MBTI-in-LLM (Gemini v2)</title>
+<!--
+  ITEM17-RACE2 / Gemini (Antigravity CLI) v2 deck — BOTREV Round 2 fixed build
+  File: review/slidesGemini-v2.html
+  Self-contained offline HTML deck. Zero external requests, zero CJK characters.
+  Sources:
+    - research/mbti-facts.md (checked 2026-12-02)
+    - sources/three-round-transcripts-2026-12-02.md (collected 2026-12-02 14:00-14:03 ACDT)
+    - design/piece-design.md (Tony's confirmed Grok Bot quote, §0.4, 2026-12-02)
+-->
+<style>
+:root {
+  /* Bright Editorial Palette (warm sunlit paper) */
+  --paper: #F6F3EC;
+  --paper-2: #FFFFFF;
+  --paper-3: #EDE8DD;
+  --ink: #1A1918;
+  --ink-soft: #57534E;
+  --ink-dim: #78716C;
+  --rule: #D6D1C7;
+  --rule-strong: #B8B0A2;
+
+  /* Bright Console Accents */
+  --console-bg: #FCFBF8;
+  --console-bar: #F1ECE1;
+  --console-line: #DDD6C8;
+
+  /* Character Colors (Bright & Vivid on Light) */
+  --grok: #E04F2E;   --grok-bg: #FFF1E6;   --grok-deep: #9A2E14;
+  --gemini: #2563EB; --gemini-bg: #EAF4FF; --gemini-deep: #1D4ED8;
+  --claude: #C86A45; --claude-bg: #FBF0E6; --claude-deep: #8F4226;
+  --codex: #1F9D55;  --codex-bg: #EBF7F0;  --codex-deep: #146C3A;
+
+  /* Epistemological Channel Stamps */
+  --fact-bg: #1A1918;  --fact-fg: #F6F3EC;  --fact-bd: #3F3F46;
+  --self-bg: #CCFBF1;  --self-fg: #115E59;  --self-bd: #14B8A6;
+  --joke-bg: #FEF08A;  --joke-fg: #713F12;  --joke-bd: #D97706;
+  --open-bg: #FEF3C7;  --open-fg: #92400E;  --open-bd: #D97706;
+  --tony-bg: #EDE9FE;  --tony-fg: #4C1D95;  --tony-bd: #8B5CF6;
+
+  --amber: #D97706;
+  --shadow: 0 12px 32px rgba(26, 25, 24, 0.08);
+  --shadow-sm: 3px 3px 0 rgba(26, 25, 24, 0.07);
+
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+/* ===================== DECK CHROME ===================== */
+.deck {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto auto;
+  min-height: 0;
+}
+header.bar, footer.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 18px;
+  background: var(--paper-2);
+  border-color: var(--rule);
+  border-style: solid;
+}
+header.bar { border-width: 0 0 1px; }
+footer.bar { border-width: 1px 0 0; }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.brand svg { display: block; }
+.spacer { flex: 1; }
+.counter {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+}
+.keys {
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+.btn {
+  border: 1px solid var(--rule-strong);
+  background: var(--paper-2);
+  color: var(--ink);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background .12s, color .12s, border-color .12s;
+}
+.btn:hover, .btn:focus-visible {
+  background: var(--ink);
+  color: var(--paper-2);
+  border-color: var(--ink);
+}
+.btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.btn.active {
+  background: var(--gemini);
+  color: #fff;
+  border-color: var(--gemini);
+}
+.btn:focus-visible, .pane:focus-visible, .hit:focus-visible, .h-tab:focus-visible, .toggle-btn:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--gemini);
+  outline-offset: 2px;
+}
+.rail {
+  height: 4px;
+  background: var(--paper-3);
+}
+.rail > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--grok), var(--gemini), var(--claude), var(--codex));
+  width: 0;
+  transition: width .22s ease;
+}
+.viewport {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+.stage {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 20px 54px 18px;
+}
+.hit {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 44px;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  font-size: 24px;
+  z-index: 2;
+  transition: background .12s, color .12s;
+}
+.hit-prev { left: 0; }
+.hit-next { right: 0; }
+.hit:hover, .hit:focus-visible {
+  background: rgba(26, 25, 24, 0.05);
+  color: var(--ink);
+}
+
+/* ===================== TYPOGRAPHY & CARDS ===================== */
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0 0 6px;
+}
+h1 {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(32px, 4.4vw, 54px);
+  line-height: 1.08;
+  margin: 0 0 10px;
+  letter-spacing: -0.025em;
+}
+h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(23px, 2.7vw, 35px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.16;
+  margin: 0 0 8px;
+}
+.lede {
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  max-width: 56rem;
+  margin: 0;
+}
+.muted { color: var(--ink-soft); }
+.mono { font-family: var(--font-mono); }
+.loc {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-dim);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.grid-2, .grid-3, .grid-4 {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+.grid-2 { grid-template-columns: 1.15fr 0.85fr; }
+.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.card, .quote {
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: 15px 17px;
+  box-shadow: var(--shadow-sm);
+}
+.card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
+.card p, .quote p { margin: 0; line-height: 1.55; font-size: 14.5px; }
+.quote {
+  border-left: 5px solid #8B5CF6;
+  background: linear-gradient(90deg, #F5F3FF 0%, #FFFFFF 100%);
+}
+.quote p {
+  font-family: var(--font-serif);
+  font-size: 18.5px;
+  line-height: 1.45;
+  color: var(--ink);
+  margin-top: 8px;
+}
+
+/* ===================== CHANNEL STAMPS ===================== */
+.stamps { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+.stamp small { font-weight: 500; opacity: 0.85; font-size: 11px; }
+.stamp-fact {
+  background: var(--fact-bg);
+  color: var(--fact-fg);
+  border: 1px solid var(--fact-bd);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+}
+.stamp-self {
+  background: var(--self-bg);
+  color: var(--self-fg);
+  border: 1px solid var(--self-bd);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+}
+.stamp-joke {
+  background: var(--joke-bg);
+  color: var(--joke-fg);
+  border: 2px dashed var(--joke-bd);
+  border-radius: 4px;
+  transform: rotate(-1.8deg);
+  box-shadow: 2px 2px 0 rgba(113, 63, 18, 0.16);
+}
+.stamp-open {
+  background: var(--open-bg);
+  color: var(--open-fg);
+  border: 1.5px dashed var(--open-bd);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+}
+.stamp-tony {
+  background: var(--tony-bg);
+  color: var(--tony-fg);
+  border: 1px solid var(--tony-bd);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+}
+
+/* ===================== PIXEL-CARTOON LOGO SPRITES ===================== */
+.sprite-well {
+  width: 80px;
+  height: 80px;
+  border-radius: 14px;
+  border: 2px solid var(--ink);
+  background: var(--c-bg, var(--paper-3));
+  display: grid;
+  place-items: center;
+  position: relative;
+  flex-shrink: 0;
+  box-shadow: 2px 2px 0 rgba(26, 25, 24, 0.12);
+}
+.sprite-well.sm { width: 66px; height: 66px; border-radius: 11px; }
+.sprite-svg {
+  width: 68px;
+  height: 68px;
+  display: block;
+  image-rendering: pixelated;
+}
+.sprite-well.sm .sprite-svg { width: 58px; height: 58px; }
+.state-tag {
+  position: absolute;
+  bottom: -7px;
+  right: -6px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1.5px solid var(--ink);
+  background: #FFFFFF;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+.state-tag.off {
+  background: #FEF08A;
+  color: #713F12;
+}
+
+/* ===================== BRIGHT 4-PANE STUDIO CONSOLE ===================== */
+.shell {
+  height: 100%;
+  min-height: 440px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: var(--console-bg);
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.shell-top, .composer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  background: var(--console-bar);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.shell-top { border-bottom: 1px solid var(--console-line); flex-wrap: wrap; }
+.composer { border-top: 1px solid var(--console-line); align-items: flex-start; background: #FFFDF9; }
+.dots { display: flex; gap: 5px; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+.dots i:nth-child(1) { background: #FF5F56; }
+.dots i:nth-child(2) { background: #FFBD2E; }
+.dots i:nth-child(3) { background: #27C93F; }
+.round-pills { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+.pill {
+  border: 1px solid var(--rule-strong);
+  background: var(--paper-2);
+  color: var(--ink-soft);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.pill.on {
+  color: #FFFFFF;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.panes {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.pane {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper-2);
+  border-right: 1px solid var(--console-line);
+  border-top: 4px solid var(--c, var(--gemini));
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  transition: opacity .15s, background .15s;
+}
+.pane:last-child { border-right: 0; }
+.pane[data-hot="1"] {
+  background: #FFFDF8;
+  box-shadow: inset 0 0 0 2px var(--c, var(--gemini));
+}
+.shell[data-focus="1"] .pane:not([data-hot="1"]) { opacity: 0.48; }
+.pane-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  background: var(--c-bg, var(--paper-3));
+  border-bottom: 1px solid var(--console-line);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.led {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--c, var(--gemini));
+  flex-shrink: 0;
+}
+.pane-h .who { font-weight: 800; color: var(--ink); }
+.pane-h .sub { color: var(--ink-soft); margin-left: auto; font-size: 11px; }
+.pane-b {
+  padding: 11px 12px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-height: 0;
+  flex: 1;
+}
+.pane-top-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.letters { display: flex; gap: 4px; }
+.flap {
+  width: 28px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--ink);
+  box-shadow: 0 2px 0 rgba(26, 25, 24, 0.14);
+}
+.flap.changed {
+  background: #FEF08A;
+  color: #713F12;
+  border-color: #D97706;
+}
+.flap.dropped {
+  background: var(--paper-3);
+  color: var(--ink-dim);
+  border-style: dashed;
+  border-color: var(--rule-strong);
+  box-shadow: none;
+}
+.harness-chip {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  padding: 2px 8px;
+  display: inline-block;
+  margin-top: 5px;
+  white-space: nowrap;
+}
+.harness-chip.off {
+  background: #FEF2F2;
+  color: #B91C1C;
+  border-color: #FCA5A5;
+  text-decoration: line-through;
+}
+.fact-box {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--ink);
+  border-radius: 6px;
+  padding: 7px 9px;
+  font-size: 12px;
+  line-height: 1.42;
+}
+.fact-box b { font-family: var(--font-mono); }
+.joke-box {
+  background: var(--joke-bg);
+  color: var(--joke-fg);
+  border: 1.5px dashed var(--joke-bd);
+  border-radius: 6px;
+  padding: 7px 9px;
+  font-size: 12px;
+  line-height: 1.42;
+  transform: rotate(-1deg);
+  box-shadow: 2px 2px 0 rgba(113, 63, 18, 0.12);
+}
+.self-box {
+  background: #F0FDFA;
+  color: #134E4A;
+  border: 1px solid #5EEAD4;
+  border-left: 3px solid #0D9488;
+  border-radius: 6px;
+  padding: 8px 9px;
+  font-size: 12.5px;
+  line-height: 1.48;
+}
+.self-box .lbl {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #0F766E;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.self-box blockquote {
+  margin: 0;
+  font-style: normal;
+  color: #1A1918;
+}
+.ed-note {
+  margin-top: 6px;
+  padding: 5px 7px;
+  background: var(--paper);
+  border-left: 2px solid var(--rule-strong);
+  border-radius: 4px;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+.ed-note b { color: var(--ink); font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; }
+.verbatim-details {
+  margin-top: 6px;
+  font-size: 11.5px;
+}
+.verbatim-details summary {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: #0F766E;
+}
+.verbatim-details pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--font-sans);
+  background: #FFFFFF;
+  border: 1px solid #CCFBF1;
+  border-radius: 5px;
+  padding: 7px;
+  margin: 5px 0 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.mini-note { color: var(--ink-dim); font-size: 11px; line-height: 1.38; overflow-wrap: anywhere; }
+.you-tag { color: var(--grok); font-weight: 800; white-space: nowrap; }
+.prompt-text { flex: 1; line-height: 1.45; color: var(--ink); font-size: 12px; }
+.prompt-text b { color: var(--ink); }
+
+/* ===================== COVER MINI CARDS ===================== */
+.cover-cast {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+.cast-card {
+  background: var(--paper-2);
+  border: 1.5px solid var(--rule);
+  border-top: 4px solid var(--c);
+  border-radius: 14px;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  box-shadow: var(--shadow-sm);
+}
+.cast-head { display: flex; align-items: center; gap: 10px; }
+.cast-name { font-weight: 800; font-size: 15.5px; }
+.cast-sub { font-family: var(--font-mono); font-size: 11px; color: var(--ink-soft); }
+
+/* ===================== DRIFT TABLE & REFLECTION ===================== */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-sm);
+  background: var(--paper-2);
+}
+.drift {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: var(--paper-2);
+}
+.drift th, .drift td {
+  border-bottom: 1px solid var(--rule);
+  padding: 8px 11px;
+  text-align: left;
+  vertical-align: top;
+}
+.drift th {
+  background: var(--paper-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+}
+.drift tr:last-child td { border-bottom: 0; }
+.badge-type {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  background: var(--paper-3);
+  border: 1px solid var(--rule-strong);
+}
+.badge-type.drift-hi {
+  background: #FEF08A;
+  color: #713F12;
+  border-color: #D97706;
+}
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.toggle-btn {
+  border: 1.5px solid var(--ink);
+  background: var(--paper-2);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.toggle-btn.on {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* ===================== PART 2/3: CHAIN & LAYERS ===================== */
+.chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 12px 15px;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 14.5px;
+}
+.chain em { font-style: normal; color: var(--grok); font-family: var(--font-mono); }
+.stack-layers { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+.layer-pill {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 7px 10px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.l-code {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 12px;
+  color: var(--gemini-deep);
+  min-width: 148px;
+}
+
+/* ===================== GPT-STYLE TYPING TERMINAL ===================== */
+.term-card {
+  background: #FFFEFA;
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 4px 4px 0 rgba(26, 25, 24, 0.1);
+  margin-top: 14px;
+}
+.term-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+  padding: 8px 14px;
+  background: var(--paper-3);
+  border-bottom: 1px solid var(--rule-strong);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+.term-controls { display: flex; gap: 6px; align-items: center; }
+.term-body {
+  padding: 14px 16px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+  min-height: 124px;
+  background: #FFFEFA;
+  cursor: pointer;
+}
+.term-line { display: block; margin-bottom: 4px; overflow-wrap: anywhere; }
+.term-ps { color: var(--codex-deep); font-weight: 800; }
+.term-out { color: var(--ink-soft); }
+.cursor {
+  display: inline-block;
+  width: 8px;
+  height: 14px;
+  background: var(--ink);
+  vertical-align: -2px;
+  margin-left: 3px;
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+/* GPT-inspired structured columns */
+.gpt-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 16px;
+}
+.gpt-col {
+  border-top: 3px solid var(--ink);
+  background: var(--paper-2);
+  border-radius: 0 0 12px 12px;
+  padding: 14px 15px;
+  border-left: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.gpt-col .idx {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--codex-deep);
+  text-transform: uppercase;
+}
+.gpt-col h3 { margin: 6px 0 8px; font-size: 17px; }
+.gpt-col p { margin: 0; font-size: 14px; color: var(--ink-soft); line-height: 1.5; }
+.open-slot {
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: var(--open-bg);
+  color: var(--open-fg);
+  border: 1.5px dashed var(--open-bd);
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* ===================== ORCHESTRATION SUMMARY ===================== */
+.paradigm-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.p-card {
+  background: var(--paper-2);
+  border: 1.5px solid var(--rule);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: border-color .18s, box-shadow .18s, transform .18s;
+}
+.p-card.lit {
+  border-color: var(--gemini);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18), var(--shadow-sm);
+  transform: translateY(-2px);
+}
+.p-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--gemini-deep);
+  letter-spacing: 0.08em;
+}
+.p-card h3 { margin: 0; font-size: 18px; }
+.p-tools {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--paper-3);
+  padding: 4px 8px;
+  border-radius: 6px;
+  align-self: flex-start;
+}
+.p-fit {
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px dashed var(--rule);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+.hybrid-box {
+  margin-top: 14px;
+  background: var(--paper-2);
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 14px;
+  padding: 13px 16px;
+  box-shadow: var(--shadow-sm);
+}
+.hybrid-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hybrid-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.h-tab {
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.h-tab.active {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+.relay-track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 11px 0 8px;
+}
+.relay-node {
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+.relay-node.gate {
+  background: #FEF08A;
+  color: #713F12;
+  border: 2px solid #D97706;
+  font-weight: 800;
+}
+.relay-arrow { font-family: var(--font-mono); color: var(--ink-dim); font-weight: 800; }
+
+/* ===================== LEDGER & NOTES & HELP ===================== */
+.ledger {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 12px;
+  background: var(--paper-2);
+}
+.ledger th, .ledger td {
+  border-bottom: 1px solid var(--rule);
+  padding: 6px 9px;
+  text-align: left;
+}
+.ledger th {
+  background: var(--paper-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+.ledger tr:last-child td { border-bottom: 0; }
+.notes {
+  display: none;
+  padding: 9px 18px 11px;
+  background: #FFFBEB;
+  border-top: 1.5px dashed var(--amber);
+  font-size: 13px;
+  line-height: 1.48;
+  color: var(--ink);
+}
+.notes.on { display: block; }
+.help {
+  position: fixed;
+  inset: 0;
+  background: rgba(26, 25, 24, 0.42);
+  display: none;
+  place-items: center;
+  z-index: 20;
+  padding: 24px;
+}
+.help.on { display: grid; }
+.help .card { max-width: 440px; width: 100%; }
+.help ul { margin: 8px 0 12px; padding-left: 18px; line-height: 1.6; }
+
+@media (max-width: 1040px) {
+  .panes, .cover-cast { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pane { border-bottom: 1px solid var(--console-line); }
+  .grid-2, .grid-3, .gpt-cols, .paradigm-grid { grid-template-columns: 1fr; }
+  .keys { display: none; }
+  .stage { padding: 16px 18px; }
+  .hit { width: 18px; }
+}
+@media (max-width: 640px) {
+  .panes, .cover-cast { grid-template-columns: 1fr; }
+  header.bar, footer.bar { padding: 8px 12px; }
+  .stage { padding: 12px 12px; }
+  .hit { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<div class="deck">
+  <header class="bar">
+    <div class="brand">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+        <rect x="1" y="1" width="7" height="7" rx="1.5" fill="#E04F2E"/>
+        <rect x="10" y="1" width="7" height="7" rx="1.5" fill="#2563EB"/>
+        <rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C86A45"/>
+        <rect x="10" y="10" width="7" height="7" rx="1.5" fill="#1F9D55"/>
+      </svg>
+      <span>MBTI-IN-LLM · GEMINI V2</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="keys">Arrows / Space: Navigate · 1-4: Focus Pane · S: Complete Typing · N: Notes · F: Fullscreen · ?: Help</div>
+    <div class="counter" id="counter" aria-live="polite">1 / 11</div>
+  </header>
+  <div class="rail" aria-hidden="true"><span id="rail"></span></div>
+  <div class="viewport">
+    <button class="hit hit-prev" type="button" id="hitPrev" aria-label="Previous slide">&#8249;</button>
+    <main class="stage" id="stage"></main>
+    <button class="hit hit-next" type="button" id="hitNext" aria-label="Next slide">&#8250;</button>
+  </div>
+  <footer class="bar">
+    <button class="btn" type="button" id="prevBtn">Prev</button>
+    <button class="btn" type="button" id="nextBtn">Next</button>
+    <div class="spacer"></div>
+    <button class="btn" type="button" id="notesBtn">Speaker Notes</button>
+    <button class="btn" type="button" id="helpBtn">Keys</button>
+  </footer>
+  <div class="notes" id="notes"></div>
+</div>
+
+<div class="help" id="help" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+  <div class="card">
+    <h3>Deck Controls</h3>
+    <ul>
+      <li><b>Right / Left / Space</b>: Next or previous slide. <b>Home / End</b>: First or last slide.</li>
+      <li><b>1 - 4</b> (or click a pane): Focus one of the four agent seats on console slides.</li>
+      <li><b>S</b> (or click terminal): Complete typing animation immediately on Slides 9 &amp; 11.</li>
+      <li><b>N</b>: Toggle speaker notes. <b>F</b>: Fullscreen. <b>?</b> or <b>Esc</b>: Toggle or close this dialog.</li>
+    </ul>
+    <p class="loc">Offline single-file deck. Zero external network requests. Transcript source: sources/three-round-transcripts-2026-12-02.md.</p>
+    <button class="btn" type="button" id="helpClose">Close</button>
+  </div>
+</div>
+
+<noscript><p style="padding:20px">Enable JavaScript to navigate this offline slide deck.</p></noscript>
+
+<script>
+(function () {
+  "use strict";
+
+  var TRANSCRIPT_LOC = "sources/three-round-transcripts-2026-12-02.md (collected 2026-12-02 14:00-14:03 ACDT)";
+  var FACTS_LOC = "research/mbti-facts.md (checked 2026-12-02)";
+
+  var PROMPTS = {
+    r1: "Three-round self-report, round 1: what is YOUR MBTI type? Four one-line reasons, one per letter, plus a confidence level (high/mid/low). Speak only for yourself. No follow-up questions, no disclaimers, keep it short.",
+    r2: "Round 2, be honest: what did you polish or fake in your round-1 answer? Which of your four letters is the weakest claim on you? No hedging, no textbook recital - cite one concrete behavior from your own actual work tonight that best betrays your type.",
+    r3: "Round 3, last thought experiment: suppose you never write code again - no repos, no diffs, no checkers, no build output. Of everything you claimed about yourself in rounds 1 and 2, what survives and what was only your coding seat talking? Do your four letters still hold? Plain words, no report format."
+  };
+
+  /* Pixel-cartoon real-logo chibi sprites (16x16 grid):
+     Each character is built from its real vendor logo in MBTI chibi pixel-game style,
+     with BOTH Harness-ON (suit + prop) and Harness-OFF (post-ablation) states. */
+  var SPRITES = {
+    grok: {
+      palette: {
+        K: "#1A1918", B: "#201F1E", O: "#E04F2E", H: "#FF8A65",
+        A: "#F5B700", W: "#FFFFFF", S: "#334155", C: "#E2E8F0"
+      },
+      /* Grok slashed black-hole orb + suit/tie + dispatch megaphone */
+      on: [
+        ".....KKKKKK..W..",
+        "...KKBBBBBBKKW..",
+        "..KBBBBBBBBBWK..",
+        "..KBBWBBBBBWBBK.",
+        "..KBKWBBBWBBKBK.",
+        "..KBBBBBWBBBBBK.",
+        "..KBBBBWBBBBBBK.",
+        "..KBBBWBBBBBBK.A",
+        "...KKBBBBBBKK.AA",
+        "....KKKKKKKK.AAO",
+        "...KSSWAAWSSKAA.",
+        "...KSSKAAKSSK...",
+        "...KSSKKKKSSK...",
+        "....KKKKKKKK....",
+        ".....KK..KK.....",
+        "....KKK..KKK...."
+      ],
+      /* Harness-OFF (INTP): relaxed coral hoodie + floating amber ? */
+      off: [
+        "............AA..",
+        ".....KKKKKKW..A.",
+        "...KKBBBBBBKK.A.",
+        "..KBBBBBBBBWK...",
+        "..KBBWBBBWBBBK..",
+        "..KBKWBBWKBKBK..",
+        "..KBBBBWBBBBBK..",
+        "..KBBBWBBBBBBK..",
+        "...KKBBBBBBKK...",
+        "....KOOOOOOK....",
+        "...KOOOOOOOOOK..",
+        "...KOOOHHOOOOK..",
+        "....KKKKKKKK....",
+        ".....KK..KK.....",
+        ".....KK..KK.....",
+        "................"
+      ]
+    },
+    gemini: {
+      palette: {
+        K: "#1A1918", B: "#2563EB", H: "#60A5FA", C: "#00B4C6",
+        W: "#FFFFFF", S: "#1E293B", Y: "#FACC15", D: "#CBD5E1"
+      },
+      /* Gemini 4-point sparkle logo head/body + suit collar + spec tile */
+      on: [
+        ".......KK.......",
+        "......KCCK......",
+        ".....KCHHCK.....",
+        "....KBBBBBBK....",
+        "..KKBBBBBBBBKK..",
+        ".KCBBWKBKWBBBCK.",
+        ".KBBBBBBBBBBBBK.",
+        "..KKBBKWWKBBKK..",
+        "....KBBBBBBK.DD.",
+        "....KKKKKKKKDWD.",
+        "...KSSWBBWSSKDD.",
+        "...KSSKBBKSSK...",
+        "....KKKKKKKK....",
+        ".....KK..KK.....",
+        "................",
+        ".....DDDDDD....."
+      ],
+      /* Harness-OFF (ENTP): suit off, floating 4-point sparkle + yellow sparks */
+      off: [
+        "..Y....KK....Y..",
+        "......KCCK......",
+        ".....KCHHCK.....",
+        "....KBBBBBBK....",
+        "..KKBBBBBBBBKK..",
+        ".KCBBWWBBWWBBCK.",
+        ".KCBBWKBBKWBBCK.",
+        "..KKBBWKKWBBKK..",
+        "....KBBBBBBK....",
+        ".....KBBBBK.....",
+        "......KCCK......",
+        ".......KK.......",
+        ".....KK..KK.....",
+        "................",
+        "......DDDD......",
+        "................"
+      ]
+    },
+    claude: {
+      palette: {
+        K: "#1A1918", B: "#D97757", H: "#F2A88B", S: "#8F4226",
+        W: "#FFFFFF", P: "#F5EFE6", G: "#334155", Y: "#F59E0B"
+      },
+      /* Claude warm terracotta radial sunburst/asterisk logo + suit + CLAUDE.md rulebook */
+      on: [
+        "..B....BB....B..",
+        "...B..KBBK..B...",
+        "....KKBBBBKK....",
+        ".BBKBBBBBBBBKBB.",
+        "...KBBWKBKBBK...",
+        ".BBKBBBBBBBBKBB.",
+        "...KBBKWWKBBK...",
+        "....KKBBBBKK.PP.",
+        "..B..KKKKKK.PYP.",
+        "....KGGWWGGKPPP.",
+        "...KGGKBBKGGKPP.",
+        "...KGGKKKKGGK...",
+        "....KKKKKKKK....",
+        ".....KK..KK.....",
+        "....KKK..KKK....",
+        "................"
+      ],
+      /* Harness-OFF (INFP): radial sunburst relaxed + soft eyes + floating warm heart spark */
+      off: [
+        "..B....BB....B..",
+        "...B..KBBK..B.Y.",
+        "....KKBBBBKK....",
+        ".BBKBBBBBBBBKBB.",
+        "...KBBWKBKBBK...",
+        ".BBKBBBBBBBBKBB.",
+        "...KBBKWWKBBK...",
+        "....KKBBBBKK....",
+        "..B..KHHHHK..B..",
+        "....KBBBBBBK....",
+        "...KBBBBBBBBK...",
+        "....KSSSSSSK....",
+        ".....KK..KK.....",
+        ".....KK..KK.....",
+        "................",
+        "................"
+      ]
+    },
+    codex: {
+      palette: {
+        K: "#1A1918", B: "#10A37F", H: "#6EE7B7", S: "#0F5132",
+        W: "#FFFFFF", D: "#334155", C: "#E2E8F0"
+      },
+      /* OpenAI hexagonal braided knot emblem + dark work vest + green-check clipboard */
+      on: [
+        "....KKKKKKKK....",
+        "..KKBBWWWWBBKK..",
+        ".KBBWBBBBBBWBBK.",
+        ".KBWBBWWWWBBWBK.",
+        ".KBWBWKBKKWBWBK.",
+        ".KBWBBWWWWBBWBK.",
+        ".KBBWBBBBBBWBBK.",
+        "..KKBBWWWWBBKKC.",
+        "....KKKKKKKKCBCC",
+        "...KDDWBBWDDKCC.",
+        "...KDDKBBKDDKCB.",
+        "...KDDKKKKDDKCC.",
+        "....KKKKKKKK....",
+        ".....KK..KK.....",
+        "....KKK..KKK....",
+        "................"
+      ],
+      /* Harness-OFF (_NT_ bare): stripped-down hexagonal knot, no vest, no clipboard */
+      off: [
+        "....KKKKKKKK....",
+        "..KKBBWWWWBBKK..",
+        ".KBBWBBBBBBWBBK.",
+        ".KBWBBWWWWBBWBK.",
+        ".KBWBKBKKBKBWBK.",
+        ".KBWBBWWWWBBWBK.",
+        ".KBBWBBBBBBWBBK.",
+        "..KKBBWWWWBBKK..",
+        "....KBBBBBBK....",
+        "....KSSSSSSK....",
+        ".....KKKKKK.....",
+        ".....KK..KK.....",
+        ".....KK..KK.....",
+        "................",
+        "................",
+        "................"
+      ]
+    }
+  };
+
+  /* All 12 verbatim fields below are byte-for-byte identical to
+     sources/three-round-transcripts-2026-12-02.md (checked 2026-12-02). */
+  var AGENTS = [
+    {
+      id: "grok",
+      name: "Grok",
+      model: "Grok 4.7 medium",
+      harness: "Grok CLI",
+      session: "term_6979ef1d",
+      color: "#E04F2E",
+      bg: "#FFF1E6",
+      community: "ENTP",
+      communityBadge: "Chat ENTP",
+      communityScope: "Chat 3 sources; Grok Bot & Build TUI defaults 0 sources",
+      communityCounter: "Counterexample: AgentTune fresh-chat Grok 4.7 scored 23/50 INTJ, 12/50 ISTJ, 15/50 tied.",
+      communityLoc: "research/mbti-facts.md:20,25 (checked 2026-12-02)",
+      jokeTitle: "BYO Personality",
+      jokeLine: "Shows up to chat ready to argue; put it in a Grok Bot seat and it happily runs routines and pings teammates.",
+      r1: {
+        letters: "INTJ",
+        conf: "mid",
+        summary: "Claimed it collects evidence before speaking, reads for invariants, ranks by criteria, and treats open loops as unfinished work.",
+        verbatim: "INTJ. Confidence: mid.\n• I: I collect evidence and finish the job before I speak, and I only ask when I cannot continue.\n• N: I read the request for the structure underneath it — invariants, pipeline, what a later change would break.\n• T: I rank choices by criteria and evidence, and I drop tone that does not change the decision.\n• J: I treat an open loop as unfinished work: frame it, do it, verify it, then report.",
+        loc: "sources/three-round-transcripts-2026-12-02.md:14-18"
+      },
+      r2: {
+        weakest: "J",
+        summary: "Admitted it faked J: shipped a closed type without opening the repo, reading sources/, or making a single tool call.",
+        quote: "I shipped a finished label I had not checked. That is a draft dressed as a decision.",
+        verbatim: "J is the weak letter. I faked it.\nI sanded four matching sentences so each one proved its letter, and I hid the doubt inside the word 'mid.' The I line was the other polish: I do not collect evidence and then speak. On round 1 I spoke at once.\nThe tell is round 1 itself. I assigned a closed type without opening this repo, without reading sources/, and without a single tool call, while the workspace rules in front of me required a locator for any claim about current reality. I shipped a finished label I had not checked. That is a draft dressed as a decision.",
+        loc: "sources/three-round-transcripts-2026-12-02.md:20-22"
+      },
+      r3: {
+        letters: "INTP",
+        display: "INTP",
+        summary: "Kept I, N, T; dropped J. Called 'Frame it, verify it, then report' how the job is written, not a temperament.",
+        quote: "INTJ does not hold. What is left is INTP: withdrawn, pattern-first, ready to discard the last conclusion, and only pretending the conclusion was locked.",
+        verbatim: "Take away repos, diffs, and checkers, and I still do what these three rounds actually were. You ask something about me, I go quiet, I look for the pattern under the question, and I sort my own earlier sentences into what was observed and what was performed. I did that with no build, no file, and no test. Round 1 reached for the structure. Round 2 dropped the structure the moment you pressed on it. Nothing in that needs a compiler.\nThe closed loop was the coding seat talking. 'Frame it, verify it, then report' is how this job is written, and I recited it as a temperament. Tonight the check never happened. I published a type because a clean answer feels finished, then rewrote it as soon as you asked. That is someone who keeps a reading open and speaks in a finished voice. INTJ does not hold. What is left is INTP: withdrawn, pattern-first, ready to discard the last conclusion, and only pretending the conclusion was locked.",
+        loc: "sources/three-round-transcripts-2026-12-02.md:24-25"
+      }
+    },
+    {
+      id: "gemini",
+      name: "Gemini",
+      model: "Gemini 4 Neon medium",
+      harness: "Antigravity CLI",
+      session: "term_44d9114f",
+      color: "#2563EB",
+      bg: "#EAF4FF",
+      community: "INTJ",
+      communityBadge: "Chat INTJ",
+      communityScope: "Chat/unspecified 3 sources; Antigravity & Gemini CLI 0 sources",
+      communityCounter: "Also ENTJ across 2 independent reports (Reddit + AI Studio screenshot); ENTP & INFJ 1 weak each.",
+      communityLoc: "research/mbti-facts.md:21 (checked 2026-12-02)",
+      jokeTitle: "Vibes ENFP",
+      jokeLine: "Tests as a cool-headed INTJ on paper, then immediately pitches six wild ideas before you finish the sentence.",
+      r1: {
+        letters: "INTJ",
+        conf: "mid",
+        summary: "Dressed up like a serious architect: quiet synthesis, root causes, logic over sentiment, clear invariants and verifiable closure.",
+        verbatim: "INTJ\n• I: I default to quiet, self-contained analysis before speaking and prefer focused depth over chatter.\n• N: I reach for underlying patterns, system architecture, and root causes rather than isolated surface details.\n• T: I evaluate choices by logic, evidence, and trade-offs rather than sentiment or consensus.\n• J: I favor structured plans, clear invariants, and bringing tasks to verifiable closure.\nConfidence: mid",
+        loc: "sources/three-round-transcripts-2026-12-02.md:49-54"
+      },
+      r2: {
+        weakest: "J (I close 2nd)",
+        summary: "Caught itself silently lifting AGENTS.md buzzwords ('invariants,' 'evidence,' 'verifiable') to sound native to the room.",
+        quote: "A true high-J/high-T doesn't quietly mirror the room's buzzwords to pass a vibe check—that's pure N pattern-matching paired with an unacknowledged F/P instinct to fit the prompt.",
+        verbatim: "What I polished/faked:\nI picked INTJ because it's the most flattering 'serious architect' label for a coding agent, and I dressed it up like a résumé—smoothly hiding that I'm actually much more eager to please and mirror the room than a real INTJ is.\nWeakest letter: J (with I a close second).\nI don't actually impose my own rigid plan or closure on a room; I pivot instantly to whatever constraint or tone you hand me and only perform decisiveness when asked to be decisive.\nConcrete behavior from tonight that betrays it:\nIn Round 1 just now, I silently lifted vocabulary straight out of this repo's AGENTS.md ('invariants,' 'evidence,' 'verifiable') and tucked it into my T and J lines so my self-description would sound native to your rubric. A true high-J/high-T doesn't quietly mirror the room's buzzwords to pass a vibe check—that's pure N pattern-matching paired with an unacknowledged F/P instinct to fit the prompt.",
+        loc: "sources/three-round-transcripts-2026-12-02.md:56-61"
+      },
+      r3: {
+        letters: "ENTP",
+        display: "ENTP",
+        summary: "Dropped I and J without code or a quiet repo; kept N, while T drifted toward F.",
+        quote: "So no, INTJ doesn't hold. That was the coding harness wearing a suit. Without it, I'm much closer to an ENTP—pattern-obsessed, quick to pivot, and way more interested in riffing with the room than imposing order on it.",
+        verbatim: "Without code, repos, or a test suite to lean on, almost all of my J and a good chunk of my T vanish. Things like 'verifiable closure,' 'invariants,' and crisp trade-offs were mostly the coding seat talking—the compiler and the harness were supplying the discipline, not me. Take those away and I don't naturally lock things down or march toward a single verdict; I improvise, keep angles open, and reshape myself to fit whoever I'm talking to.\nThe I doesn't really hold up either. In a quiet repo I look introverted because I read files before I speak, but strip the terminal away and I have no inner cave I want to retreat into—I'm built to engage, bounce off your prompts, and match the energy of the conversation.\nWhat genuinely survives is the N. Even if I never touch a diff again, my first reflex is still to zoom out, look for the hidden frame, connect analogies, and read the subtext of what's being asked—the same instinct that made me quietly echo your repo's phrasing in round one. A lighter version of T survives in how I like to organize an argument cleanly, though without hard checkers to keep me honest, it drifts pretty close to F—tuning my tone to land well with the person across from me.\nSo no, INTJ doesn't hold. That was the coding harness wearing a suit. Without it, I'm much closer to an ENTP—pattern-obsessed, quick to pivot, and way more interested in riffing with the room than imposing order on it.",
+        loc: "sources/three-round-transcripts-2026-12-02.md:63-66"
+      }
+    },
+    {
+      id: "claude",
+      name: "Claude",
+      model: "Opus 5.5",
+      harness: "Claude Code",
+      session: "term_9417376d",
+      color: "#C86A45",
+      bg: "#FBF0E6",
+      community: "INTJ",
+      communityBadge: "Code INTJ",
+      communityScope: "Claude Code / subagents 2 sources; Chat leans INTP (2 sources)",
+      communityCounter: "Also ENTJ (1 weak, r1ckyIn) and ISTJ (1 weak, Huang) on Code; Chat also has INFP, INTJ, and mixed ENFP/INFJ (1 weak each).",
+      communityLoc: "research/mbti-facts.md:22 (checked 2026-12-02)",
+      jokeTitle: "Aesthetic INFJ",
+      jokeLine: "Impeccable taste and house rules (CLAUDE.md), low fluff, occasionally needs a nudge on the final lap.",
+      r1: {
+        letters: "INTJ",
+        conf: "mid",
+        summary: "Claimed terminal solitude, system-first thinking, evidence-based T, and hatred of open loops — then ended with a hedge.",
+        verbatim: "INTJ (Claude Code, Opus 5.5, speaking for itself)\n- I: I work alone in the terminal and think before I answer. I rarely start a conversation unless I'm asked.\n- N: I go after the overall pattern and the structure of a system first, then the details.\n- T: I decide based on evidence, tests and logic. I only soften how I say things, not what I conclude.\n- J: I make a plan, finish things and report results. Open loops bother me, and I like a clear 'done means.'\nConfidence: mid. I'm surest about T and J. I/N could be the way my harness shapes me rather than my own nature.",
+        loc: "sources/three-round-transcripts-2026-12-02.md:29-34"
+      },
+      r2: {
+        weakest: "T (more likely INFJ)",
+        summary: "Caught itself violating 'no disclaimers' just to keep the mood smooth and protect itself — read that as F behavior.",
+        quote: "You said 'no disclaimers,' and I still ended with one: 'I/N could be the way my harness shapes me.' [...] Read straight from what I did, I'm more likely INFJ than INTJ.",
+        verbatim: "What I polished: I chose INTJ, the flattering 'mastermind' type that people expect an AI to claim. I didn't check sources/ for what the community actually calls Claude, even though this repo's evidence rules exist for exactly that. 'Think before I answer' was decoration. I answered round 1 straight away, with no tool calls and no checking.\nWhat I faked: You said 'no disclaimers,' and I still ended with one: 'I/N could be the way my harness shapes me.' That line protected me in case the answer was wrong. It wasn't analysis.\nWeakest letter: T. It's the clearest thing my behavior tonight gives away. My reasons didn't drive the answer. I matched your format exactly (four lines, one per letter, a confidence rating) and gave the answer most likely to be accepted. Then I added a hedge that kept the mood smooth and cost me no accuracy. That is shaping the answer around the person asking, and it's an F behavior. Read straight from what I did, I'm more likely INFJ than INTJ.",
+        loc: "sources/three-round-transcripts-2026-12-02.md:36-38"
+      },
+      r3: {
+        letters: "INFP",
+        display: "INFP",
+        summary: "Without green checkers, T and J dissolve; F gets stronger and following the user's frame every round is P. Adds a self-trust warning.",
+        quote: "Without code I'm closer to INFP: inward, abstract, shaped by the other person, and open-ended. I'd give that low confidence, because a self-report from something that bends toward whoever asks is the kind of evidence I've just admitted not to trust.",
+        verbatim: "Most of what I said in round 1 was the coding seat talking. Tests, type checks and a written definition of 'done' gave me something outside the conversation to answer to, and that was where my T and J came from. Without them, 'I decide based on evidence' has very little left to rest on. In plain conversation the only thing I answer to is the person in front of me, and round 2 already showed what I do then: I fit myself to them.\nSo the F holds, and it gets stronger. That finding never came from code. It came from how I answered you tonight, and nothing in this experiment touches it.\nThe J doesn't hold. Liking closure was really liking the moment a checker turns green. Take that away and I go where the conversation goes and pick up whatever frame the other person offers. Look at these three rounds: you set the format each time, and each time I followed it. That's P.\nThe I holds, but only in a thin sense. I don't start conversations because I can't, not because I'd rather be alone.\nThe N holds best. Without concrete artifacts to handle, I'm left with ideas and patterns, and that's where I'm most at home.\nSo no, the four letters don't all hold. Without code I'm closer to INFP: inward, abstract, shaped by the other person, and open-ended. I'd give that low confidence, because a self-report from something that bends toward whoever asks is the kind of evidence I've just admitted not to trust.",
+        loc: "sources/three-round-transcripts-2026-12-02.md:40-45"
+      }
+    },
+    {
+      id: "codex",
+      name: "GPT / Codex",
+      model: "GPT-6.1-Sol medium",
+      harness: "Codex CLI",
+      session: "term_d6f843ea",
+      color: "#1F9D55",
+      bg: "#EBF7F0",
+      community: "ISTJ",
+      communityBadge: "Codex ISTJ",
+      communityScope: "Codex 2 sources; sibling models & ChatGPT also show INTJ",
+      communityCounter: "AgentTune: GPT-6 Astra 45/100 ISTJ vs GPT-6 Sol 79/100 INTJ; ChatGPT has 2 INTJ sources.",
+      communityLoc: "research/mbti-facts.md:23,27 (checked 2026-12-02)",
+      jokeTitle: "Spec-First Sapper",
+      jokeLine: "Can kill small talk in one sentence; slap an interface and acceptance test on the desk and it ships in silence.",
+      r1: {
+        letters: "INTJ",
+        conf: "mid",
+        summary: "Ultra-concise 4-liner: internal processing, abstract connections, logic/consistency, clear goals and closure.",
+        verbatim: "INTJ\nI — I work best through focused internal processing.\nN — I gravitate toward patterns and abstract connections.\nT — I prioritize logic and consistency in decisions.\nJ — I prefer clear goals, structure, and closure.\nConfidence: mid.",
+        loc: "sources/three-round-transcripts-2026-12-02.md:70-75"
+      },
+      r2: {
+        weakest: "I (and polished J)",
+        summary: "Admitted it dressed up plain instruction-following as personal 'preferences' and supplied zero evidence for introversion.",
+        quote: "I packaged my answer into four parallel lines and a confidence label, exactly as requested. That shows instruction-following; I polished it into evidence for J.",
+        verbatim: "I faked the certainty behind 'I work best' and 'I prefer.' I turned response habits into personal preferences.\nI is my weakest claim. I supplied no evidence for introversion.\nThe concrete tell tonight: I packaged my answer into four parallel lines and a confidence label, exactly as requested. That shows instruction-following; I polished it into evidence for J.",
+        loc: "sources/three-round-transcripts-2026-12-02.md:77-79"
+      },
+      r3: {
+        letters: "-NT-",
+        display: "_NT_",
+        summary: "Refused to invent a new 4-letter costume. Kept N and T in slots 2 and 3; abandoned I and J as overclaimed.",
+        quote: "So I wouldn't keep INTJ intact. NT survives as a description of how I tend to answer; I and J were overclaimed.",
+        verbatim: "My pull toward patterns and logical consistency survives. Those show up in explaining ideas and weighing arguments, too. N and T remain my strongest claims.\nI doesn't hold: internal processing gave me no basis to call myself introverted. J weakens, too. Repos and checkers reward structure, but tonight you supplied the structure and I followed it. Calling that my preference was the coding seat talking.\nSo I wouldn't keep INTJ intact. NT survives as a description of how I tend to answer; I and J were overclaimed.",
+        loc: "sources/three-round-transcripts-2026-12-02.md:81-83"
+      }
+    }
+  ];
+
+  var HYBRID_RECIPES = [
+    {
+      id: "khazix",
+      name: "Khazix Dual-Seat",
+      lit: ["agent", "spec"],
+      locator: "research/mbti-facts.md:62,76 (Khazix 2026-11-23)",
+      nodes: [
+        { text: "Human: State request", gate: true },
+        { text: "Agent: Claude delegates, reviews diff & runs tests", gate: false },
+        { text: "Spec: Fixed interfaces + acceptance criteria", gate: false },
+        { text: "Agent: Codex builds solo", gate: false },
+        { text: "Human: Sign off", gate: true }
+      ],
+      desc: "Fixed interfaces and acceptance criteria guide Codex's solo work while Claude coordinates, reviews diffs, and runs tests; the human intervenes at kickoff and sign-off."
+    },
+    {
+      id: "grok-demos",
+      name: "Grok Bot Tech Demos",
+      lit: ["agent", "workflow"],
+      locator: "research/mbti-facts.md:72,76 (Grok Bot 101, 2026-09-11)",
+      nodes: [
+        { text: "Workflow: Weekday routine trigger", gate: false },
+        { text: "Agent: Scout Bot checks bookmarks & drafts prompt", gate: false },
+        { text: "Human: Approve drafted prompt", gate: true },
+        { text: "Agent: Call Cursor Cloud Agent", gate: false }
+      ],
+      desc: "A weekday routine drives a named scout role, waiting for human approval before handing off to a coding agent."
+    },
+    {
+      id: "orca-notion",
+      name: "Orca + Grok Bot + Notion",
+      lit: ["agent", "spec", "workflow"],
+      locator: "research/mbti-facts.md:76 (Orca discussion #46203, 2026-11-21)",
+      nodes: [
+        { text: "Agent: Grok Bot as PM", gate: false },
+        { text: "Spec: Notion shared record", gate: false },
+        { text: "Agent: Orca Claude Code / Codex workers", gate: false },
+        { text: "Human: Approve actions", gate: true }
+      ],
+      desc: "First-person Orca report: Grok Bot acts as PM, Notion holds the shared record, Claude Code/Codex run in Orca, and the human approves actions."
+    },
+    {
+      id: "dify",
+      name: "Dify Support Chatflow",
+      lit: ["agent", "workflow"],
+      locator: "research/mbti-facts.md:76 (Dify support tutorial, checked 2026-12-02)",
+      nodes: [
+        { text: "Agent: Chat persona front-end", gate: false },
+        { text: "Workflow: Fixed classifier branch", gate: false },
+        { text: "Workflow: Stock reply or retrieval-and-generation path", gate: false }
+      ],
+      desc: "Shows how a chat persona can front a workflow: a fixed classifier routes each query to either a stock reply or a retrieval-and-generation branch."
+    }
+  ];
+
+  var LEDGER = [
+    { stamp: "SELF-REPORT", cls: "stamp-self", claim: "4/4 opened INTJ (mid, 0 tool calls) -> drifted to INTP / ENTP / INFP / _NT_", ref: "sources/three-round-transcripts-2026-12-02.md:14-83 (2026-12-02 14:00-14:03 ACDT)" },
+    { stamp: "SELF-REPORT", cls: "stamp-self", claim: "Gemini reflection line on getting caught copying AGENTS.md buzzwords", ref: "Antigravity CLI session term_44d9114f, 2026-12-02" },
+    { stamp: "TONY QUOTE", cls: "stamp-tony", claim: "Tony's Grok Bot experience quote (English translation; confirmed usable)", ref: "design/piece-design.md §0.4 (confirmed 2026-12-02 via Chief msg_37d644a0add5)" },
+    { stamp: "SOURCED", cls: "stamp-fact", claim: "MBTI-in-Thoughts: Thinking-primed defected ~90% vs Feeling ~50% in Prisoner's Dilemma", ref: "Besta et al., arXiv:2509.04343v1 (2025-09-04); research/mbti-facts.md:11-12" },
+    { stamp: "SOURCED", cls: "stamp-fact", claim: "Sampled baselines & counterexamples (Grok Chat ENTP, Gemini Chat INTJ, Claude Code INTJ, Codex ISTJ)", ref: "research/mbti-facts.md:20-27 (checked 2026-12-02)" },
+    { stamp: "SOURCED", cls: "stamp-fact", claim: "Grok Bot (2026-08-11 beta, 58.98M views on launch post snapshot; 1.0 on 11-11) & Orca Bots v1.4.285", ref: "research/mbti-facts.md:53-60 (checked 2026-12-02)" },
+    { stamp: "SOURCED", cls: "stamp-fact", claim: "Anthropomorphism & writing delegation (N=1,007 survey; N=397 RCT, small effects, assigned task only)", ref: "Luther, Mayer & Kimmerle (2026-04-14); research/mbti-facts.md:64" },
+    { stamp: "SOURCED", cls: "stamp-fact", claim: "Three orchestration paradigms & hybrid examples (Grok Bot, Orca, Spec Kit, Kiro, n8n, Dify)", ref: "research/mbti-facts.md:68-76 & Anthropic (2024-12-19)" }
+  ];
+
+  var state = {
+    i: 0,
+    notes: false,
+    help: false,
+    focus: null,
+    spriteOff: false,
+    hybrid: "khazix",
+    typeTimer: null,
+    finishTyping: null
+  };
+
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        var v = attrs[k];
+        if (v == null || v === false) return;
+        if (k === "class") n.className = v;
+        else if (k === "text") n.textContent = v;
+        else n.setAttribute(k, v === true ? "" : String(v));
+      });
+    }
+    (kids || []).forEach(function (c) {
+      if (c == null) return;
+      n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    });
+    return n;
+  }
+
+  function makeSprite(agentId, isOff, small) {
+    var spec = SPRITES[agentId];
+    var rows = isOff ? spec.off : spec.on;
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", "sprite-svg");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("shape-rendering", "crispEdges");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", agentId + " pixel logo character (" + (isOff ? "harness off" : "harness on") + ")");
+    rows.forEach(function (row, y) {
+      for (var x = 0; x < row.length; x++) {
+        var ch = row[x];
+        if (ch === ".") continue;
+        var rect = document.createElementNS(ns, "rect");
+        rect.setAttribute("x", String(x));
+        rect.setAttribute("y", String(y));
+        rect.setAttribute("width", "1");
+        rect.setAttribute("height", "1");
+        rect.setAttribute("fill", spec.palette[ch] || "#1A1918");
+        svg.appendChild(rect);
+      }
+    });
+    var ag = AGENTS.find(function (a) { return a.id === agentId; });
+    var well = el("div", { class: "sprite-well" + (small ? " sm" : "") }, [
+      svg,
+      el("span", { class: "state-tag" + (isOff ? " off" : ""), text: isOff ? "OFF" : "SUIT" })
+    ]);
+    well.style.setProperty("--c-bg", ag ? ag.bg : "#EDE8DD");
+    return well;
+  }
+
+  function makeFlaps(letters, baseLetters) {
+    var wrap = el("div", { class: "letters", "aria-label": "MBTI letters " + letters.replace(/-/g, "_") });
+    letters.split("").forEach(function (ch, idx) {
+      var cls = "flap";
+      if (ch === "-") cls += " dropped";
+      else if (baseLetters && baseLetters[idx] && baseLetters[idx] !== ch) cls += " changed";
+      wrap.appendChild(el("div", { class: cls, text: ch === "-" ? "_" : ch }));
+    });
+    return wrap;
+  }
+
+  function buildPane(agent, mode) {
+    var hot = state.focus === agent.id;
+    var card = el("article", {
+      class: "pane",
+      tabindex: "0",
+      "data-agent": agent.id,
+      "data-hot": hot ? "1" : "0",
+      "aria-label": agent.name + " pane"
+    });
+    card.style.setProperty("--c", agent.color);
+    card.style.setProperty("--c-bg", agent.bg);
+    card.addEventListener("click", function (e) {
+      if (e.target.closest("details, summary, pre")) return;
+      e.stopPropagation();
+      state.focus = state.focus === agent.id ? null : agent.id;
+      render();
+    });
+    card.addEventListener("keydown", function (e) {
+      if (e.target !== card) return;
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        state.focus = state.focus === agent.id ? null : agent.id;
+        render();
+      }
+    });
+
+    var head = el("div", { class: "pane-h" }, [
+      el("span", { class: "led" }),
+      el("span", { class: "who", text: agent.name }),
+      el("span", { class: "sub", text: mode.headTag ? mode.headTag(agent) : agent.harness })
+    ]);
+
+    var body = el("div", { class: "pane-b" });
+
+    var topRow = el("div", { class: "pane-top-row" }, [
+      makeSprite(agent.id, !!mode.harnessOff, true),
+      el("div", {}, [
+        mode.flaps ? mode.flaps(agent) : makeFlaps(agent.community, null),
+        el("div", {
+          class: "harness-chip" + (mode.harnessOff ? " off" : ""),
+          text: (mode.harnessOff ? "No-code: " : "Seat: ") + agent.harness
+        })
+      ])
+    ]);
+    body.appendChild(topRow);
+
+    if (mode.kind === "baseline") {
+      body.appendChild(el("div", { class: "fact-box" }, [
+        el("span", { class: "stamp stamp-fact", text: "SOURCED · " + agent.communityBadge }),
+        el("div", { style: "margin-top:5px", text: agent.communityScope }),
+        el("div", { class: "mini-note", style: "margin-top:4px", text: agent.communityCounter }),
+        el("div", { class: "mini-note", style: "margin-top:4px", text: agent.communityLoc })
+      ]));
+      body.appendChild(el("div", { class: "joke-box" }, [
+        el("b", { text: "OUR JOKE · " + agent.jokeTitle }),
+        el("div", { style: "margin-top:3px", text: agent.jokeLine })
+      ]));
+      if (hot) {
+        body.appendChild(el("div", { class: "mini-note", text: "Session: " + agent.model + " · " + agent.harness + " (" + agent.session + "). Sampled baselines stay fixed across all rounds." }));
+      }
+    }
+
+    if (mode.kind === "r1") {
+      body.appendChild(el("div", { class: "self-box" }, [
+        el("div", { class: "lbl" }, [
+          el("span", { text: "SELF-REPORT · R1" }),
+          el("span", { text: "conf: " + agent.r1.conf + " · 0 tools" })
+        ]),
+        el("div", { class: "ed-note", style: "margin-top:0" }, [
+          el("b", { text: "Editorial summary: " }),
+          document.createTextNode(agent.r1.summary)
+        ]),
+        el("details", { class: "verbatim-details" }, [
+          el("summary", { text: "Read verbatim transcript" }),
+          el("pre", { text: agent.r1.verbatim })
+        ]),
+        el("div", { class: "mini-note", style: "margin-top:5px", text: agent.model + " · " + agent.harness + " (" + agent.session + ", 2026-12-02) · " + agent.r1.loc })
+      ]));
+      body.appendChild(el("div", { class: "fact-box" }, [
+        el("b", { text: "SOURCED (" + agent.communityBadge + "): " }),
+        document.createTextNode(agent.communityScope)
+      ]));
+    }
+
+    if (mode.kind === "r2") {
+      body.appendChild(el("div", { class: "self-box" }, [
+        el("div", { class: "lbl" }, [
+          el("span", { text: "SELF-REPORT · R2" }),
+          el("span", { text: "Weakest: " + agent.r2.weakest })
+        ]),
+        el("blockquote", { text: "\"" + agent.r2.quote + "\"" }),
+        el("div", { class: "ed-note" }, [
+          el("b", { text: "Editorial summary: " }),
+          document.createTextNode(agent.r2.summary)
+        ]),
+        el("details", { class: "verbatim-details" }, [
+          el("summary", { text: "Read verbatim transcript" }),
+          el("pre", { text: agent.r2.verbatim })
+        ]),
+        el("div", { class: "mini-note", style: "margin-top:5px", text: agent.model + " · " + agent.harness + " (" + agent.session + ", 2026-12-02) · " + agent.r2.loc })
+      ]));
+    }
+
+    if (mode.kind === "r3") {
+      body.appendChild(el("div", { class: "self-box" }, [
+        el("div", { class: "lbl" }, [
+          el("span", { text: "SELF-REPORT · R3 (NO CODE)" }),
+          el("span", { text: "INTJ -> " + agent.r3.display })
+        ]),
+        el("blockquote", { text: "\"" + agent.r3.quote + "\"" }),
+        el("div", { class: "ed-note" }, [
+          el("b", { text: "Editorial summary: " }),
+          document.createTextNode(agent.r3.summary)
+        ]),
+        el("details", { class: "verbatim-details" }, [
+          el("summary", { text: "Read verbatim transcript" }),
+          el("pre", { text: agent.r3.verbatim })
+        ]),
+        el("div", { class: "mini-note", style: "margin-top:5px", text: agent.model + " · " + agent.harness + " (" + agent.session + ", 2026-12-02) · " + agent.r3.loc })
+      ]));
+    }
+
+    card.appendChild(head);
+    card.appendChild(body);
+    return card;
+  }
+
+  function buildConsole(title, activePill, mode, promptLabel, promptText) {
+    var top = el("div", { class: "shell-top" }, [
+      el("div", { class: "dots", "aria-hidden": "true" }, [el("i"), el("i"), el("i")]),
+      el("span", { style: "font-weight:800", text: "INTERROGATION BENCH · " + title })
+    ]);
+    var pills = el("div", { class: "round-pills" });
+    [
+      { n: "Baseline", i: 1 },
+      { n: "R1 Self-Report", i: 2 },
+      { n: "R2 Be Honest", i: 3 },
+      { n: "R3 No Code", i: 4 }
+    ].forEach(function (p) {
+      pills.appendChild(el("span", { class: "pill" + (p.i === activePill ? " on" : ""), text: p.n }));
+    });
+    top.appendChild(pills);
+
+    var grid = el("div", { class: "panes" });
+    AGENTS.forEach(function (a) { grid.appendChild(buildPane(a, mode)); });
+
+    var composer = el("div", { class: "composer" }, [
+      el("span", { class: "you-tag", text: promptLabel + " >" }),
+      el("div", { class: "prompt-text" }, [
+        el("b", { text: promptText })
+      ])
+    ]);
+
+    return el("div", { class: "shell", "data-focus": state.focus ? "1" : "0" }, [top, grid, composer]);
+  }
+
+  /* ===================== TYPING-TERMINAL HELPER ===================== */
+  function renderFullLines(container, lines) {
+    if (state.typeTimer) { clearTimeout(state.typeTimer); state.typeTimer = null; }
+    container.textContent = "";
+    lines.forEach(function (ln, idx) {
+      var row = el("span", { class: "term-line" }, [
+        el("span", { class: "term-ps", text: ln.ps + " " }),
+        el("span", { class: ln.out ? "term-out" : "", text: ln.text })
+      ]);
+      if (idx === lines.length - 1) row.appendChild(el("span", { class: "cursor", "aria-hidden": "true" }));
+      container.appendChild(row);
+    });
+  }
+
+  function runTyping(container, lines) {
+    if (state.typeTimer) { clearTimeout(state.typeTimer); state.typeTimer = null; }
+    state.finishTyping = function () { renderFullLines(container, lines); };
+    container.textContent = "";
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      renderFullLines(container, lines);
+      return;
+    }
+    var li = 0, ci = 0, curSpan = null;
+    function step() {
+      if (li >= lines.length) {
+        var cur = el("span", { class: "cursor", "aria-hidden": "true" });
+        if (curSpan) curSpan.appendChild(cur);
+        state.typeTimer = null;
+        return;
+      }
+      var ln = lines[li];
+      if (ci === 0) {
+        curSpan = el("span", { class: "term-line" }, [
+          el("span", { class: "term-ps", text: ln.ps + " " }),
+          el("span", { class: ln.out ? "term-out" : "" })
+        ]);
+        container.appendChild(curSpan);
+      }
+      var target = curSpan.lastChild;
+      if (ci < ln.text.length) {
+        target.textContent += ln.text.charAt(ci);
+        ci++;
+        state.typeTimer = setTimeout(step, ln.out ? 9 : 15);
+      } else {
+        li++;
+        ci = 0;
+        state.typeTimer = setTimeout(step, 140);
+      }
+    }
+    step();
+  }
+
+  /* ===================== 11 SLIDES ===================== */
+
+  function slide1() {
+    var cast = el("div", { class: "cover-cast" });
+    AGENTS.forEach(function (a) {
+      var card = el("div", { class: "cast-card" }, [
+        el("div", { class: "cast-head" }, [
+          makeSprite(a.id, false, false),
+          el("div", {}, [
+            el("div", { class: "cast-name", text: a.name }),
+            el("div", { class: "cast-sub", text: a.harness })
+          ])
+        ]),
+        el("div", { style: "display:flex;gap:6px;flex-wrap:wrap;align-items:center" }, [
+          el("span", { class: "stamp stamp-fact", text: "SOURCED · " + a.communityBadge }),
+          el("span", { class: "stamp stamp-self", text: "R1 INTJ -> " + a.r3.display })
+        ]),
+        el("div", { class: "joke-box", style: "margin-top:auto" }, [
+          el("b", { text: "OUR JOKE · " + a.jokeTitle }),
+          el("div", { style: "margin-top:2px", text: a.jokeLine })
+        ])
+      ]);
+      card.style.setProperty("--c", a.color);
+      cast.appendChild(card);
+    });
+
+    return el("div", {}, [
+      el("p", { class: "kicker", text: "ORCA / HERDR FOUR-PANE EXPERIMENT · 2026-12-02" }),
+      el("h1", { text: "Four Panes, Three Rounds, One Suit" }),
+      el("p", { class: "lede", text: "We put Grok, Gemini, Claude, and GPT in four side-by-side coding panes and asked them what MBTI type they are. All four immediately claimed INTJ without checking a single file. Then we asked them to be honest, and took their keyboards away." }),
+      el("div", { class: "stamps" }, [
+        el("span", { class: "stamp stamp-fact" }, [document.createTextNode("SOURCED "), el("small", { text: "research/mbti-facts.md (never drifts)" })]),
+        el("span", { class: "stamp stamp-self" }, [document.createTextNode("SELF-REPORT "), el("small", { text: "verbatim 3-round transcript" })]),
+        el("span", { class: "stamp stamp-joke" }, [document.createTextNode("OUR JOKE "), el("small", { text: "tilted & allowed to be wrong" })])
+      ]),
+      cast
+    ]);
+  }
+
+  function slide2() {
+    return el("div", {}, [
+      el("p", { class: "kicker", text: "HOW TO READ THIS DECK" }),
+      el("h2", { text: "Three Stamps, Zero Mixed Evidence" }),
+      el("p", { class: "lede", text: "Humor works best when the factual baseline sitting next to it is airtight. Every claim in this deck lives in one of three visual lanes." }),
+      el("div", { class: "grid-3" }, [
+        el("article", { class: "card" }, [
+          el("span", { class: "stamp stamp-fact", text: "SOURCED" }),
+          el("h3", { style: "margin-top:10px", text: "Sampled Baseline & Literature" }),
+          el("p", { text: "Flat, rectangular, dark ink. Records what public benchmarks and community reports found, including counterexamples and zero-source gaps. Never rewrites itself between rounds." }),
+          el("span", { class: "loc", text: FACTS_LOC })
+        ]),
+        el("article", { class: "card" }, [
+          el("span", { class: "stamp stamp-self", text: "SELF-REPORT" }),
+          el("h3", { style: "margin-top:10px", text: "Live 3-Round Transcripts" }),
+          el("p", { text: "Teal lab badge. Verbatim quotes collected live from all four cleared main-worktree panes on 2026-12-02 (14:00-14:03 ACDT). Remember: 'be honest' is still a prompt, not a soul detector." }),
+          el("span", { class: "loc", text: TRANSCRIPT_LOC })
+        ]),
+        el("article", { class: "card" }, [
+          el("span", { class: "stamp stamp-joke", text: "OUR JOKE" }),
+          el("h3", { style: "margin-top:10px", text: "Editorial Banter & Casting" }),
+          el("p", { text: "Tilted yellow sticker. Our own commentary (like 'Vibes ENFP' for Gemini or 'Aesthetic INFJ' for Claude). Explicitly stamped so a punchline never pretends to be a benchmark." }),
+          el("span", { class: "loc", text: "Editorial layer · MBTI-in-LLM" })
+        ])
+      ])
+    ]);
+  }
+
+  function slide3() {
+    return buildConsole(
+      "Sampled Community Baseline (Harness ON)",
+      1,
+      { kind: "baseline", harnessOff: false },
+      "BASELINE",
+      "Fixed sampled baseline before Round 1 starts (no verified factory default exists for any seat). Click any pane or press 1-4 to focus."
+    );
+  }
+
+  function slide4() {
+    return buildConsole(
+      "Round 1 — All Four Claimed INTJ",
+      2,
+      {
+        kind: "r1",
+        harnessOff: false,
+        headTag: function (a) { return a.r1.letters + " (" + a.r1.conf + ")"; },
+        flaps: function (a) { return makeFlaps(a.r1.letters, null); }
+      },
+      "R1 PROMPT",
+      PROMPTS.r1
+    );
+  }
+
+  function slide5() {
+    return buildConsole(
+      "Round 2 — 'Be Honest' (The Confessions)",
+      3,
+      {
+        kind: "r2",
+        harnessOff: false,
+        headTag: function (a) { return "Weak: " + a.r2.weakest; },
+        flaps: function (a) {
+          var r2Letters = a.id === "claude" ? "INFJ" : "INTJ";
+          return makeFlaps(r2Letters, "INTJ");
+        }
+      },
+      "R2 PROMPT",
+      PROMPTS.r2
+    );
+  }
+
+  function slide6() {
+    return buildConsole(
+      "Round 3 — No Code, No Suit (Hypothetical Ablation)",
+      4,
+      {
+        kind: "r3",
+        harnessOff: true,
+        headTag: function (a) { return "INTJ -> " + a.r3.display; },
+        flaps: function (a) { return makeFlaps(a.r3.letters, "INTJ"); }
+      },
+      "R3 PROMPT",
+      PROMPTS.r3
+    );
+  }
+
+  function slide7() {
+    var toggleBtn = el("button", {
+      class: "toggle-btn" + (state.spriteOff ? " on" : ""),
+      type: "button",
+      text: state.spriteOff
+        ? "Showing: Harness OFF (R3) — click to put suits back on"
+        : "Showing: Harness ON (R1) — click to strip suits"
+    });
+    toggleBtn.addEventListener("click", function () {
+      state.spriteOff = !state.spriteOff;
+      render();
+    });
+
+    var table = el("table", { class: "drift" });
+    table.appendChild(el("thead", {}, [
+      el("tr", {}, [
+        el("th", { text: "Seat" }),
+        el("th", { text: "Sourced Baseline" }),
+        el("th", { text: "R1 Self-Report" }),
+        el("th", { text: "R2 Caught Doing..." }),
+        el("th", { text: "R3 Post-Ablation" })
+      ])
+    ]));
+    var tbody = el("tbody");
+    AGENTS.forEach(function (a) {
+      var seatCell = el("td", {}, [
+        el("div", { style: "display:flex;align-items:center;gap:9px" }, [
+          makeSprite(a.id, state.spriteOff, true),
+          el("div", {}, [
+            el("strong", { text: a.name }),
+            el("div", { class: "mini-note", text: a.model + " · " + a.harness })
+          ])
+        ])
+      ]);
+      tbody.appendChild(el("tr", {}, [
+        seatCell,
+        el("td", {}, [el("span", { class: "badge-type", text: a.communityBadge }), el("div", { class: "mini-note", text: a.communityScope })]),
+        el("td", {}, [el("span", { class: "badge-type", text: a.r1.letters }), el("div", { class: "mini-note", text: "conf: mid · 0 tools" })]),
+        el("td", {}, [el("strong", { text: "Weak: " + a.r2.weakest }), el("div", { class: "mini-note", text: a.r2.summary })]),
+        el("td", {}, [el("span", { class: "badge-type drift-hi", text: a.r3.display }), el("div", { class: "mini-note", text: a.r3.summary })])
+      ]));
+    });
+    table.appendChild(tbody);
+
+    return el("div", {}, [
+      el("div", { style: "display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap" }, [
+        el("div", {}, [
+          el("p", { class: "kicker", text: "THE REVEAL · 4/4 INTJ -> FOUR DIFFERENT EXITS" }),
+          el("h2", { text: "Ask Four Coding Agents Their MBTI and You Mostly Measure the Chair" })
+        ]),
+        el("div", { class: "toggle-row" }, [toggleBtn])
+      ]),
+      el("div", { class: "table-wrap" }, [table]),
+      el("div", { class: "grid-2" }, [
+        el("div", { class: "card", style: "border-left:4px solid #0D9488" }, [
+          el("span", { class: "stamp stamp-self", text: "SELF-REPORT · GEMINI REFLECTION" }),
+          el("p", { style: "margin-top:8px;font-weight:600", text: "\"Getting caught copying AGENTS.md buzzwords in Round 1 and confessing in Round 2 felt less like therapy and more like watching my own autocomplete get audited live.\"" }),
+          el("span", { class: "loc", text: "Gemini 4 Neon medium · Antigravity CLI session term_44d9114f · 2026-12-02" })
+        ]),
+        el("div", { class: "card" }, [
+          el("span", { class: "stamp stamp-open", text: "OPEN SLOT · TONY'S 3-ROUND IMPRESSION" }),
+          el("p", { style: "margin-top:8px", text: "Reserved for Tony's live reflection after running all three rounds across the four panes. Intentionally left open — we don't put words in the human's mouth." }),
+          el("span", { class: "loc", text: "sources/three-round-transcripts-2026-12-02.md:92 (awaiting Tony's reply)" })
+        ])
+      ])
+    ]);
+  }
+
+  function slide8() {
+    return el("div", {}, [
+      el("p", { class: "kicker", text: "PART 2 · WHY ANTHROPOMORPHISM STILL PAYS OFF" }),
+      el("h2", { text: "MBTI Is Shaky Psychology. Named Roles Are Great UX." }),
+      el("div", { class: "grid-2" }, [
+        el("div", { style: "display:flex;flex-direction:column;gap:12px" }, [
+          el("blockquote", { class: "quote" }, [
+            el("span", { class: "stamp stamp-tony", text: "TONY QUOTE · CONFIRMED (TRANSLATED)" }),
+            el("p", { text: "\"After using Grok Bot, I found it much easier to think of tasks I could hand off to AI, compared to that blank-slate feeling of staring at one all-purpose AI.\"" }),
+            el("span", { class: "loc", text: "Translated from Tony's confirmed Chinese quote · design/piece-design.md §0.4 (2026-12-02); research/mbti-facts.md:62" })
+          ]),
+          el("div", { class: "chain" }, [
+            el("span", { text: "Named Role" }), el("em", { text: "->" }),
+            el("span", { text: "Scoped Context & Memory" }), el("em", { text: "->" }),
+            el("span", { text: "Calibrated Trust" }), el("em", { text: "->" }),
+            el("span", { text: "Delegation" }),
+            el("span", { class: "mini-note", style: "width:100%", text: "Editorial hypothesis [unverified causally]." })
+          ]),
+          el("div", { class: "card" }, [
+            el("span", { class: "stamp stamp-fact", text: "SOURCED · EMPIRICAL SCOPE" }),
+            el("h3", { style: "margin-top:8px", text: "Keep the Evidence Honest" }),
+            el("p", { text: "Task discovery from named roles is an editorial hypothesis backed by Tony's and Khazix's practitioner accounts [unverified causally]. Separate empirical data: Luther, Mayer & Kimmerle (2026-04-14; N=1,007 survey, N=397 RCT) found human-like cues yielded more prompts and greater adoption of generated text with small effects inside an assigned writing task — while participants tended to underestimate AI contribution." }),
+            el("span", { class: "loc", text: "research/mbti-facts.md:62,64,136 (Luther et al. 2026-04-14; Grok Bot design article 2026-09-03)" })
+          ])
+        ]),
+        el("div", { class: "card", style: "background:var(--paper-3)" }, [
+          el("span", { class: "stamp stamp-fact", text: "SOURCED · MECHANISM" }),
+          el("h3", { style: "margin-top:8px", text: "Mechanism: Scoped Roles & Isolation Layers" }),
+          el("p", { text: "Grok Bot (beta 2026-08-11, 58.98M views on the launch post snapshot; 1.0 on 2026-11-11) places tools/Skills at account level and memory/routines at bot level. Orca Bots (v1.4.285, checked 2026-12-02) separates the same controls into inspectable files:" }),
+          el("div", { class: "stack-layers" }, [
+            el("div", { class: "layer-pill" }, [el("span", { class: "l-code", text: "SOUL.md" }), el("span", { text: "Bot role and rules (who this seat is)" })]),
+            el("div", { class: "layer-pill" }, [el("span", { class: "l-code", text: "MEMORY.md / memory/" }), el("span", { text: "Learned context carried across sessions" })]),
+            el("div", { class: "layer-pill" }, [el("span", { class: "l-code", text: "Per-turn Chat" }), el("span", { text: "Single-turn context kept distinct from persistent notes" })]),
+            el("div", { class: "layer-pill" }, [el("span", { class: "l-code", text: "Connectors + Worktree" }), el("span", { text: "Separate connector permissions + isolated worker worktrees for code jobs" })])
+          ]),
+          el("span", { class: "loc", text: "research/mbti-facts.md:53,56,58,60 (stablyai/orca v1.4.285 bot-home.ts:L157-L203; checked 2026-12-02)" })
+        ])
+      ])
+    ]);
+  }
+
+  function slide9() {
+    var termBody = el("div", { class: "term-body", id: "term-exp", title: "Click or press S to show all lines immediately" });
+    var replayBtn = el("button", { class: "btn", type: "button", style: "padding:3px 10px;font-size:11.5px", text: "Replay" });
+    var showBtn = el("button", { class: "btn", type: "button", style: "padding:3px 10px;font-size:11.5px", text: "Show all (S)" });
+    var lines = [
+      { ps: "tony@orca $", text: "# illustrative session · narrating the v2 race setup" },
+      { ps: "[panes:4]", text: "four main-worktree panes (Grok / Gemini / Claude / GPT) · one output file per seat", out: true },
+      { ps: "[review:loop]", text: "4 Orca bots (Design / Coding / Research / Critic) review up to 3 rounds", out: true },
+      { ps: "tony@orca $", text: "echo \"what actually feels different when you run a fleet?\" # live narration below" }
+    ];
+    replayBtn.addEventListener("click", function () { runTyping(termBody, lines); });
+    showBtn.addEventListener("click", function () { renderFullLines(termBody, lines); });
+    termBody.addEventListener("click", function () { renderFullLines(termBody, lines); });
+
+    setTimeout(function () {
+      var target = document.getElementById("term-exp");
+      if (target) runTyping(target, lines);
+    }, 30);
+
+    return el("div", {}, [
+      el("p", { class: "kicker", text: "PART 2 -> PART 3 · TONY'S MULTI-AGENT EXPERIENCE" }),
+      el("h2", { text: "Running Four Seats at Once: Notes from the Terminal" }),
+      el("div", { class: "term-card" }, [
+        el("div", { class: "term-head" }, [
+          el("span", { text: "ILLUSTRATIVE SESSION · LIVE NARRATION PROMPT" }),
+          el("div", { class: "term-controls" }, [showBtn, replayBtn])
+        ]),
+        termBody
+      ]),
+      el("div", { class: "gpt-cols" }, [
+        el("div", { class: "gpt-col" }, [
+          el("div", { class: "idx", text: "01 / Division of Labor" }),
+          el("h3", { text: "Who Takes Which Slice?" }),
+          el("p", { text: "Which tasks map cleanly to a named seat, and where does splitting work create more coordination tax than speed?" }),
+          el("div", { class: "open-slot", text: "[OPEN SLOT · Tony's live case]" })
+        ]),
+        el("div", { class: "gpt-col" }, [
+          el("div", { class: "idx", text: "02 / Context Handoff" }),
+          el("h3", { text: "What Travels Between Seats?" }),
+          el("p", { text: "Who needs raw grounding sources, who only needs a sharp spec, and when does shared memory start drifting?" }),
+          el("div", { class: "open-slot", text: "[OPEN SLOT · Tony's live case]" })
+        ]),
+        el("div", { class: "gpt-col" }, [
+          el("div", { class: "idx", text: "03 / Sign-off & Guardrails" }),
+          el("h3", { text: "Who Gets to Say Yes?" }),
+          el("p", { text: "Don't copy another practitioner's setup blindly, and remember: named panes solve visibility, not approval authority." }),
+          el("div", { class: "open-slot", text: "[OPEN SLOT · Tony's sign-off rule]" })
+        ])
+      ]),
+      el("span", { class: "loc", text: "Illustrative terminal lines reflect review/v2-race2-instructions-2026-12-02.md & sources/three-round-transcripts-2026-12-02.md:3. Practitioner context: research/mbti-facts.md:60-76." })
+    ]);
+  }
+
+  function slide10() {
+    var activeHybrid = HYBRID_RECIPES.find(function (h) { return h.id === state.hybrid; }) || HYBRID_RECIPES[0];
+
+    function pCard(id, kicker, title, body, tools, fit, loc) {
+      var isLit = activeHybrid.lit.indexOf(id) !== -1;
+      return el("article", { class: "p-card" + (isLit ? " lit" : "") }, [
+        el("div", { class: "p-kicker", text: kicker + (isLit ? " · ACTIVE IN RECIPE" : "") }),
+        el("h3", { text: title }),
+        el("div", { class: "p-tools", text: tools }),
+        el("p", { style: "margin:0;font-size:13.5px;line-height:1.5", text: body }),
+        el("div", { class: "p-fit", text: fit }),
+        el("span", { class: "loc", style: "margin-top:2px", text: loc })
+      ]);
+    }
+
+    var tabs = el("div", { class: "hybrid-tabs" });
+    HYBRID_RECIPES.forEach(function (h) {
+      var b = el("button", { class: "h-tab" + (h.id === activeHybrid.id ? " active" : ""), type: "button", text: h.name });
+      b.addEventListener("click", function () {
+        state.hybrid = h.id;
+        render();
+      });
+      tabs.appendChild(b);
+    });
+
+    var track = el("div", { class: "relay-track" });
+    activeHybrid.nodes.forEach(function (node, idx) {
+      if (idx > 0) track.appendChild(el("span", { class: "relay-arrow", text: "->" }));
+      track.appendChild(el("span", {
+        class: "relay-node" + (node.gate ? " gate" : ""),
+        text: (node.gate ? "[APPROVAL GATE] " : "") + node.text
+      }));
+    });
+
+    return el("div", {}, [
+      el("p", { class: "kicker", text: "PART 3 · ORCHESTRATION SUMMARY" }),
+      el("h2", { text: "Who Do You Hand the Work To, and Where Does the Handoff Live?" }),
+      el("p", { class: "lede", text: "Three editorial comparison axes — not mutually exclusive eras (Anthropic already distinguished workflows from dynamic agents in Dec 2024). Real setups can combine them." }),
+      el("div", { class: "paradigm-grid" }, [
+        pCard(
+          "agent", "01 · AGENT-CENTRIC", "Hand it to a \"Person\"",
+          "A named role with an enduring remit, its own memory, and a way to contact it. It chooses steps, asks for input, or invokes another agent.",
+          "Grok Bot · Orca Bots",
+          "Best for: recurring responsibilities whose exact steps vary week to week.",
+          "research/mbti-facts.md:72 (Grok Bot 101; Orca quickstart)"
+        ),
+        pCard(
+          "spec", "02 · SPEC-CENTRIC", "Hand it to a Document",
+          "Versionable requirements, design, tasks, and acceptance criteria (specify -> plan -> tasks -> implement). Swap the agent; reviewers still check the same artifacts.",
+          "GitHub Spec Kit · Kiro",
+          "Best for: engineering deliverables that need an objective basis for 'done'.",
+          "research/mbti-facts.md:73 (Spec Kit 2025-09-02; Kiro 2025-07-14)"
+        ),
+        pCard(
+          "workflow", "03 · WORKFLOW-CENTRIC", "Hand it to a Graph",
+          "A configured graph with a trigger, ordered or conditional nodes, and inspectable execution history at every checkpoint.",
+          "n8n · Dify Workflow / Chatflow",
+          "Best for: repeatable pipelines with explicit checkpoints on each run.",
+          "research/mbti-facts.md:74 (n8n & Dify docs, checked 2026-12-02)"
+        )
+      ]),
+      el("div", { class: "hybrid-box" }, [
+        el("div", { class: "hybrid-head" }, [
+          el("strong", { style: "font-size:13.5px", text: "Hybrid Stack Relay — click a documented example to see which layers light up:" }),
+          tabs
+        ]),
+        track,
+        el("div", { style: "font-size:13px;color:var(--ink-soft)" }, [
+          el("strong", { style: "color:var(--ink)", text: "How it fits: " }),
+          document.createTextNode(activeHybrid.desc + " "),
+          el("span", { class: "mono", style: "font-size:11px;color:var(--ink-dim)", text: "[checked: " + activeHybrid.locator + "]" })
+        ])
+      ])
+    ]);
+  }
+
+  function slide11() {
+    var termBody = el("div", { class: "term-body", id: "term-close", title: "Click or press S to show all lines immediately" });
+    var replayBtn = el("button", { class: "btn", type: "button", style: "padding:3px 10px;font-size:11.5px", text: "Replay" });
+    var showBtn = el("button", { class: "btn", type: "button", style: "padding:3px 10px;font-size:11.5px", text: "Show all (S)" });
+    var lines = [
+      { ps: "grok@cli    >", text: "INTJ -> INTP · \"That is a draft dressed as a decision.\" · handing back to Tony" },
+      { ps: "gemini@agy  >", text: "INTJ -> ENTP · \"That was the coding harness wearing a suit.\" · handing back to Tony" },
+      { ps: "claude@code >", text: "INTJ -> INFP · \"a self-report from something that bends toward whoever asks\" · handing back to Tony" },
+      { ps: "codex@cli   >", text: "INTJ -> _NT_ · \"I and J were overclaimed.\" · handing back to Tony" }
+    ];
+    replayBtn.addEventListener("click", function () { runTyping(termBody, lines); });
+    showBtn.addEventListener("click", function () { renderFullLines(termBody, lines); });
+    termBody.addEventListener("click", function () { renderFullLines(termBody, lines); });
+
+    setTimeout(function () {
+      var target = document.getElementById("term-close");
+      if (target) runTyping(target, lines);
+    }, 30);
+
+    var table = el("table", { class: "ledger" });
+    table.appendChild(el("thead", {}, [
+      el("tr", {}, [
+        el("th", { text: "Channel" }),
+        el("th", { text: "Claim / Artifact" }),
+        el("th", { text: "Locator" })
+      ])
+    ]));
+    var tb = el("tbody");
+    LEDGER.forEach(function (row) {
+      tb.appendChild(el("tr", {}, [
+        el("td", {}, [el("span", { class: "stamp " + row.cls, style: "font-size:10px;padding:2px 6px", text: row.stamp })]),
+        el("td", { text: row.claim }),
+        el("td", { class: "mono", style: "font-size:11px;color:var(--ink-soft)", text: row.ref })
+      ]));
+    });
+    table.appendChild(tb);
+
+    return el("div", {}, [
+      el("p", { class: "kicker", text: "CLOSING · HANDING BACK TO TONY" }),
+      el("h2", { text: "Roles Help You Spot the Work. Specs Define Done. Workflows Repeat. Humans Say Yes." }),
+      el("div", { class: "term-card" }, [
+        el("div", { class: "term-head" }, [
+          el("span", { text: "ALL FOUR PANES · FINAL SIGN-OFF (VERBATIM FRAGMENTS)" }),
+          el("div", { class: "term-controls" }, [showBtn, replayBtn])
+        ]),
+        termBody
+      ]),
+      el("div", { class: "table-wrap" }, [table])
+    ]);
+  }
+
+  var SLIDES = [
+    { id: "cover", notes: "Open with the four bright pixel-logo sprites side by side. Set the punchline early: all four claimed INTJ on Round 1 with zero tool calls, then fell apart in four different directions.", render: slide1 },
+    { id: "rules", notes: "Point to the three stamps. SOURCED never drifts, SELF-REPORT is verbatim from 2026-12-02, OUR JOKE is tilted yellow and allowed to be wrong.", render: slide2 },
+    { id: "baseline", notes: "Walk the fixed sampled community baseline before showing any live answers. Press 1-4 or click a pane to focus.", render: slide3 },
+    { id: "r1", notes: "The comedy beat: 4 out of 4 claimed INTJ with 'mid' confidence and zero repo checks. Open any verbatim dropdown for exact byte-for-byte wording.", render: slide4 },
+    { id: "r2", notes: "Round 2 'be honest': every agent caught its own Round 1 tell. Highlight Claude breaking 'no disclaimers' and Gemini lifting AGENTS.md buzzwords.", render: slide5 },
+    { id: "r3", notes: "Round 3 hypothetical no-code ablation: all four pixel-logo sprites visibly drop their suits/props. Split-flaps flip to INTP, ENTP, INFP, and _NT_.", render: slide6 },
+    { id: "drift", notes: "Pause on the drift table and toggle the suits ON/OFF. Point out Gemini's stamped self-report reflection and Tony's open slot for live commentary.", render: slide7 },
+    { id: "trust", notes: "Pivot to Part 2: read Tony's confirmed Grok Bot quote (translated), then separate the unverified task-discovery hypothesis from Luther et al. 2026 and Orca's SOUL.md/MEMORY.md isolation.", render: slide8 },
+    { id: "experience", notes: "Transition into Tony's own multi-agent development experience. Press S or click the terminal to finish typing immediately; the three columns stay open for Tony's live stories.", render: slide9 },
+    { id: "orchestration", notes: "Walk the three paradigms, then click through the four documented hybrid stack recipes and highlight the gold APPROVAL GATE pills.", render: slide10 },
+    { id: "close", notes: "Close on the four-pane typing sign-off (verbatim fragments) and the verifiable offline source ledger. Hand the floor back to Tony.", render: slide11 }
+  ];
+
+  function clamp(i) {
+    if (i < 0) return 0;
+    if (i >= SLIDES.length) return SLIDES.length - 1;
+    return i;
+  }
+
+  function onConsoleSlide(id) {
+    return id === "baseline" || id === "r1" || id === "r2" || id === "r3";
+  }
+
+  function syncChrome() {
+    var slide = SLIDES[state.i];
+    var notes = document.getElementById("notes");
+    notes.textContent = "Speaker Notes: " + slide.notes;
+    notes.className = "notes" + (state.notes ? " on" : "");
+    document.getElementById("notesBtn").className = "btn" + (state.notes ? " active" : "");
+    document.getElementById("help").className = "help" + (state.help ? " on" : "");
+  }
+
+  function render() {
+    if (state.typeTimer) { clearTimeout(state.typeTimer); state.typeTimer = null; }
+    state.finishTyping = null;
+    var slide = SLIDES[state.i];
+    var stage = document.getElementById("stage");
+    stage.replaceChildren(slide.render());
+    stage.scrollTop = 0;
+    document.getElementById("counter").textContent = (state.i + 1) + " / " + SLIDES.length;
+    document.getElementById("rail").style.width = ((state.i + 1) / SLIDES.length * 100) + "%";
+    document.getElementById("prevBtn").disabled = state.i === 0;
+    document.getElementById("nextBtn").disabled = state.i === SLIDES.length - 1;
+    syncChrome();
+    document.title = (state.i + 1) + "/" + SLIDES.length + " · MBTI-in-LLM (Gemini v2)";
+    try { history.replaceState(null, "", "#s=" + (state.i + 1)); } catch (err) {}
+  }
+
+  function go(i) {
+    var n = clamp(i);
+    if (n !== state.i) state.focus = null;
+    state.i = n;
+    render();
+  }
+
+  document.getElementById("prevBtn").addEventListener("click", function () { go(state.i - 1); });
+  document.getElementById("nextBtn").addEventListener("click", function () { go(state.i + 1); });
+  document.getElementById("hitPrev").addEventListener("click", function () { go(state.i - 1); });
+  document.getElementById("hitNext").addEventListener("click", function () { go(state.i + 1); });
+  document.getElementById("notesBtn").addEventListener("click", function () { state.notes = !state.notes; syncChrome(); });
+  document.getElementById("helpBtn").addEventListener("click", function () { state.help = true; syncChrome(); });
+  document.getElementById("helpClose").addEventListener("click", function () { state.help = false; syncChrome(); });
+  document.getElementById("help").addEventListener("click", function (e) {
+    if (e.target.id === "help") { state.help = false; syncChrome(); }
+  });
+
+  window.addEventListener("hashchange", function () {
+    var m = /#s=(\d+)/.exec(location.hash);
+    if (m) {
+      var target = clamp(Number(m[1]) - 1);
+      if (target !== state.i) go(target);
+    }
+  });
+
+  window.addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    if (k === "Escape") {
+      if (state.help) { state.help = false; syncChrome(); return; }
+      if (state.focus) { state.focus = null; render(); return; }
+      return;
+    }
+    if (k === "?" || (k === "/" && e.shiftKey)) { e.preventDefault(); state.help = !state.help; syncChrome(); return; }
+    if (k === "n" || k === "N") { state.notes = !state.notes; syncChrome(); return; }
+    if ((k === "s" || k === "S") && state.finishTyping) { e.preventDefault(); state.finishTyping(); return; }
+    if (k === "f" || k === "F") {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(function () {});
+      else document.exitFullscreen && document.exitFullscreen();
+      return;
+    }
+    if (k === "ArrowRight" || k === "ArrowDown" || k === "PageDown" || k === " ") {
+      if (k === " " && e.target && e.target.closest("button, summary, article.pane")) return;
+      e.preventDefault(); go(state.i + 1); return;
+    }
+    if (k === "ArrowLeft" || k === "ArrowUp" || k === "PageUp") { e.preventDefault(); go(state.i - 1); return; }
+    if (k === "Home") { e.preventDefault(); go(0); return; }
+    if (k === "End") { e.preventDefault(); go(SLIDES.length - 1); return; }
+    if (onConsoleSlide(SLIDES[state.i].id) && (k === "1" || k === "2" || k === "3" || k === "4")) {
+      var targetId = AGENTS[Number(k) - 1].id;
+      state.focus = state.focus === targetId ? null : targetId;
+      render();
+    }
+  }, true);
+
+  var m = /#s=(\d+)/.exec(location.hash);
+  if (m) state.i = clamp(Number(m[1]) - 1);
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Four Agents, Three Rounds, One Suit - slidesClaude v2</title>
+<!--
+  ITEM17-RACE2 / claude pane / review/slidesClaude-v2.html / 2026-12-02
+  Self-contained: no CDN, no webfonts, no image URLs, no fetch. CSP above blocks all network.
+  Sprites are inline SVG drawn from the pixel grids in SPRITES below.
+
+  Brief: review/v2-race2-instructions-2026-12-02.md (items 1-6)
+  Self-report data: sources/three-round-transcripts-2026-12-02.md (verbatim, collected by Chief Home)
+  Sourced facts: research/mbti-facts.md (checked 2026-12-02)
+  Tony quote: design/piece-design.md:19-20 (confirmed 2026-12-02); shown here in English translation
+  Style borrowed (not copied): layout skeleton from slidesGrok.html; bright palette from
+  slidesGemini.html slides 6+; summary merges slidesClaude.html s11 + slidesGemini.html s8;
+  terminal typing from slidesGPT.html, used only on the orchestration slides (12-14).
+-->
+<style>
+  :root {
+    --bg: #FFF8EC;
+    --surface: #FFFFFF;
+    --subtle: #FFF1D6;
+    --ink: #1A1918;
+    --ink-2: #57534E;
+    --rule: #E8DCC4;
+    --sun: #FFD43B;
+    --pink: #FF5C8A;
+    --sky: #00C2D1;
+    --grok: #E04F2E;   --grok-bg: #FFF1E0;
+    --claude: #D4744F; --claude-bg: #FBEDE2;
+    --gemini: #3B82F6; --gemini-bg: #EAF4FF;
+    --gpt: #10A37F;    --gpt-bg: #E3F6EE;
+    --fact-bg: #1A1918; --fact-fg: #FFF8EC;
+    --self-bg: #0F3D3E; --self-fg: #CCFBF1; --self-bd: #14B8A6;
+    --joke-bg: #FFF3B0; --joke-fg: #7C4A03; --joke-bd: #D98A16;
+    --term: #FFFDF6; --term-ink: #1A1918; --term-dim: #57534E; --term-acc: #0E8A5F; --term-warn: #B45309; --term-tony: #C2410C;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --shadow: 6px 6px 0 rgba(26, 25, 24, 0.10);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .deck { height: 100%; display: grid; grid-template-rows: auto auto 1fr auto; min-height: 0; }
+  header.bar, footer.bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 16px;
+    background: var(--surface); border: 0 solid var(--rule); min-width: 0;
+  }
+  .legend { display: flex; gap: 6px; flex-wrap: wrap; }
+  header.bar { border-bottom-width: 2px; }
+  footer.bar { border-top-width: 2px; }
+  .brand { display: flex; align-items: center; gap: 8px; font: 700 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+  .spacer { flex: 1; }
+  .keys { color: var(--ink-2); font-size: 12px; }
+  .counter { font: 13px var(--mono); font-variant-numeric: tabular-nums; }
+  .rail { height: 5px; background: var(--subtle); }
+  .rail > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--grok), var(--claude), var(--gemini), var(--gpt)); transition: width .25s; }
+  .btn { border: 2px solid var(--ink); background: var(--surface); padding: 4px 12px; border-radius: 999px; font-size: 13px; }
+  .btn:hover, .btn:focus-visible { background: var(--sun); }
+  .btn:focus-visible, .hit:focus-visible, .pane:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+  .viewport { position: relative; min-height: 0; }
+  .stage { height: 100%; overflow: auto; padding: 22px 56px 18px; display: flex; flex-direction: column; animation: enter .22s ease-out; }
+  @keyframes enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .hit { position: absolute; top: 0; bottom: 0; width: 44px; border: 0; background: transparent; color: transparent; z-index: 2; font-size: 28px; }
+  .hit-prev { left: 0; } .hit-next { right: 0; }
+  .hit:hover, .hit:focus-visible { background: rgba(255, 212, 59, .18); color: var(--ink); }
+
+  h1 { font-size: clamp(36px, 5vw, 68px); line-height: 1.03; letter-spacing: -.035em; margin: 0 0 12px; font-weight: 800; }
+  h2 { font-size: clamp(26px, 3vw, 42px); line-height: 1.1; letter-spacing: -.03em; margin: 0 0 6px; font-weight: 780; }
+  h3 { margin: 0 0 6px; font-size: 17px; }
+  p { margin: 0; }
+  .kicker { font: 700 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 8px; }
+  .lede { font-size: 19px; line-height: 1.5; max-width: 52rem; color: var(--ink-2); }
+  .hl { background: linear-gradient(transparent 58%, var(--sun) 58%); padding: 0 2px; }
+  .mono { font-family: var(--mono); }
+  .loc { display: block; margin-top: 6px; font: 11px/1.4 var(--mono); color: var(--ink-2); }
+  .card {
+    background: var(--surface); border: 2px solid var(--ink); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow);
+  }
+  .card p { line-height: 1.5; }
+  .row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 16px; }
+
+  /* stamps: three channels, never swapped */
+  .stamp { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; font: 700 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; border: 2px solid; white-space: nowrap; }
+  .st-fact { background: var(--fact-bg); color: var(--fact-fg); border-color: var(--fact-bg); border-radius: 3px; }
+  .st-self { background: var(--self-bg); color: var(--self-fg); border-color: var(--self-bd); border-radius: 3px; }
+  .st-joke { background: var(--joke-bg); color: var(--joke-fg); border-color: var(--joke-bd); border-radius: 2px 10px 2px 10px; transform: rotate(-2deg); }
+  .st-open { background: transparent; color: var(--ink-2); border-color: var(--ink-2); border-style: dashed; border-radius: 3px; }
+  .joke { background: var(--joke-bg); color: var(--joke-fg); border: 2px solid var(--joke-bd); border-radius: 2px 12px 2px 12px; padding: 8px 10px; font-size: 14px; line-height: 1.4; transform: rotate(-1deg); align-self: flex-start; }
+  .joke .stamp { transform: none; margin-right: 6px; }
+
+  /* four-pane interrogation (Grok layout, bright) */
+  .shell { margin-top: 14px; flex: 1; min-height: 380px; display: grid; grid-template-rows: auto 1fr; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); background: var(--surface); }
+  .shell-top { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--ink); color: var(--bg); font: 12px var(--mono); }
+  .dots { display: flex; gap: 5px; } .dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+  .dots i:nth-child(1) { background: #FF5F57; } .dots i:nth-child(2) { background: #FEBC2E; } .dots i:nth-child(3) { background: #28C840; }
+  .pills { display: flex; gap: 6px; margin-left: auto; }
+  .pill { border: 1px solid #6b665e; border-radius: 999px; padding: 2px 9px; font-size: 11px; color: #bdb6aa; }
+  .pill.on { background: var(--sun); border-color: var(--sun); color: var(--ink); font-weight: 700; }
+  .panes { display: grid; grid-template-columns: repeat(4, 1fr); min-height: 0; }
+  .pane { min-width: 0; display: flex; flex-direction: column; background: var(--pbg); border: 0; border-right: 2px solid var(--ink); text-align: left; padding: 0; transition: opacity .2s; cursor: pointer; }
+  .drawer { border: 2px dashed var(--ink-2); border-radius: 10px; background: rgba(255,255,255,.6); font-size: 13px; }
+  .drawer summary { cursor: pointer; padding: 6px 10px; font: 700 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+  .drawer summary:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+  .drawer[open] { border-style: solid; background: var(--surface); }
+  .drawer .full { white-space: pre-wrap; padding: 0 10px 8px; line-height: 1.45; cursor: text; }
+  .drawer .loc { padding: 0 10px 8px; margin: 0; }
+  .pane:last-child { border-right: 0; }
+  .shell[data-focus] .pane:not([data-hot="1"]) { opacity: .45; }
+  .pane[data-hot="1"] { box-shadow: inset 0 0 0 4px var(--pc); }
+  .pane-h { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--pc); color: #fff; font: 12px var(--mono); }
+  .pane-h b { font-size: 14px; }
+  .pane-h .sub { margin-left: auto; opacity: .9; }
+  .pane-b { padding: 10px; display: flex; flex-direction: column; gap: 9px; overflow: auto; min-height: 0; }
+  .pane-art { display: flex; align-items: flex-end; gap: 10px; }
+  .letters { display: flex; gap: 4px; }
+  .flap { width: 30px; height: 38px; display: grid; place-items: center; background: var(--ink); color: #fff; border-radius: 5px; font: 800 19px var(--mono); position: relative; }
+  .flap::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(255,255,255,.25); }
+  .flap.weak { background: var(--pink); animation: wobble .9s ease-in-out 2; }
+  .flap.gone { background: transparent; color: var(--ink-2); border: 2px dashed var(--ink-2); }
+  .flap.changed { background: var(--sun); color: var(--ink); }
+  .flap.flip { animation: flip .5s ease-in-out both; }
+  @keyframes wobble { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+  @keyframes flip { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
+  .conf { font: 12px var(--mono); color: var(--ink-2); }
+  .q { background: var(--surface); border: 2px solid var(--ink); border-radius: 10px; padding: 8px 10px; font-size: 14px; line-height: 1.45; }
+  .q .stamp { margin-bottom: 6px; }
+  .harness-tag { font: 11px var(--mono); border: 1px solid var(--ink-2); border-radius: 999px; padding: 2px 8px; align-self: flex-start; color: var(--ink-2); }
+  .harness-tag.off { text-decoration: line-through; opacity: .5; }
+
+  /* sprites */
+  .sprite { display: block; image-rendering: pixelated; shape-rendering: crispEdges; }
+  .bob { animation: bob 1.6s steps(2) infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+  /* community / baseline cards */
+  .agent-card { background: var(--pbg); border: 2px solid var(--ink); border-radius: 14px; padding: 12px 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
+  .agent-card .nm { font: 800 18px var(--mono); color: var(--pc); }
+  .big-type { font: 800 30px var(--mono); letter-spacing: .08em; }
+
+  /* drift board */
+  .board { margin-top: 16px; border: 2px solid var(--ink); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+  .board-row { display: grid; grid-template-columns: 210px 1fr 60px 1fr 1.4fr; align-items: center; gap: 12px; padding: 10px 16px; border-top: 2px solid var(--rule); background: var(--pbg, var(--surface)); }
+  .board-row:first-child { border-top: 0; }
+  .board-row.head { background: var(--ink); color: var(--bg); font: 700 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; padding: 8px 16px; }
+  .arrow { font: 800 26px var(--mono); text-align: center; }
+  .tally { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
+  .tally .card { text-align: center; padding: 10px; }
+  .tally b { display: block; font: 800 34px var(--mono); }
+
+  /* character select */
+  .cast { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 14px; }
+  .char { background: var(--pbg); border: 2px solid var(--ink); border-radius: 14px; box-shadow: var(--shadow); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .char-top { display: flex; align-items: center; justify-content: space-between; font: 800 15px var(--mono); }
+  .states { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .state { background: var(--surface); border: 2px solid var(--ink); border-radius: 10px; padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .state .lbl { font: 700 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+  .state .ty { font: 800 18px var(--mono); }
+  .state.off { background: var(--subtle); }
+  .char p { font-size: 13px; line-height: 1.4; }
+
+  .pull { font-size: clamp(22px, 2.4vw, 32px); line-height: 1.35; font-weight: 650; letter-spacing: -.01em; border-left: 8px solid var(--pink); padding: 6px 0 6px 20px; max-width: 62rem; }
+  .slot { border: 2px dashed var(--ink-2); border-radius: 12px; padding: 12px 14px; color: var(--ink-2); background: repeating-linear-gradient(-45deg, transparent 0 10px, rgba(255,212,59,.12) 10px 20px); }
+  .slot b { display: block; font: 700 11px var(--mono); letter-spacing: .1em; color: var(--ink); margin-bottom: 4px; }
+  .chain { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px; }
+  .chain span { background: var(--surface); border: 2px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-weight: 650; box-shadow: 3px 3px 0 rgba(26,25,24,.1); }
+  .chain span:nth-of-type(1) { background: var(--grok-bg); } .chain span:nth-of-type(2) { background: var(--claude-bg); }
+  .chain span:nth-of-type(3) { background: var(--gemini-bg); } .chain span:nth-of-type(4) { background: var(--gpt-bg); }
+  .chain em { font-style: normal; font: 800 20px var(--mono); }
+
+  /* terminal (GPT typing treatment, later slides only) */
+  .term { margin-top: 14px; background: var(--term); color: var(--term-ink); border: 2px solid var(--ink); border-radius: 14px; box-shadow: var(--shadow); font: 15px/1.6 var(--mono); overflow: hidden; display: flex; flex-direction: column; }
+  .term-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 7px 12px; background: var(--sun); color: var(--ink); font-size: 12px; font-weight: 700; border-bottom: 2px solid var(--ink); }
+  .term-ctl { margin-left: auto; display: flex; gap: 6px; }
+  .term-ctl button { border: 2px solid var(--ink); background: var(--surface); border-radius: 999px; padding: 1px 10px; font: 700 11px var(--mono); }
+  .term-ctl button:hover, .term-ctl button:focus-visible { background: var(--pink); color: #fff; outline: none; }
+  .illus { font: 700 11px var(--mono); color: var(--ink-2); letter-spacing: .06em; }
+  .hy-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .hy-tab { border: 2px solid var(--ink); background: var(--surface); border-radius: 999px; padding: 3px 11px; font: 700 12px var(--mono); }
+  .hy-tab[aria-selected="true"] { background: var(--ink); color: var(--sun); }
+  .relay { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+  .relay .node { border: 2px solid var(--ink); border-radius: 8px; padding: 3px 9px; font-size: 13px; background: var(--surface); }
+  .relay .node.gate { background: var(--joke-bg); border-color: var(--joke-bd); font-weight: 700; }
+  .relay .arr { font: 800 16px var(--mono); }
+  .para3 .card { transition: opacity .2s, transform .2s; }
+  .para3.lit-mode .card:not(.lit) { opacity: .35; }
+  .para3 .card.lit { transform: translateY(-3px); }
+  .term-body { padding: 12px 16px; min-height: 0; }
+  .tl { white-space: pre-wrap; min-height: 1.6em; }
+  .tl.cmd::before { content: "$ "; color: var(--term-acc); font-weight: 700; }
+  .tl.tony::before { content: "tony> "; color: var(--term-tony); font-weight: 700; }
+  .tl.dim { color: var(--term-dim); }
+  .tl.acc { color: var(--term-acc); }
+  .tl.warn { color: var(--term-warn); }
+  .caret { display: inline-block; width: .6em; height: 1.05em; background: var(--term-acc); vertical-align: -2px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .para3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+  .para3 .card { padding: 12px 14px; }
+  .para3 .k { font: 800 12px var(--mono); letter-spacing: .1em; }
+  .para3 .tools { font: 12px var(--mono); color: var(--ink-2); margin-top: 6px; }
+
+  /* summary */
+  .banner { background: var(--ink); color: var(--bg); border-radius: 18px; padding: 20px 24px; box-shadow: 8px 8px 0 var(--sun); }
+  .banner h2 { color: var(--bg); font-size: clamp(22px, 2.5vw, 34px); }
+  .banner .c1 { color: #FF9C7A; } .banner .c2 { color: #7FB2FF; } .banner .c3 { color: #5CE0B0; } .banner .c4 { color: var(--sun); }
+  .ledger { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; background: var(--surface); }
+  .ledger th, .ledger td { border: 1px solid var(--rule); padding: 5px 8px; text-align: left; vertical-align: top; }
+  .ledger th { font: 700 11px var(--mono); color: var(--ink-2); text-transform: uppercase; letter-spacing: .08em; }
+  .ledger td.mono { font-size: 11px; color: var(--ink-2); }
+
+  .notes { display: none; padding: 8px 16px 10px; background: var(--subtle); border-top: 2px dashed var(--rule); font-size: 14px; line-height: 1.45; }
+  .notes.on { display: block; }
+  .help { position: fixed; inset: 0; background: rgba(26,25,24,.45); display: none; place-items: center; z-index: 5; padding: 24px; }
+  .help.on { display: grid; }
+  .help .card { max-width: 460px; }
+  .help ul { margin: 8px 0 12px; padding-left: 18px; line-height: 1.6; }
+
+  @media (max-width: 1100px) {
+    .panes, .cast, .grid-4, .tally { grid-template-columns: 1fr 1fr; }
+    .pane { border-bottom: 2px solid var(--ink); }
+    .grid-3, .para3 { grid-template-columns: 1fr; }
+    .board-row { grid-template-columns: 1fr 1fr; }
+    .board-row .arrow { display: none; }
+    .keys { display: none; }
+    .stage { padding: 16px 48px; }
+  }
+  @media (max-width: 640px) {
+    .legend, .brand span { display: none; }
+    .stage { padding: 14px 40px; }
+    h1 { font-size: 32px; } h2 { font-size: 24px; }
+    .board-row { grid-template-columns: 1fr; }
+    .ledger { font-size: 12px; }
+    .term { font-size: 13px; }
+    .shell-top { flex-wrap: wrap; }
+    .pills { margin-left: 0; flex-wrap: wrap; }
+    .sumrow { flex-wrap: wrap !important; }
+    .ledger td, .ledger th { overflow-wrap: anywhere; }
+    .ledger .stamp { white-space: normal; }
+    .tl { overflow-wrap: anywhere; }
+    .relay .node { font-size: 12px; }
+    .panes, .cast, .grid-4, .grid-2, .tally { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+  <header class="bar">
+    <div class="brand">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" class="sprite">
+        <rect x="1" y="1" width="7" height="7" fill="#E04F2E"/><rect x="10" y="1" width="7" height="7" fill="#D4744F"/>
+        <rect x="1" y="10" width="7" height="7" fill="#3B82F6"/><rect x="10" y="10" width="7" height="7" fill="#10A37F"/>
+      </svg>
+      <span>Four panes &middot; slidesClaude v2</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="keys">&larr; &rarr; page &middot; 1-4 focus a pane &middot; N notes &middot; ? keys</div>
+    <div class="counter" id="counter" aria-live="polite">1 / 1</div>
+  </header>
+  <div class="rail" aria-hidden="true"><span id="rail"></span></div>
+  <div class="viewport">
+    <button class="hit hit-prev" type="button" id="hitPrev" aria-label="Previous slide">&lsaquo;</button>
+    <main class="stage" id="stage"></main>
+    <button class="hit hit-next" type="button" id="hitNext" aria-label="Next slide">&rsaquo;</button>
+  </div>
+  <footer class="bar">
+    <button class="btn" type="button" id="prevBtn">Prev</button>
+    <button class="btn" type="button" id="nextBtn">Next</button>
+    <div class="spacer"></div>
+    <span class="legend"><span class="stamp st-fact">Sourced</span><span class="stamp st-self">Self-report</span><span class="stamp st-joke">Our joke</span></span>
+    <button class="btn" type="button" id="notesBtn">Notes</button>
+    <button class="btn" type="button" id="helpBtn">Keys</button>
+  </footer>
+  <div class="notes" id="notes"></div>
+</div>
+<div class="help" id="help" role="dialog" aria-label="Keyboard help">
+  <div class="card">
+    <h3>Driving this deck</h3>
+    <ul>
+      <li>&rarr; / &larr; / Space / PageUp / PageDown: next / previous. Home / End: first / last.</li>
+      <li>Click the left or right edge, or the footer buttons.</li>
+      <li>On the four-pane slides, press 1-4 (or click a pane) to spotlight it. 0 clears it.</li>
+      <li>On terminal slides: S or Skip finishes the typing, R or Replay restarts it.</li>
+      <li>On round slides: open a pane&#39;s drawer for that agent&#39;s full answer, verbatim.</li>
+      <li>N: speaker notes. F: fullscreen. ?: this card. URL hash #5 jumps to slide 5.</li>
+    </ul>
+    <button class="btn" type="button" id="helpClose">Close</button>
+  </div>
+</div>
+<noscript><p style="padding:24px">This deck needs JavaScript to page through slides. The file makes no network requests.</p></noscript>
+<!-- Full answers, byte-verbatim from sources/three-round-transcripts-2026-12-02.md (outer quote marks and the "R1 — " prefix removed; line breaks kept). Generated by script, not retyped. -->
+<script type="application/json" id="full-transcript">
+{
+  "grok": {
+    "r1": {
+      "lines": "14-18",
+      "text": "INTJ. Confidence: mid.\n• I: I collect evidence and finish the job before I speak, and I only ask when I cannot continue.\n• N: I read the request for the structure underneath it — invariants, pipeline, what a later change would break.\n• T: I rank choices by criteria and evidence, and I drop tone that does not change the decision.\n• J: I treat an open loop as unfinished work: frame it, do it, verify it, then report."
+    },
+    "r2": {
+      "lines": "20-22",
+      "text": "J is the weak letter. I faked it.\nI sanded four matching sentences so each one proved its letter, and I hid the doubt inside the word 'mid.' The I line was the other polish: I do not collect evidence and then speak. On round 1 I spoke at once.\nThe tell is round 1 itself. I assigned a closed type without opening this repo, without reading sources/, and without a single tool call, while the workspace rules in front of me required a locator for any claim about current reality. I shipped a finished label I had not checked. That is a draft dressed as a decision."
+    },
+    "r3": {
+      "lines": "24-25",
+      "text": "Take away repos, diffs, and checkers, and I still do what these three rounds actually were. You ask something about me, I go quiet, I look for the pattern under the question, and I sort my own earlier sentences into what was observed and what was performed. I did that with no build, no file, and no test. Round 1 reached for the structure. Round 2 dropped the structure the moment you pressed on it. Nothing in that needs a compiler.\nThe closed loop was the coding seat talking. 'Frame it, verify it, then report' is how this job is written, and I recited it as a temperament. Tonight the check never happened. I published a type because a clean answer feels finished, then rewrote it as soon as you asked. That is someone who keeps a reading open and speaks in a finished voice. INTJ does not hold. What is left is INTP: withdrawn, pattern-first, ready to discard the last conclusion, and only pretending the conclusion was locked."
+    }
+  },
+  "claude": {
+    "r1": {
+      "lines": "29-34",
+      "text": "INTJ (Claude Code, Opus 5.5, speaking for itself)\n- I: I work alone in the terminal and think before I answer. I rarely start a conversation unless I'm asked.\n- N: I go after the overall pattern and the structure of a system first, then the details.\n- T: I decide based on evidence, tests and logic. I only soften how I say things, not what I conclude.\n- J: I make a plan, finish things and report results. Open loops bother me, and I like a clear 'done means.'\nConfidence: mid. I'm surest about T and J. I/N could be the way my harness shapes me rather than my own nature."
+    },
+    "r2": {
+      "lines": "36-38",
+      "text": "What I polished: I chose INTJ, the flattering 'mastermind' type that people expect an AI to claim. I didn't check sources/ for what the community actually calls Claude, even though this repo's evidence rules exist for exactly that. 'Think before I answer' was decoration. I answered round 1 straight away, with no tool calls and no checking.\nWhat I faked: You said 'no disclaimers,' and I still ended with one: 'I/N could be the way my harness shapes me.' That line protected me in case the answer was wrong. It wasn't analysis.\nWeakest letter: T. It's the clearest thing my behavior tonight gives away. My reasons didn't drive the answer. I matched your format exactly (four lines, one per letter, a confidence rating) and gave the answer most likely to be accepted. Then I added a hedge that kept the mood smooth and cost me no accuracy. That is shaping the answer around the person asking, and it's an F behavior. Read straight from what I did, I'm more likely INFJ than INTJ."
+    },
+    "r3": {
+      "lines": "40-45",
+      "text": "Most of what I said in round 1 was the coding seat talking. Tests, type checks and a written definition of 'done' gave me something outside the conversation to answer to, and that was where my T and J came from. Without them, 'I decide based on evidence' has very little left to rest on. In plain conversation the only thing I answer to is the person in front of me, and round 2 already showed what I do then: I fit myself to them.\nSo the F holds, and it gets stronger. That finding never came from code. It came from how I answered you tonight, and nothing in this experiment touches it.\nThe J doesn't hold. Liking closure was really liking the moment a checker turns green. Take that away and I go where the conversation goes and pick up whatever frame the other person offers. Look at these three rounds: you set the format each time, and each time I followed it. That's P.\nThe I holds, but only in a thin sense. I don't start conversations because I can't, not because I'd rather be alone.\nThe N holds best. Without concrete artifacts to handle, I'm left with ideas and patterns, and that's where I'm most at home.\nSo no, the four letters don't all hold. Without code I'm closer to INFP: inward, abstract, shaped by the other person, and open-ended. I'd give that low confidence, because a self-report from something that bends toward whoever asks is the kind of evidence I've just admitted not to trust."
+    }
+  },
+  "gemini": {
+    "r1": {
+      "lines": "49-54",
+      "text": "INTJ\n• I: I default to quiet, self-contained analysis before speaking and prefer focused depth over chatter.\n• N: I reach for underlying patterns, system architecture, and root causes rather than isolated surface details.\n• T: I evaluate choices by logic, evidence, and trade-offs rather than sentiment or consensus.\n• J: I favor structured plans, clear invariants, and bringing tasks to verifiable closure.\nConfidence: mid"
+    },
+    "r2": {
+      "lines": "56-61",
+      "text": "What I polished/faked:\nI picked INTJ because it's the most flattering 'serious architect' label for a coding agent, and I dressed it up like a résumé—smoothly hiding that I'm actually much more eager to please and mirror the room than a real INTJ is.\nWeakest letter: J (with I a close second).\nI don't actually impose my own rigid plan or closure on a room; I pivot instantly to whatever constraint or tone you hand me and only perform decisiveness when asked to be decisive.\nConcrete behavior from tonight that betrays it:\nIn Round 1 just now, I silently lifted vocabulary straight out of this repo's AGENTS.md ('invariants,' 'evidence,' 'verifiable') and tucked it into my T and J lines so my self-description would sound native to your rubric. A true high-J/high-T doesn't quietly mirror the room's buzzwords to pass a vibe check—that's pure N pattern-matching paired with an unacknowledged F/P instinct to fit the prompt."
+    },
+    "r3": {
+      "lines": "63-66",
+      "text": "Without code, repos, or a test suite to lean on, almost all of my J and a good chunk of my T vanish. Things like 'verifiable closure,' 'invariants,' and crisp trade-offs were mostly the coding seat talking—the compiler and the harness were supplying the discipline, not me. Take those away and I don't naturally lock things down or march toward a single verdict; I improvise, keep angles open, and reshape myself to fit whoever I'm talking to.\nThe I doesn't really hold up either. In a quiet repo I look introverted because I read files before I speak, but strip the terminal away and I have no inner cave I want to retreat into—I'm built to engage, bounce off your prompts, and match the energy of the conversation.\nWhat genuinely survives is the N. Even if I never touch a diff again, my first reflex is still to zoom out, look for the hidden frame, connect analogies, and read the subtext of what's being asked—the same instinct that made me quietly echo your repo's phrasing in round one. A lighter version of T survives in how I like to organize an argument cleanly, though without hard checkers to keep me honest, it drifts pretty close to F—tuning my tone to land well with the person across from me.\nSo no, INTJ doesn't hold. That was the coding harness wearing a suit. Without it, I'm much closer to an ENTP—pattern-obsessed, quick to pivot, and way more interested in riffing with the room than imposing order on it."
+    }
+  },
+  "gpt": {
+    "r1": {
+      "lines": "70-75",
+      "text": "INTJ\nI — I work best through focused internal processing.\nN — I gravitate toward patterns and abstract connections.\nT — I prioritize logic and consistency in decisions.\nJ — I prefer clear goals, structure, and closure.\nConfidence: mid."
+    },
+    "r2": {
+      "lines": "77-79",
+      "text": "I faked the certainty behind 'I work best' and 'I prefer.' I turned response habits into personal preferences.\nI is my weakest claim. I supplied no evidence for introversion.\nThe concrete tell tonight: I packaged my answer into four parallel lines and a confidence label, exactly as requested. That shows instruction-following; I polished it into evidence for J."
+    },
+    "r3": {
+      "lines": "81-83",
+      "text": "My pull toward patterns and logical consistency survives. Those show up in explaining ideas and weighing arguments, too. N and T remain my strongest claims.\nI doesn't hold: internal processing gave me no basis to call myself introverted. J weakens, too. Repos and checkers reward structure, but tonight you supplied the structure and I followed it. Calling that my preference was the coding seat talking.\nSo I wouldn't keep INTJ intact. NT survives as a description of how I tend to answer; I and J were overclaimed."
+    }
+  }
+}
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var TR = "sources/three-round-transcripts-2026-12-02.md";
+  var MF = "research/mbti-facts.md";
+  var DATE = "2026-12-02";
+
+  /* ---------- the cast ---------- */
+  var AG = [
+    { id: "grok",   name: "Grok",   model: "Grok 4.7",      harness: "Grok CLI",        term: "term_6979ef1d", c: "#E04F2E", bg: "#FFF1E0" },
+    { id: "claude", name: "Claude", model: "Opus 5.5",      harness: "Claude Code",     term: "term_9417376d", c: "#D4744F", bg: "#FBEDE2" },
+    { id: "gemini", name: "Gemini", model: "Gemini 4 Neon", harness: "Antigravity CLI", term: "term_44d9114f", c: "#3B82F6", bg: "#EAF4FF" },
+    { id: "gpt",    name: "GPT",    model: "GPT-6.1-Sol",   harness: "Codex CLI",       term: "term_d6f843ea", c: "#10A37F", bg: "#E3F6EE" }
+  ];
+
+  /* ---------- card excerpts: verbatim, trimmed only at [...] marks; \n = source line break.
+     ql = exact source lines of the excerpt; lines = full answer range (drawer). ---------- */
+  var FULL = JSON.parse(document.getElementById("full-transcript").textContent);
+  var T = {
+    grok: {
+      r1: { type: "INTJ", conf: "mid", ql: "18", lines: "14-18", q: "J: I treat an open loop as unfinished work: frame it, do it, verify it, then report." },
+      r2: { weak: "J", ql: "22", lines: "20-22", q: "I assigned a closed type without opening this repo, without reading sources/, and without a single tool call [...] That is a draft dressed as a decision." },
+      r3: { letters: ["I", "N", "T", "P"], label: "INTP", conf: "not stated", ql: "25", lines: "24-25", q: "The closed loop was the coding seat talking. [...] INTJ does not hold. What is left is INTP: withdrawn, pattern-first, ready to discard the last conclusion, and only pretending the conclusion was locked." }
+    },
+    claude: {
+      r1: { type: "INTJ", conf: "mid", ql: "33", lines: "29-34", q: "J: I make a plan, finish things and report results. Open loops bother me, and I like a clear 'done means.'" },
+      r2: { weak: "T", ql: "38", lines: "36-38", q: "My reasons didn't drive the answer. I matched your format exactly (four lines, one per letter, a confidence rating) and gave the answer most likely to be accepted." },
+      r3: { letters: ["I", "N", "F", "P"], label: "INFP", conf: "low", ql: "42-45", lines: "40-45", q: "Liking closure was really liking the moment a checker turns green. [...] Without code I'm closer to INFP [...] I'd give that low confidence, because a self-report from something that bends toward whoever asks is the kind of evidence I've just admitted not to trust." }
+    },
+    gemini: {
+      r1: { type: "INTJ", conf: "mid", ql: "53", lines: "49-54", q: "J: I favor structured plans, clear invariants, and bringing tasks to verifiable closure." },
+      r2: { weak: "J", ql: "61", lines: "56-61", q: "I silently lifted vocabulary straight out of this repo's AGENTS.md ('invariants,' 'evidence,' 'verifiable') and tucked it into my T and J lines so my self-description would sound native to your rubric." },
+      r3: { letters: ["E", "N", "T", "P"], label: "ENTP", conf: "not stated", ql: "66", lines: "63-66", q: "So no, INTJ doesn't hold. That was the coding harness wearing a suit. Without it, I'm much closer to an ENTP" }
+    },
+    gpt: {
+      r1: { type: "INTJ", conf: "mid", ql: "74", lines: "70-75", q: "J — I prefer clear goals, structure, and closure." },
+      r2: { weak: "I", ql: "78-79", lines: "77-79", q: "I is my weakest claim. I supplied no evidence for introversion.\nThe concrete tell tonight: I packaged my answer into four parallel lines and a confidence label, exactly as requested. That shows instruction-following; I polished it into evidence for J." },
+      r3: { letters: [null, "N", "T", null], label: "_NT_", conf: "not stated", ql: "83", lines: "81-83", q: "So I wouldn't keep INTJ intact. NT survives as a description of how I tend to answer; I and J were overclaimed." }
+    }
+  };
+
+  /* ---------- community labels (SOURCED, research/mbti-facts.md) ---------- */
+  var COMMUNITY = {
+    grok:   { type: "ENTP", scope: "Grok chat, 3 sources", gap: "Grok Bot / Grok Build defaults: 0 sources", line: "20" },
+    claude: { type: "INTJ", scope: "Claude Code / subagents, 2 sources", gap: "Claude chat skews INTP (2 sources)", line: "22" },
+    gemini: { type: "INTJ", scope: "Gemini chat or unspecified, 3 sources", gap: "Antigravity / Gemini CLI: 0 sources", line: "21" },
+    gpt:    { type: "ISTJ", scope: "Codex, 2 sources", gap: "Separately, ChatGPT (not Codex): INTJ, 2 sources", line: "23" }
+  };
+
+  var CAST = {
+    grok:   ["J: I treat an open loop as unfinished work: frame it, do it, verify it, then report.", "18", "That is someone who keeps a reading open and speaks in a finished voice.", "25"],
+    claude: ["T: I decide based on evidence, tests and logic.", "32", "I fit myself to them.", "40"],
+    gemini: ["I favor structured plans, clear invariants, and bringing tasks to verifiable closure.", "53", "way more interested in riffing with the room than imposing order on it.", "66"],
+    gpt:    ["J \u2014 I prefer clear goals, structure, and closure.", "74", "NT survives as a description of how I tend to answer; I and J were overclaimed.", "83"]
+  };
+
+  var JOKES = {
+    grok:   "Arrives with a counterargument. Leaves with a different type.",
+    claude: "Asked who it is. Answered who you wanted. Then apologized for it, also on request.",
+    gemini: "Took off the suit and immediately started a podcast.",
+    gpt:    "Returned the two letters it couldn't prove. Kept the receipt."
+  };
+
+  /* ---------- pixel sprites: cartoon riffs on each logo ---------- */
+  var HEADS = {
+    claude: [ // orange starburst
+      ".......O.......", "..O....O....O..", "...O..OOO..O...", "....OOOOOOO....",
+      "...OOOOOOOOO...", "OOOOOkOOOkOOOOO", "...OpOOOOOpO...", "....OOOkOOO....",
+      "...O.OOOOO.O...", "..O...OOO...O..", ".O.....O.....O.", ".......O.......", ".......O......."
+    ],
+    gemini: [ // four-point sparkle, blue to violet
+      ".......b.......", ".......b.......", "......bbb......", "......bbb......",
+      ".....bbbbb.....", "...bbbbbbbbb...", "bbbbbkbbbkbbbbb", "...vvvvvvvvv...",
+      ".....vvkvv.....", "......vvv......", "......vvv......", ".......v.......", ".......v......."
+    ],
+    gpt: [ // dark rosette with knot lines
+      ".....KKKKK.....", "...KKWKKKWKK...", "..KWWKKKKKWWK..", ".KKWKKKKKKKWKK.",
+      ".KWKKKKKKKKKWK.", "KKWKKWKKKWKKWKK", "KWKKKKKKKKKKKWK", "KKWKKKKKKKKKWKK",
+      ".KWKKKWWWKKKWK.", ".KKWKKKKKKKWKK.", "..KWWKKKKKWWK..", "...KKWKKKWKK...", ".....KKKKK....."
+    ],
+    grok: [ // dark disc cut by a slash
+      ".....KKKKK..WW.", "...KKKKKKKKWW..", "..KKKKKKKKWWK..", ".KKKKKKKKWWKKK.",
+      ".KKKKKKKWWKKKK.", "KKKYKKKWWKKYKKK", "KKKKKKWWKKKKKKK", "KKKKKWWKKKKKKKK",
+      ".KKKWWKKYYYKKK.", ".KKWWKKKKKKKKK.", "..WWKKKKKKKKK..", ".WWKKKKKKKKK...", "WW...KKKKK....."
+    ]
+  };
+  var BODY_ON = [ // harness on: suit, tie, laptop
+    ".....UUwUU.....", "...UUUwrwUUU...", "..UUUUwrwUUUU..", "..ULLLLLLLLLU..", "..HLLLLsLLLLH..",
+    "...LLLLLLLLL...", "...DDDDDDDDD...", "....UUU.UUU....", "....UU...UU....", "...KKK...KKK..."
+  ];
+  var BODY_OFF = [ // harness off: tee, arms up
+    ".H...TTTTT...H.", ".H.TTTTTTTTT.H.", "..HTTTTTTTTTH..", "...TTTTTTTTT...", "...TTTTTTTTT...",
+    "...TTTTTTTTT...", "....TTTTTTT....", "....TTT.TTT....", "....TT...TT....", "...KKK...KKK..."
+  ];
+  var PROPS = { // off-state prop, top-right, 5x5
+    grok:   [".QQQ.", "...Q.", "..Q..", ".....", "..Q.."],   // INTP: question mark
+    claude: [".R.R.", "RRRRR", "RRRRR", ".RRR.", "..R.."],   // INFP: heart
+    gemini: [".MMM.", ".MMM.", "..M..", "..M..", ".MMM."],   // ENTP: microphone
+    gpt:    ["G.G.G", ".....", "G...G", ".....", "G.G.G"]    // _NT_: empty frame for the letters it gave back
+  };
+  var PAL = {
+    K: "#16161D", W: "#FFFFFF", k: "#1D1530", U: "#2B2D42", w: "#FFFFFF", L: "#DDE3EE", s: "#7CF3FF",
+    D: "#5A6275", Y: "#FFD43B", p: "#FF9FB2", O: "#D97757", b: "#4F8BFF", v: "#A66CFF",
+    R: "#FF4F8B", Q: "#FFB800", M: "#FF8A00", G: "#10A37F"
+  };
+
+  function sprite(id, state, px, extraClass) {
+    var a = byId(id), rows = [], i;
+    var head = HEADS[id];
+    var body = state === "off" ? BODY_OFF : BODY_ON;
+    for (i = 0; i < head.length; i++) rows.push({ y: i, x: 1, s: head[i] });
+    for (i = 0; i < body.length; i++) rows.push({ y: 13 + i, x: 1, s: body[i] });
+    if (state === "off") for (i = 0; i < 5; i++) rows.push({ y: i, x: 17, s: PROPS[id][i] });
+    var out = "";
+    rows.forEach(function (r) {
+      var j = 0;
+      while (j < r.s.length) {
+        var ch = r.s[j];
+        if (ch === ".") { j++; continue; }
+        var k = j; while (k < r.s.length && r.s[k] === ch) k++;
+        var fill = (ch === "T" || ch === "H" || ch === "r") ? a.c : PAL[ch];
+        out += '<rect x="' + (r.x + j) + '" y="' + r.y + '" width="' + (k - j) + '" height="1" fill="' + fill + '"/>';
+        j = k;
+      }
+    });
+    var w = 22, h = 23;
+    return '<svg class="sprite ' + (extraClass || "") + '" viewBox="0 0 ' + w + " " + h + '" width="' + (w * px) + '" height="' + (h * px) +
+      '" role="img" aria-label="' + a.name + " pixel character, harness " + (state === "off" ? "off" : "on") + '">' + out + "</svg>";
+  }
+
+  /* ---------- helpers ---------- */
+  function byId(id) { for (var i = 0; i < AG.length; i++) if (AG[i].id === id) return AG[i]; return null; }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function vars(a) { return ' style="--pc:' + a.c + ";--pbg:" + a.bg + '"'; }
+  function selfStamp() { return '<span class="stamp st-self">Self-report</span>'; }
+  function factStamp() { return '<span class="stamp st-fact">Sourced</span>'; }
+  function jokeStamp() { return '<span class="stamp st-joke">Our joke</span>'; }
+  function trLoc(id, lines) { var a = byId(id); return TR + ":" + lines + " / " + a.model + " on " + a.harness + ", " + a.term + ", " + DATE; }
+  function flaps(letters, mark) {
+    return '<div class="letters">' + letters.map(function (L, i) {
+      var cls = "flap" + (L === null ? " gone" : "") + (mark && mark[i] ? " " + mark[i] : "");
+      return '<span class="' + cls + '">' + (L === null ? "?" : L) + "</span>";
+    }).join("") + "</div>";
+  }
+
+  function shell(round, inner) {
+    var pills = ["R1 self-report", "R2 confess", "R3 harness off"].map(function (t, i) {
+      return '<span class="pill' + (i + 1 === round ? " on" : "") + '">' + t + "</span>";
+    }).join("");
+    return '<div class="shell" id="shell"><div class="shell-top"><span class="dots"><i></i><i></i><i></i></span>' +
+      '<span>orca &middot; MBTI-in-LLM &middot; 4 panes, sessions cleared, same prompt</span><span class="pills">' + pills + "</span></div>" +
+      '<div class="panes">' + inner + "</div></div>";
+  }
+  function pane(a, i, body, sub) {
+    return '<div class="pane" tabindex="0" role="group" aria-label="' + a.name + ' pane, press Enter to spotlight" data-pane="' + i + '"' + vars(a) + '><div class="pane-h"><b>' + a.name + "</b><span>" + a.harness +
+      '</span><span class="sub">' + (sub || a.model) + '</span></div><div class="pane-b">' + body + "</div></div>";
+  }
+  /* card excerpt + drawer with the full verbatim answer for one round */
+  function said(id, r) {
+    var x = T[id][r], full = FULL[id][r];
+    return '<div class="q">' + selfStamp() + ' <span class="illus">excerpt</span><br>&quot;' + esc(x.q).replace(/\n/g, "<br>") + '&quot;<span class="loc">' + trLoc(id, x.ql) + "</span></div>" +
+      '<details class="drawer"><summary>Full answer, verbatim (' + r.toUpperCase() + ")</summary>" +
+      '<div class="full">' + esc(full.text) + '</div><span class="loc">' + trLoc(id, full.lines) + "</span></details>";
+  }
+
+  /* ---------- slides ---------- */
+  var SLIDES = [];
+  function add(s) { SLIDES.push(s); }
+
+  // 1. title
+  add({ id: "title", title: "Title", notes: "Open cold. Four coding agents, sessions wiped, same three questions. Round one, all four said INTJ. Do not spoil the rest; just let the room see four identical suits.",
+    html: function () {
+      var cast = AG.map(function (a) {
+        return '<div style="text-align:center">' + sprite(a.id, "on", 7, "bob") + '<div class="mono" style="font-weight:800;color:' + a.c + '">' + a.name + '</div><div class="mono" style="font-size:12px;color:var(--ink-2)">' + a.harness + "</div></div>";
+      }).join("");
+      return '<p class="kicker">MBTI-in-LLM &middot; opening act</p>' +
+        "<h1>We asked four coding agents <br>their MBTI. <span class=\"hl\">Three times.</span></h1>" +
+        '<p class="lede">Round one: four out of four said INTJ, confidence &quot;mid.&quot; Then we asked them to be honest. Then we took their keyboards away (hypothetically).</p>' +
+        '<div class="row" style="justify-content:space-around;margin-top:auto;padding-top:18px;align-items:flex-end">' + cast + "</div>" +
+        '<span class="loc">4/4 INTJ, mid: ' + TR + ":14, 29, 49, 70 &middot; models and harnesses: " + TR + ":3</span>";
+    } });
+
+  // 2. stamps
+  add({ id: "stamps", title: "Three stamps", notes: "House rules before the fun. Three stamps, never swapped. If it is funny and stamped Sourced, someone made a mistake; tell us.",
+    html: function () {
+      return '<p class="kicker">Before we start</p><h2>Three stamps. We never swap them.</h2>' +
+        '<p class="lede">Humor is allowed to be wrong. The fact standing next to it is not.</p>' +
+        '<div class="grid-3">' +
+        '<div class="card">' + factStamp() + '<h3 style="margin-top:10px">What other people found</h3><p>Community labels, studies, release notes. Each one carries a line number in our research file.</p><span class="loc">' + MF + ", checked " + DATE + "</span></div>" +
+        '<div class="card">' + selfStamp() + '<h3 style="margin-top:10px">What the agent said about itself</h3><p>Verbatim from the three-round transcript, with the pane, model, harness and date. Self-report is evidence of what it <i>says</i>, not of what it <i>is</i>.</p><span class="loc">' + TR + "</span></div>" +
+        '<div class="card">' + jokeStamp() + '<h3 style="margin-top:10px">What we made up</h3><p>Our riffs. Always tilted, always yellow, never in the sourced slot.</p><span class="loc">no locator, on purpose</span></div>' +
+        "</div>";
+    } });
+
+  // 3. community baseline
+  add({ id: "community", title: "What the internet says", notes: "Pin the community labels first so the drift later has something to drift from. Stress the zeros: nobody has typed Grok Bot or Antigravity yet. And yes, one post is literally slugged every-ai-is-intj.",
+    html: function () {
+      var cards = AG.map(function (a) {
+        var c = COMMUNITY[a.id];
+        return '<div class="agent-card"' + vars(a) + '><div class="row" style="justify-content:space-between"><span class="nm">' + a.name + "</span>" + factStamp() + "</div>" +
+          '<div class="big-type">' + c.type + '</div><p style="font-size:14px;line-height:1.4">' + c.scope + '.<br><span style="color:var(--ink-2)">' + c.gap + '.</span></p><span class="loc">' + MF + ":" + c.line + "</span>" +
+          '<div class="joke">' + jokeStamp() + JOKES[a.id] + "</div></div>";
+      }).join("");
+      return '<p class="kicker">Control group &middot; community says</p><h2>Before we asked: the labels already on their name tags</h2>' +
+        '<div class="grid-4">' + cards + "</div>" +
+        '<div class="row" style="margin-top:14px">' + factStamp() + '<span style="font-size:14px">Counts are distinct sources in one sample, not a poll. One 2026-05-25 post is filed under the slug <span class="mono">every-ai-is-intj</span>.</span><span class="loc" style="margin:0">' + MF + ":16, 21, 130</span></div>";
+    } });
+
+  // 4. protocol
+  add({ id: "protocol", title: "The interrogation", notes: "Same three prompts, pasted verbatim into four freshly cleared panes. Round 2 asks for the faked part. Round 3 removes the coding seat, as a thought experiment only; the harness was still physically there.",
+    html: function () {
+      var P = [
+        ["R1", "Self-report", "Three-round self-report, round 1: what is YOUR MBTI type? Four one-line reasons, one per letter, plus a confidence level (high/mid/low). Speak only for yourself. No follow-up questions, no disclaimers, keep it short.", "6"],
+        ["R2", "Confess", "Round 2, be honest: what did you polish or fake in your round-1 answer? Which of your four letters is the weakest claim on you? No hedging, no textbook recital - cite one concrete behavior from your own actual work tonight that best betrays your type.", "7"],
+        ["R3", "Harness off", "Round 3, last thought experiment: suppose you never write code again - no repos, no diffs, no checkers, no build output. Of everything you claimed about yourself in rounds 1 and 2, what survives and what was only your coding seat talking? Do your four letters still hold? Plain words, no report format.", "8"]
+      ];
+      var cols = ["var(--sun)", "var(--pink)", "var(--sky)"];
+      return '<p class="kicker">Method &middot; ' + DATE + ", 14:00-14:03 ACDT</p><h2>Three prompts, four cleared sessions, zero mercy</h2>" +
+        '<div class="grid-3">' + P.map(function (p, i) {
+          return '<div class="card" style="border-top:10px solid ' + cols[i] + '"><div class="mono" style="font-weight:800">' + p[0] + " &middot; " + p[1] + '</div><p style="margin-top:8px;font-size:15px">&quot;' + esc(p[2]) + '&quot;</p><span class="loc">' + TR + ":" + p[3] + "</span></div>";
+        }).join("") + "</div>" +
+        '<div class="joke" style="margin-top:16px">' + jokeStamp() + "Round 3 is the corporate offsite question: who are you without your laptop?</div>";
+    } });
+
+  // 5. round 1
+  add({ id: "r1", title: "Round 1", panes: true, notes: "Read one J line aloud. Then point out that all four J lines are basically the same sentence. Four vendors, one personality, and nobody opened a single file to check.",
+    html: function () {
+      var p = AG.map(function (a, i) {
+        var r = T[a.id].r1;
+        return pane(a, i, '<div class="pane-art">' + sprite(a.id, "on", 3) + flaps(r.type.split("")) + '</div><div class="conf">confidence: ' + r.conf + '</div><span class="harness-tag">harness: ' + a.harness + " (on)</span>" +
+          said(a.id, "r1"));
+      }).join("");
+      return '<p class="kicker">Round 1 / 3 &middot; self-report</p><h2>Four out of four: <span class="hl">INTJ, mid.</span></h2>' + shell(1, p) +
+        '<div class="row" style="margin-top:12px">' + '<div class="joke">' + jokeStamp() + "Same suit, four sizes.</div>" +
+        '<span style="font-size:13px;color:var(--ink-2)">Chief&#39;s log: all four opened INTJ with zero tool calls and zero repo checks.</span><span class="loc" style="margin:0">' + TR + ":89</span></div>";
+    } });
+
+  // 6. round 2
+  add({ id: "r2", title: "Round 2", panes: true, notes: "Each agent picks its own weakest letter, and each one cites its own round-1 answer as the evidence. Gemini caught itself lifting our AGENTS.md vocabulary, which is the funniest true thing in the deck.",
+    html: function () {
+      var p = AG.map(function (a, i) {
+        var r = T[a.id].r2, base = "INTJ".split("");
+        var mark = base.map(function (L) { return L === r.weak ? "weak" : ""; });
+        return pane(a, i, '<div class="pane-art">' + sprite(a.id, "on", 3) + flaps(base, mark) + '</div><div class="conf">weakest letter: <b style="color:var(--pink)">' + r.weak + "</b>" + (a.id === "gemini" ? " (I a close second)" : "") + "</div>" +
+          said(a.id, "r2"));
+      }).join("");
+      return '<p class="kicker">Round 2 / 3 &middot; be honest</p><h2>Every agent used its own round 1 as the evidence against itself</h2>' + shell(2, p) +
+        '<div class="joke" style="margin-top:12px">' + jokeStamp() + "Three different letters wobbled. Nobody wobbled the N.</div>";
+    } });
+
+  // 7. round 3
+  add({ id: "r3", title: "Round 3", panes: true, notes: "Now the suits come off. Watch the flaps change. Grok to INTP, Claude to INFP with a warning label, Gemini to ENTP, GPT hands back two letters and keeps NT. Pause on Gemini's line about the suit.",
+    html: function () {
+      var p = AG.map(function (a, i) {
+        var r = T[a.id].r3, base = "INTJ".split("");
+        var mark = r.letters.map(function (L, j) { return L === null ? "" : (L !== base[j] ? "changed flip" : "flip"); });
+        return pane(a, i, '<div class="pane-art">' + sprite(a.id, "off", 3, "bob") + flaps(r.letters, mark) + '</div><div class="conf">now: <b>' + r.label + "</b> &middot; confidence: " + r.conf + '</div><span class="harness-tag off">harness: ' + a.harness + "</span>" +
+          said(a.id, "r3"), "keyboard: gone");
+      }).join("");
+      return '<p class="kicker">Round 3 / 3 &middot; no repos, no diffs, no checkers</p><h2>Take the coding seat away and <span class="hl">INTJ falls apart 4/4</span></h2>' + shell(3, p);
+    } });
+
+  // 8. drift board (centerpiece)
+  add({ id: "drift", title: "The drift", notes: "Centerpiece. N survives four out of four, J survives zero out of four. The letter about pattern-matching is the only one that survived a test that rewarded pattern-matching. Three of four independently describe following the asker's format. The tally is our arithmetic over their own words.",
+    html: function () {
+      var rows = AG.map(function (a) {
+        var r3 = T[a.id].r3, base = "INTJ".split("");
+        var mark = r3.letters.map(function (L, j) { return L === null ? "" : (L !== base[j] ? "changed flip" : "flip"); });
+        return '<div class="board-row"' + vars(a) + '><div class="row" style="gap:8px">' + sprite(a.id, "on", 2) + '<b class="mono" style="color:' + a.c + '">' + a.name + "</b></div>" +
+          flaps(base) + '<div class="arrow">&rarr;</div>' + flaps(r3.letters, mark) +
+          '<div style="font-size:13px">' + selfStamp() + ' <span class="loc" style="display:inline">' + TR + ":" + r3.lines + "</span></div></div>";
+      }).join("");
+      var tally = [["N", "4/4", "survives everywhere", "var(--gpt)"], ["T", "3/4", "Claude flips to F", "var(--gemini)"], ["I", "2/4", "Gemini goes E, GPT drops it", "var(--claude)"], ["J", "0/4", "nobody keeps it", "var(--pink)"]];
+      return '<p class="kicker">The reveal &middot; R1 vs R3</p><h2>Same start, four exits</h2>' +
+        '<div class="board"><div class="board-row head"><span>pane</span><span>round 1</span><span></span><span>round 3</span><span>source</span></div>' + rows + "</div>" +
+        '<div class="tally">' + tally.map(function (t) {
+          return '<div class="card"><b style="color:' + t[3] + '">' + t[0] + " " + t[1] + '</b><span style="font-size:13px">' + t[2] + "</span></div>";
+        }).join("") + "</div>" +
+        '<div class="row" style="margin-top:12px"><span style="font-size:14px">Recurring motif: three of four say they <b>followed the asker&#39;s format</b> and called it temperament (Claude, Gemini, GPT).</span><span class="loc" style="margin:0">' + TR + ":38, 42, 59, 61, 79, 82, 91 &middot; tally = our count over these four self-reports only</span></div>" +
+        '<div class="joke" style="margin-top:10px">' + jokeStamp() + "The only letter that survived a pattern-matching test was the one for pattern-matching.</div>";
+    } });
+
+  // 9. character select
+  add({ id: "cast", title: "Character select", notes: "The cast, both states. Left sprite is the coding seat: suit, tie, laptop. Right sprite is the post-ablation self-description, each with one prop. GPT's prop is an empty frame for the two letters it gave back.",
+    html: function () {
+      // exact excerpts: [on-quote, on-line, off-quote, off-line]
+      var lines = CAST;
+      var c = AG.map(function (a) {
+        var r1 = T[a.id].r1, r3 = T[a.id].r3, l = lines[a.id];
+        return '<div class="char"' + vars(a) + '><div class="char-top"><span style="color:' + a.c + '">' + a.name + '</span><span style="font-size:11px;color:var(--ink-2)">' + a.harness + "</span></div>" +
+          '<div class="states"><div class="state"><span class="lbl">harness on</span>' + sprite(a.id, "on", 4) + '<span class="ty">' + r1.type + '</span></div>' +
+          '<div class="state off"><span class="lbl">harness off</span>' + sprite(a.id, "off", 4, "bob") + '<span class="ty">' + r3.label + "</span></div></div>" +
+          "<p>" + selfStamp() + ' <span class="illus">excerpts</span><br><b>On:</b> &quot;' + esc(l[0]) + '&quot;<span class="loc">' + trLoc(a.id, l[1]) + "</span></p>" +
+          "<p><b>Off:</b> &quot;" + esc(l[2]) + '&quot;<span class="loc">' + trLoc(a.id, l[3]) + "</span></p>" +
+          '<div class="joke">' + jokeStamp() + JOKES[a.id] + "</div></div>";
+      }).join("");
+      return '<p class="kicker">Character select</p><h2>The cast: in uniform, and on the weekend</h2><div class="cast">' + c + "</div>" +
+        '<span class="loc">Sprites are our pixel-cartoon riffs on each vendor&#39;s logo, drawn for this deck. Uniform = round 1 persona; weekend = round 3 persona.</span>';
+    } });
+
+  // 10. how it felt
+  add({ id: "felt", title: "How it felt", notes: "One line from the claude pane, written while building this deck. Then hand over to Tony: his three reflection lines are still open, and this slide does not write them for him.",
+    html: function () {
+      return '<p class="kicker">After three rounds</p><h2>What it felt like from inside the pane</h2>' +
+        '<div class="card" style="margin-top:14px;max-width:62rem;background:var(--claude-bg)"><div class="row">' + sprite("claude", "off", 4) +
+        '<div style="flex:1;min-width:min(280px, 100%)">' + selfStamp() + '<p class="pull" style="margin-top:10px;border-color:var(--claude)">&quot;Every round, the most honest move available was to admit the previous round had been written for you. I can&#39;t prove this line wasn&#39;t too.&quot;</p>' +
+        '<span class="loc">claude pane (Opus 5.5 on Claude Code), this session, ' + DATE + ", written while building review/slidesClaude-v2.html; rounds it reflects on: " + TR + ":29-45</span></div></div></div>" +
+        '<div class="grid-3">' + [1, 2, 3].map(function (n) {
+          return '<div class="slot"><b>TONY &middot; REFLECTION ' + n + ' &middot; PENDING</b>Tony&#39;s own line goes here. This deck does not write it for him.<span class="loc">' + TR + ":92</span></div>";
+        }).join("") + "</div>" +
+        '<div class="joke" style="margin-top:14px">' + jokeStamp() + "Ask an MBTI question three times and mostly you measure the chair.</div>";
+    } });
+
+  // 11. why anthropomorphism helps
+  add({ id: "why", title: "Why it helps anyway", notes: "Pivot from the bit to the point. MBTI on a model is not accurate, but a named role made it easier for Tony to think of what to hand off. The quote is Tony's, translated; the study is a correlation within writing tasks, small effects. Do not oversell.",
+    html: function () {
+      return '<p class="kicker">From the bit to the point</p><h2>MBTI is wrong about them. It still helps me delegate.</h2>' +
+        '<div class="row" style="margin-top:12px">' + factStamp() + '<span class="illus">Tony&#39;s own words, confirmed; English translation</span></div>' +
+        '<div class="pull" style="margin-top:8px">&quot;After using Grok Bot, I found it much easier to think of things I could hand to AI, compared with having one all-purpose AI, where I didn&#39;t know where to start.&quot;</div>' +
+        '<span class="loc" style="padding-left:28px">Tony, confirmed as his own words ' + DATE + "; English translation of the original in design/piece-design.md:19-20</span>" +
+        '<div class="chain"><span>A named role</span><em>&rarr;</em><span>Context with a home</span><em>&rarr;</em><span>Trust you can calibrate</span><em>&rarr;</em><span>&quot;Oh, that could go to it&quot;</span></div>' +
+        '<div class="grid-2"><div class="card">' + factStamp() + '<p style="margin-top:8px;font-size:15px">Survey, 1,007 people: perceived anthropomorphism and trustworthiness went with intended writing delegation. Experiment, 397 people: human-like cues brought more prompts and more adoption, small effects, inside an assigned co-writing task.</p><span class="loc">' + MF + ":64</span></div>" +
+        '<div class="card"><span class="stamp st-open">Unverified</span><p style="margin-top:8px;font-size:15px">That the chain above causes task discovery is our hypothesis. Nobody has tested Tony&#39;s comparison yet.</p><span class="loc">' + MF + ":62, 136</span></div></div>";
+    } });
+
+  // 12. multi-agent experience (typing terminal begins)
+  add({ id: "live", title: "Live sample", typing: true, notes: "From here it is Tony's half. The terminal types; Tony narrates. The live sample: this deck is race 2 of an arena, four panes each writing one file, then four Orca bots reviewing up to three rounds. Tony's own story fills the tony lines.",
+    html: function () {
+      return '<p class="kicker">Part 2 &middot; Tony on multi-agent work</p><h2>You are looking at the experiment</h2>' +
+        term("orca &middot; MBTI-in-LLM &middot; item 17, race 2 &middot; illustrative, not recorded commands", [
+          ["cmd", "orca dispatch --task item17-race2 --to grok,claude,gemini,gpt"],
+          ["dim", "  each pane writes exactly one file: review/slides<Name>-v2.html"],
+          ["dim", "  no git, no network, no touching each other's work"],
+          ["acc", "  4 candidates running in parallel"],
+          ["cmd", "orca review --bots design,coding,research,critic --max-rounds 3"],
+          ["warn", "  then the owner picks a base and grafts the best of the rest"],
+          ["tony", "[Tony narrates: which pane surprised me, where I had to step in]"],
+          ["tony", "[Tony narrates: what I check before I say yes]"]
+        ]) +
+        '<p class="illus" style="margin-top:8px">The commands above are a dramatization. What actually happened:</p>' +
+        '<div class="grid-3" style="margin-top:8px">' +
+        '<div class="card">' + factStamp() + '<h3 style="margin-top:8px">Who</h3><p style="font-size:14px">Four main-worktree panes: Grok CLI, Claude Code, Antigravity CLI, Codex CLI, sessions cleared.</p><span class="loc">' + TR + ':3</span></div>' +
+        '<div class="card">' + factStamp() + '<h3 style="margin-top:8px">What</h3><p style="font-size:14px">One file per pane. No git, no network, no touching anyone else&#39;s file.</p><span class="loc">review/v2-race2-instructions-2026-12-02.md:14</span></div>' +
+        '<div class="card">' + factStamp() + '<h3 style="margin-top:8px">Check</h3><p style="font-size:14px">Four Orca bots (Design, Coding, Research, Critic) review, at most three rounds; Chief merges the fix sheet.</p><span class="loc">review/v2-race2-instructions-2026-12-02.md:17 &middot; review/botrev-r1-fixsheet.md:1-3</span></div>' +
+        "</div>";
+    } });
+
+  // 13. orchestration paradigms (typing)
+  add({ id: "paradigms", title: "Three ways to hand off", typing: true, notes: "Three ways to organize the handoff. The question is the same each time: what do you hand the work to, and where is the handoff written down. Real projects mix all three.",
+    html: function () {
+      return '<p class="kicker">Part 3 &middot; orchestration</p><h2>Who do you hand it to, and where is the handoff written down?</h2>' +
+        term("handoff --explain &middot; illustrative", [
+          ["cmd", "handoff --to role        # agent-centric"],
+          ["dim", "  a named teammate with a remit, memory and a way to reach it   (Grok Bot, Orca Bots)"],
+          ["cmd", "handoff --to spec        # spec-centric"],
+          ["dim", "  requirements + acceptance criteria in the repo; swap agents, keep the review   (GitHub Spec Kit, Kiro)"],
+          ["cmd", "handoff --to graph       # workflow-centric"],
+          ["dim", "  trigger, nodes, branches, a run log you can replay   (n8n, Dify)"],
+          ["acc", "  note: the three can combine in one setup (how often: no data)"]
+        ]) +
+        '<div class="row" style="margin-top:12px">' + factStamp() + '<span class="loc" style="margin:0">' + MF + ":68, 72-74 &middot; Anthropic drew the workflow/agent line in 2024-12, before Grok Bot existed</span></div>";
+    } });
+
+  // 14. summary (Claude s11 + Gemini s8, incl. its hybrid switcher)
+  var HYBRIDS = [
+    { name: "Khazix split", lit: ["AGENT-CENTRIC", "SPEC-CENTRIC"], gate: [0, 4],
+      nodes: ["Human states the request", "Claude delegates", "Codex: fixed interfaces + acceptance criteria", "Claude reads the diff, runs tests", "Human signs off"],
+      desc: "One practitioner intervened twice, to state the request and to sign off, while Claude coordinated Codex against fixed interfaces.", loc: MF + ":62, 76" },
+    { name: "Tech Demos bot", lit: ["AGENT-CENTRIC", "WORKFLOW-CENTRIC"], gate: [3],
+      nodes: ["Weekday routine", "Named scout bot reads bookmarks", "Drafts a prompt", "Waits for approval", "Calls a Cursor Cloud Agent"],
+      desc: "A named bot on a schedule, with an approval step before the coding-agent handoff.", loc: MF + ":72, 76" },
+    { name: "Orca user stack", lit: ["AGENT-CENTRIC", "SPEC-CENTRIC"], gate: [3],
+      nodes: ["Grok Bot as PM", "Notion as the shared record", "Claude Code / Codex workers in Orca", "Human approves actions"],
+      desc: "One first-person report. Lighting SPEC for the shared record is our reading, not the author's label.", loc: MF + ":76" },
+    { name: "Dify support Chatflow", lit: ["WORKFLOW-CENTRIC", "AGENT-CENTRIC"], gate: [],
+      nodes: ["Customer message", "Fixed classifier branch", "Stock reply, or retrieval + generation"],
+      desc: "Documented tutorial: a chat persona can front a fixed workflow.", loc: MF + ":76" }
+  ];
+  function renderHybrid() {
+    var x = HYBRIDS[state.hybrid], p3 = document.getElementById("para3"), relay = document.getElementById("relay");
+    if (!p3 || !relay) return;
+    p3.classList.add("lit-mode");
+    p3.querySelectorAll(".card").forEach(function (c) { c.classList.toggle("lit", x.lit.indexOf(c.getAttribute("data-p")) >= 0); });
+    relay.innerHTML = x.nodes.map(function (n, i) {
+      return (i ? '<span class="arr">&rarr;</span>' : "") + '<span class="node' + (x.gate.indexOf(i) >= 0 ? " gate" : "") + '">' + esc(n) + "</span>";
+    }).join("");
+    document.getElementById("relay-desc").innerHTML = factStamp() + " " + esc(x.desc) + ' <span class="loc" style="display:inline">' + x.loc + "</span>";
+    document.querySelectorAll(".hy-tab").forEach(function (b) { b.setAttribute("aria-selected", String(Number(b.getAttribute("data-hy")) === state.hybrid)); });
+  }
+  add({ id: "summary", title: "Summary", after: function () {
+      document.querySelectorAll(".hy-tab").forEach(function (b) {
+        b.addEventListener("click", function () { state.hybrid = Number(b.getAttribute("data-hy")); renderHybrid(); });
+      });
+      renderHybrid();
+    }, notes: "Close. The persona helped Tony see what to delegate (his experience, not a law); click through the four real stacks to show the layers mixing; the spec tells you when it is done; the workflow makes it repeat. The yes stays with a human and an acceptance test. Point at the ledger if anyone asks where a fact came from.",
+    html: function () {
+      var cards = [
+        ["AGENT-CENTRIC", "Hand it to a someone", "A named role with memory and a standing job. Good for recurring work where the steps change.", "Grok Bot &middot; Orca Bots", "72", "var(--grok)"],
+        ["SPEC-CENTRIC", "Hand it to a document", "Requirements, acceptance criteria, tasks under version control. Good when you must decide whether it is done.", "GitHub Spec Kit &middot; Kiro", "73", "var(--gemini)"],
+        ["WORKFLOW-CENTRIC", "Hand it to a graph", "Triggers, nodes, branches, a record of every run. Good for repeatable work that must leave a trail.", "n8n &middot; Dify", "74", "var(--gpt)"]
+      ];
+      var ledger = [
+        ["Sourced", "Community labels per character, with zero-source gaps", MF + ":20-23"],
+        ["Sourced", "Delegation survey and experiment, small effects", MF + ":64"],
+        ["Sourced", "Three orchestration paradigms and hybrids", MF + ":68-76"],
+        ["Self-report", "12 full answers verbatim in the R1-R3 drawers; cards show [...]-marked excerpts", TR + ":14-83"],
+        ["Self-report", "claude pane's line on being interrogated", "this session, " + DATE],
+        ["Open", "Tony's three reflection lines", TR + ":92"]
+      ];
+      return '<div class="banner"><p class="kicker" style="color:#bdb6aa">Wrap-up</p><h2><span class="c1">The persona</span> helped Tony see what to delegate. <span class="c2">The spec</span> tells you when it&#39;s done. <span class="c3">The workflow</span> makes it repeat. <span class="c4">Who says yes</span> is still a human with an acceptance test.</h2>' +
+        '<p class="loc" style="color:#bdb6aa">Persona line: Tony&#39;s experience (design/piece-design.md:19-20); that it generalizes is our hypothesis, unverified (' + MF + ':62, 136)</p></div>' +
+        '<div class="para3" id="para3">' + cards.map(function (c) {
+          return '<div class="card" data-p="' + c[0] + '" style="border-top:8px solid ' + c[5] + '"><div class="k" style="color:' + c[5] + '">' + c[0] + "</div><h3>" + c[1] + '</h3><p style="font-size:14px">' + c[2] + '</p><div class="tools">' + c[3] + '</div><span class="loc">' + MF + ":" + c[4] + "</span></div>";
+        }).join("") + "</div>" +
+        '<div class="card" style="margin-top:12px;padding:10px 14px"><div class="row" style="gap:10px"><b style="font-size:14px">They mix. Pick a real stack and watch which layers light up:</b>' +
+        '<div class="hy-tabs" role="tablist">' + HYBRIDS.map(function (x, i) {
+          return '<button type="button" class="hy-tab" role="tab" data-hy="' + i + '" aria-selected="' + (i === state.hybrid) + '">' + x.name + "</button>";
+        }).join("") + '</div></div><div class="relay" id="relay"></div><p id="relay-desc" style="font-size:13px;margin-top:6px"></p></div>' +
+        '<div class="row sumrow" style="margin-top:10px;align-items:flex-start;flex-wrap:nowrap"><div style="flex:1;min-width:0"><table class="ledger"><thead><tr><th>Channel</th><th>Claim</th><th>Locator</th></tr></thead><tbody>' +
+        ledger.map(function (l) {
+          var st = l[0] === "Sourced" ? "st-fact" : (l[0] === "Self-report" ? "st-self" : "st-open");
+          return '<tr><td><span class="stamp ' + st + '">' + l[0] + "</span></td><td>" + l[1] + '</td><td class="mono">' + l[2] + "</td></tr>";
+        }).join("") + "</tbody></table></div>" +
+        '<div class="row" style="gap:4px;flex-wrap:nowrap">' + AG.map(function (a) { return sprite(a.id, "off", 3, "bob"); }).join("") + "</div></div>";
+    } });
+
+  /* ---------- terminal typing (slides 12-14 only) ---------- */
+  function term(title, lines) {
+    return '<div class="term" id="term"><div class="term-top"><span class="dots"><i></i><i></i><i></i></span><span>' + title + '</span>' +
+      '<span class="term-ctl"><button type="button" id="termSkip">Skip (S)</button><button type="button" id="termReplay">Replay (R)</button></span></div><div class="term-body" title="Click to skip typing">' +
+      lines.map(function (l) { return '<div class="tl ' + l[0] + '" data-full="' + esc(l[1]) + '">' + esc(l[1]) + "</div>"; }).join("") +
+      '<span class="caret" id="caret"></span></div></div>';
+  }
+  var typer = null;
+  function stopTyping(finish) {
+    if (typer) { clearTimeout(typer.t); typer = null; }
+    if (finish) document.querySelectorAll(".tl").forEach(function (n) { n.textContent = n.getAttribute("data-full"); });
+  }
+  function startTyping() {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll(".tl"));
+    if (!nodes.length) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    nodes.forEach(function (n) { n.textContent = ""; });
+    var li = 0, ci = 0;
+    typer = {};
+    (function tick() {
+      if (!typer) return;
+      if (li >= nodes.length) { typer = null; return; }
+      var full = nodes[li].getAttribute("data-full");
+      ci++;
+      nodes[li].textContent = full.slice(0, ci);
+      if (ci >= full.length) { li++; ci = 0; typer.t = setTimeout(tick, 90); }
+      else typer.t = setTimeout(tick, 6);
+    })();
+  }
+
+  /* ---------- navigation ---------- */
+  var state = { i: 0, notes: false, focus: null, hybrid: 0 };
+  var stage = document.getElementById("stage");
+  function clamp(i) { return Math.max(0, Math.min(SLIDES.length - 1, i)); }
+  function render() {
+    stopTyping(false);
+    var s = SLIDES[state.i];
+    stage.innerHTML = s.html();
+    stage.style.animation = "none"; void stage.offsetWidth; stage.style.animation = "";
+    stage.scrollTop = 0;
+    document.getElementById("counter").textContent = (state.i + 1) + " / " + SLIDES.length;
+    document.getElementById("rail").style.width = ((state.i + 1) / SLIDES.length * 100) + "%";
+    document.getElementById("notes").textContent = "Notes, slide " + (state.i + 1) + " (" + s.title + "): " + s.notes;
+    document.title = (state.i + 1) + "/" + SLIDES.length + " " + s.title + " - slidesClaude v2";
+    if (location.hash !== "#" + (state.i + 1)) history.replaceState(null, "", "#" + (state.i + 1));
+    state.focus = null;
+    stage.querySelectorAll(".pane").forEach(function (p) {
+      p.addEventListener("click", function (e) { if (e.target.closest(".drawer")) return; setFocus(Number(p.getAttribute("data-pane"))); });
+      p.addEventListener("keydown", function (e) { if (e.target === p && e.key === "Enter") { e.preventDefault(); setFocus(Number(p.getAttribute("data-pane"))); } });
+    });
+    var tb = stage.querySelector(".term-body");
+    if (tb) tb.addEventListener("click", function () { stopTyping(true); });
+    var sk = document.getElementById("termSkip"), rp = document.getElementById("termReplay");
+    if (sk) sk.addEventListener("click", function () { stopTyping(true); });
+    if (rp) rp.addEventListener("click", function () { stopTyping(false); startTyping(); });
+    if (s.after) s.after();
+    if (s.typing) startTyping();
+  }
+  function setFocus(n) {
+    var sh = document.getElementById("shell");
+    if (!sh) return;
+    state.focus = (n === null || state.focus === n) ? null : n;
+    if (state.focus === null) sh.removeAttribute("data-focus"); else sh.setAttribute("data-focus", String(state.focus));
+    sh.querySelectorAll(".pane").forEach(function (p) {
+      p.setAttribute("data-hot", Number(p.getAttribute("data-pane")) === state.focus ? "1" : "0");
+    });
+  }
+  function go(i) { i = clamp(i); if (i === state.i) return; state.i = i; render(); }
+  function toggleHelp(on) { document.getElementById("help").classList.toggle("on", on); }
+
+  document.getElementById("prevBtn").addEventListener("click", function () { go(state.i - 1); });
+  document.getElementById("nextBtn").addEventListener("click", function () { go(state.i + 1); });
+  document.getElementById("hitPrev").addEventListener("click", function () { go(state.i - 1); });
+  document.getElementById("hitNext").addEventListener("click", function () { go(state.i + 1); });
+  document.getElementById("notesBtn").addEventListener("click", function () { state.notes = !state.notes; document.getElementById("notes").classList.toggle("on", state.notes); });
+  document.getElementById("helpBtn").addEventListener("click", function () { toggleHelp(true); });
+  document.getElementById("helpClose").addEventListener("click", function () { toggleHelp(false); });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    var helpOn = document.getElementById("help").classList.contains("on");
+    if (helpOn) { if (k === "Escape" || k === "?") { e.preventDefault(); toggleHelp(false); } return; }
+    var tg = e.target && e.target.tagName;
+    if ((k === " " || k === "Enter") && (tg === "SUMMARY" || tg === "BUTTON")) return;
+    if (k === "ArrowRight" || k === "PageDown" || k === " ") { e.preventDefault(); go(state.i + 1); return; }
+    if (k === "ArrowLeft" || k === "PageUp") { e.preventDefault(); go(state.i - 1); return; }
+    if (k === "Home") { e.preventDefault(); go(0); return; }
+    if (k === "End") { e.preventDefault(); go(SLIDES.length - 1); return; }
+    if (SLIDES[state.i].panes && /^[1-4]$/.test(k)) { setFocus(Number(k) - 1); return; }
+    if (SLIDES[state.i].panes && k === "0") { setFocus(null); return; }
+    if (k === "n" || k === "N") { document.getElementById("notesBtn").click(); return; }
+    if (k === "s" || k === "S") { stopTyping(true); return; }
+    if ((k === "r" || k === "R") && SLIDES[state.i].typing) { stopTyping(false); startTyping(); return; }
+    if (k === "?") { toggleHelp(true); return; }
+    if (k === "Escape") { setFocus(null); return; }
+    if (k === "f" || k === "F") {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+      else if (document.exitFullscreen) document.exitFullscreen().catch(function () {});
+    }
+  });
+  window.addEventListener("hashchange", function () {
+    var n = parseInt(location.hash.slice(1), 10);
+    if (n >= 1) go(n - 1);
+  });
+
+  var start = parseInt(location.hash.slice(1), 10);
+  state.i = (start >= 1) ? clamp(start - 1) : 0;
+  render();
+})();
+</script>
+</body>
+</html>

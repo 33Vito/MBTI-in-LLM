@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- MBTI-T3 final page. Base: arena/site/candidate-3 (grafts from candidates 1 and 2). Spec: design/piece-design.md v1.4. Facts: research/mbti-facts.md (checked 2026-12-02).
+     EDITING COPY: every reader-facing string and every source URL/date lives in the <script type="application/json" id="content"> block near the end of this file.
+     Run `node site/check.mjs` after any edit. See site/NOTES.md. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>给 AI 贴 MBTI 之后：从像素工位图鉴到三种多智能体编排</title>
+<style>
+:root {
+  --bg-page: #F6F3EC; --bg-surface: #FFFFFF; --bg-subtle: #EDE8DD;
+  /* --ink-muted darkened from the spec's #78716C (4.33:1 on parchment) to #68625C (>= 4.9:1 on every surface used here) */
+  --ink-primary: #1A1918; --ink-secondary: #57534E; --ink-muted: #68625C;
+  --border-ink: #1A1918; --border-hairline: #D6D1C7;
+  --grok-bg: #FFF1E0; --grok-main: #D94625; --grok-dark: #8C2711; --grok-accent: #F5B700;
+  --gemini-bg: #EAF4FF; --gemini-main: #2563EB; --gemini-dark: #163B8A; --gemini-accent: #00A8B8;
+  --claude-bg: #FBF0E6; --claude-main: #B85935; --claude-dark: #75341B; --claude-accent: #E89B78;
+  --codex-bg: #EBF3EE; --codex-main: #2F3E46; --codex-dark: #1A2429; --codex-accent: #1B8749;
+  --tag-fact-bg: #1A1918; --tag-fact-fg: #F6F3EC; --tag-fact-sub: #D8D3C8;
+  --tag-joke-bg: #FFF7D6; --tag-joke-fg: #7C4A03; --tag-joke-border: #D98A16;
+  --hl-bg: #FFFBEA;
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-mono: "SF Mono", "Cascadia Mono", ui-monospace, Menlo, monospace;
+  --text-hero: clamp(1.6rem, 3.6vw, 2.5rem);
+  --text-h2: clamp(1.3rem, 2.4vw, 1.75rem);
+  --text-body: 1.03rem;
+  --leading-cjk: 1.8; --leading-card: 1.55;
+  --shadow-pixel: 4px 4px 0 #1A1918; --shadow-pixel-hover: 6px 6px 0 #1A1918;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg-page); color: var(--ink-primary);
+  font: 400 var(--text-body)/var(--leading-cjk) var(--font-sans);
+  overflow-wrap: break-word; text-autospace: normal; hanging-punctuation: allow-end;
+}
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--gemini-main); outline-offset: 2px; }
+code, .mono { font-family: var(--font-mono); font-size: .9em; }
+.num { font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+.essay { max-width: 720px; margin: 0 auto; padding: 0 20px; }
+.wide { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+
+/* ---------- no-JS fallback ---------- */
+.fb { padding: 40px 0; }
+.fb h2 { font-size: var(--text-h2); line-height: 1.4; margin: 24px 0 8px; }
+.fb-note { background: var(--bg-surface); border: 2px solid var(--border-ink); padding: 12px 14px; }
+
+/* ---------- Part 1: hero + cards ---------- */
+.hero { padding-top: 48px; padding-bottom: 20px; }
+.kicker { font: 700 .78rem/1.5 var(--font-mono); letter-spacing: .08em; color: var(--ink-muted); text-transform: uppercase; margin: 0 0 14px; }
+.hero h1 { font-size: var(--text-hero); line-height: 1.25; margin: 0 0 12px; letter-spacing: -.01em; }
+.hero .dek { color: var(--ink-secondary); margin: 0 0 18px; max-width: 46em; }
+.deck-note {
+  margin: 0; padding: 12px 14px; background: var(--bg-surface); border: 2px solid var(--border-ink);
+  box-shadow: var(--shadow-pixel); font-size: .93rem; line-height: 1.7; max-width: 60em;
+}
+.legend { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 18px 0 0; font-size: .85rem; color: var(--ink-secondary); align-items: center; }
+.legend .fact-chip { display: inline-block; background: var(--tag-fact-bg); color: var(--tag-fact-fg); padding: 2px 8px; font: 700 .75rem/1.6 var(--font-mono); }
+.legend .joke-chip { display: inline-block; background: var(--tag-joke-bg); color: var(--tag-joke-fg); border: 2px dashed var(--tag-joke-border); padding: 1px 8px; font-weight: 700; transform: rotate(-2deg); }
+
+.cards { display: grid; grid-template-columns: 1fr; gap: 18px; padding: 26px 0 8px; }
+@media (min-width: 900px) { .cards { grid-template-columns: 1fr 1fr; gap: 24px; } }
+
+.card {
+  --c-bg: #fff; --c-main: #000; --c-dark: #000;
+  background: var(--bg-surface); border: 2px solid var(--border-ink); box-shadow: var(--shadow-pixel);
+  display: flex; flex-direction: column; line-height: var(--leading-card);
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; min-width: 0;
+}
+.card--grok { --c-bg: var(--grok-bg); --c-main: var(--grok-main); --c-dark: var(--grok-dark); }
+.card--gemini { --c-bg: var(--gemini-bg); --c-main: var(--gemini-main); --c-dark: var(--gemini-dark); }
+.card--claude { --c-bg: var(--claude-bg); --c-main: var(--claude-main); --c-dark: var(--claude-dark); }
+.card--codex { --c-bg: var(--codex-bg); --c-main: var(--codex-main); --c-dark: var(--codex-dark); }
+.card:hover, .card:focus-within { transform: translate(-2px, -2px); box-shadow: var(--shadow-pixel-hover); }
+.card:focus { outline: 3px solid var(--c-main); outline-offset: 3px; }
+
+/* Zone 1: fact vs joke, deliberately two different objects */
+.z1 { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 12px 14px; border-bottom: 2px solid var(--border-ink); background: var(--c-bg); }
+.fact { background: var(--tag-fact-bg); color: var(--tag-fact-fg); padding: 7px 10px 8px; min-width: 0; flex: 1 1 220px; max-width: 100%; }
+.fact .lab { font: 700 .7rem/1 var(--font-mono); letter-spacing: .06em; color: var(--tag-fact-sub); display: block; margin-bottom: 5px; }
+.fact .type { font: 800 1.35rem/1 var(--font-mono); letter-spacing: .04em; margin-right: 8px; }
+.fact .str { font-size: .82rem; }
+.fact .src, .fact .ctr { display: block; margin-top: 6px; font-size: .78rem; line-height: 1.6; color: var(--tag-fact-sub); }
+.fact .src a, .fact .ctr a { color: #FFFFFF; }
+.fact .chk { display: block; margin-top: 4px; font: 600 .7rem/1.4 var(--font-mono); color: var(--tag-fact-sub); }
+.joke {
+  flex: 0 1 auto; align-self: center; background: var(--tag-joke-bg); color: var(--tag-joke-fg);
+  border: 2px dashed var(--tag-joke-border); padding: 6px 10px; font-size: .86rem; font-weight: 700;
+  transform: rotate(-2.5deg); max-width: 100%;
+}
+.joke .lab { display: block; font: 700 .68rem/1.2 var(--font-mono); letter-spacing: .04em; }
+
+/* Zone 2: stage. Portrait well is 104px at every width (spec §5.3); only the sprite shrinks on phones. */
+.z2 { display: grid; grid-template-columns: 104px 1fr; gap: 16px; padding: 16px 14px; align-items: start; }
+.well { width: 104px; height: 104px; background: var(--c-bg); border: 2px solid var(--border-ink); display: grid; place-items: center; position: relative; }
+.sprite { width: 96px; height: 96px; display: block; image-rendering: pixelated; }
+.sprite .pose-active { display: none; }
+.card:hover .sprite .pose-active, .card:focus-within .sprite .pose-active, .card:focus .sprite .pose-active { display: inline; }
+.card:hover .sprite .pose-idle, .card:focus-within .sprite .pose-idle, .card:focus .sprite .pose-idle { display: none; }
+.chip { position: absolute; right: -10px; bottom: -10px; width: 24px; height: 24px; background: #fff; border: 2px solid var(--border-ink); padding: 2px; }
+.who { min-width: 0; }
+.nick { font-size: 1.22rem; font-weight: 800; margin: 0; line-height: 1.35; color: var(--c-dark); }
+.combo { font: 600 .8rem/1.4 var(--font-mono); color: var(--ink-secondary); margin: 2px 0 8px; }
+.line { margin: 0; font-size: .98rem; }
+.line::before { content: "“"; } .line::after { content: "”"; }
+
+/* Zone 3/4 */
+.z3, .z4 { padding: 10px 14px; border-top: 1px dashed var(--border-hairline); font-size: .9rem; }
+.layer { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: baseline; margin: 0; }
+.layer dt { font-weight: 700; white-space: nowrap; }
+.layer dt span { display: inline-block; font: 600 .72rem/1.5 var(--font-mono); border: 1px solid var(--c-dark); color: var(--c-dark); padding: 0 5px; margin-left: 4px; }
+.layer dd { margin: 0; }
+.z4 p { margin: 0; }
+.z4 .up::before { content: "▲ "; color: var(--codex-accent); }
+.z4 .down::before { content: "▼ "; color: var(--grok-main); }
+.z5 { border-top: 2px solid var(--border-ink); margin-top: auto; }
+.z5 summary { cursor: pointer; padding: 10px 14px; font-size: .88rem; font-weight: 700; list-style: none; }
+.z5 summary::-webkit-details-marker { display: none; }
+.z5 summary::before { content: "▸ "; }
+.z5[open] summary::before { content: "▾ "; }
+.z5 .drawer { padding: 0 14px 14px; font-size: .86rem; line-height: 1.75; color: var(--ink-secondary); background: var(--bg-surface); }
+.z5 .drawer p { margin: 0 0 6px; }
+.d { white-space: nowrap; }
+
+@media (max-width: 419px) {
+  .z2 { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .sprite { width: 80px; height: 80px; }
+  .joke { align-self: flex-start; }
+}
+
+/* ---------- Transition ---------- */
+.bridge { margin: 36px 0 0; }
+.pixel-rule { display: flex; height: 8px; max-width: 1080px; margin: 0 auto; }
+.pixel-rule i { flex: 1; } .pixel-rule i:nth-child(1){background:var(--grok-main)} .pixel-rule i:nth-child(2){background:var(--gemini-main)} .pixel-rule i:nth-child(3){background:var(--claude-main)} .pixel-rule i:nth-child(4){background:var(--codex-accent)}
+.bridge-q { font-size: clamp(1.08rem, 2.2vw, 1.3rem); font-weight: 700; line-height: 1.65; text-align: center; margin: 34px auto 6px; }
+.bridge-note { text-align: center; color: var(--ink-muted); font-size: .85rem; margin: 0 0 8px; }
+
+/* ---------- Essay ---------- */
+.part { padding: 34px 0 10px; }
+.part h2 { font-size: var(--text-h2); line-height: 1.4; margin: 0 0 10px; }
+.part h3 { font-size: 1.125rem; line-height: 1.5; margin: 30px 0 6px; }
+.part p { margin: 0 0 14px; }
+.cite { font-size: .78rem; color: var(--ink-muted); white-space: normal; }
+.cite a { color: var(--ink-muted); }
+.unv { font: 600 .74rem/1.4 var(--font-mono); color: var(--tag-joke-fg); background: var(--tag-joke-bg); border: 1px dashed var(--tag-joke-border); padding: 1px 5px; white-space: nowrap; margin-left: 6px; vertical-align: middle; }
+.scope-intro { font-size: .95rem; color: var(--ink-secondary); }
+.fence { border-left: 3px solid var(--ink-primary); background: var(--bg-surface); padding: 10px 14px; margin: 0 0 16px; font-size: .95rem; }
+.fence h4 { font-size: .98rem; line-height: 1.5; margin: 0 0 6px; }
+.fence .lab { font: 700 .72rem/1 var(--font-mono); letter-spacing: .05em; display: block; margin-bottom: 6px; color: var(--ink-secondary); }
+.fence p { margin: 0 0 8px; }
+.fence .bound { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border-hairline); }
+blockquote.xq { margin: 0 0 16px; padding: 8px 14px; border-left: 3px solid var(--border-hairline); color: var(--ink-secondary); font-size: .95rem; }
+blockquote.xq p { margin: 0 0 4px; }
+blockquote.xq .tr { font-size: .9rem; }
+
+/* Tony's confirmed quote: an anecdote, styled apart from the white, ink-ruled evidence fences */
+.tony-quote {
+  display: grid; grid-template-columns: 32px 1fr; gap: 14px; align-items: start;
+  margin: 18px 0 22px; padding: 16px 16px 14px; background: var(--grok-bg);
+  border-top: 4px solid var(--grok-main); border-bottom: 1px solid var(--grok-main);
+}
+.tony-quote .tq-label { display: inline-block; font: 700 .72rem/1.4 var(--font-mono); letter-spacing: .05em; color: var(--grok-dark); border: 1px dashed var(--grok-dark); padding: 1px 6px; margin-bottom: 8px; }
+.tony-quote .tq-text { margin: 0; font-size: 1.12rem; font-weight: 700; line-height: 1.75; color: var(--ink-primary); }
+.tony-quote figcaption { margin-top: 6px; font-size: .88rem; color: var(--grok-dark); font-weight: 700; }
+.stamp { display: block; width: 32px; height: 32px; }
+
+/* ---------- Part 3 ---------- */
+.lead-cap { background: var(--bg-surface); border: 1px solid var(--border-hairline); padding: 12px 14px; font-size: .95rem; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 12px; }
+.filters button {
+  font: inherit; font-size: .88rem; padding: 6px 12px; background: var(--bg-surface); color: var(--ink-primary);
+  border: 2px solid var(--border-ink); cursor: pointer; box-shadow: 2px 2px 0 var(--border-ink);
+}
+.filters button[aria-pressed="true"] { background: var(--ink-primary); color: var(--bg-page); }
+.schem { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 12px 0 18px; }
+@media (min-width: 760px) { .schem { grid-template-columns: repeat(3, 1fr); } }
+/* Scenario highlight = border + background + badge. Never dims readable text. */
+.pane { margin: 0; background: var(--bg-surface); border: 2px solid var(--border-hairline); padding: 12px; transition: border-color .2s, box-shadow .2s, background-color .2s; }
+.pane h4 { margin: 0 0 2px; font-size: 1rem; }
+.pane .tools { font: 600 .76rem/1.4 var(--font-mono); color: var(--ink-muted); margin: 0 0 8px; }
+.pane svg { width: 100%; height: auto; display: block; }
+.pane p { margin: 8px 0 0; font-size: .86rem; line-height: 1.65; color: var(--ink-secondary); }
+.pane .hl { display: none; font: 700 .72rem/1.4 var(--font-mono); background: var(--ink-primary); color: var(--bg-page); padding: 2px 6px; margin-bottom: 6px; }
+.pane.on { border: 3px solid var(--ink-primary); background: var(--hl-bg); box-shadow: var(--shadow-pixel); }
+.pane.on .hl { display: inline-block; }
+.cmp { width: 100%; border-collapse: collapse; font-size: .9rem; line-height: 1.6; background: var(--bg-surface); margin: 0 0 18px; }
+.cmp th, .cmp td { border: 1px solid var(--border-hairline); padding: 9px 10px; text-align: left; vertical-align: top; }
+.cmp thead th { background: var(--bg-subtle); font-size: .88rem; }
+.cmp tbody th { background: var(--bg-subtle); width: 8.5em; font-weight: 700; }
+.cmp tbody th .mono { font-size: .75rem; font-weight: 400; }
+.cmp td.on, .cmp th.on { background: var(--hl-bg); box-shadow: inset 0 0 0 2px var(--ink-primary); }
+.cmp-note { margin: -10px 0 18px; }
+@media (max-width: 680px) {
+  .cmp, .cmp tbody, .cmp tr, .cmp th, .cmp td { display: block; width: 100%; }
+  .cmp thead { display: none; }
+  .cmp tr { margin-bottom: 10px; border: 1px solid var(--border-hairline); }
+  .cmp tbody th { width: 100%; border: 0; border-bottom: 1px solid var(--border-hairline); }
+  .cmp td { border: 0; border-bottom: 1px dashed var(--border-hairline); }
+  .cmp td::before { content: attr(data-col); display: block; font: 700 .74rem/1.4 var(--font-mono); color: var(--ink-muted); }
+}
+.hybrid-h { margin: 0 0 8px; }
+.hybrid { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 0 0 18px; padding: 0; list-style: none; }
+@media (min-width: 760px) { .hybrid { grid-template-columns: 1fr 1fr; } }
+.hybrid li { background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: 999px; padding: 8px 16px; font-size: .88rem; line-height: 1.6; }
+@media (max-width: 759px) { .hybrid li { border-radius: 10px; } }
+.hybrid b { margin-right: 6px; }
+.punch { font-size: 1.08rem; font-weight: 700; border-top: 2px solid var(--ink-primary); border-bottom: 2px solid var(--ink-primary); padding: 14px 0; margin: 20px 0; line-height: 1.75; }
+
+/* ---------- Sources ---------- */
+.sources { padding: 26px 0 60px; font-size: .82rem; color: var(--ink-secondary); line-height: 1.7; }
+.sources h2 { font-size: 1rem; margin: 0 0 8px; color: var(--ink-primary); }
+.sources ol { padding-left: 1.6em; margin: 0; }
+.sources li { margin-bottom: 3px; }
+.sources a { word-break: break-all; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .pane { transition: none; }
+  .card:hover, .card:focus-within { transform: none; box-shadow: var(--shadow-pixel); border-color: var(--c-main); }
+  .card:hover .sprite .pose-active, .card:focus-within .sprite .pose-active, .card:focus .sprite .pose-active { display: none; }
+  .card:hover .sprite .pose-idle, .card:focus-within .sprite .pose-idle, .card:focus .sprite .pose-idle { display: inline; }
+  .joke, .legend .joke-chip { transform: none; }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- No-JS fallback: headings only. check.mjs asserts each data-fb text equals the JSON value at that path. -->
+  <header class="hero wrap">
+    <p class="kicker" data-fb="hero.kicker">MBTI-in-LLM · 一、像素工位图鉴</p>
+    <h1 data-fb="hero.title">给 AI 贴 MBTI 之后：从像素工位图鉴到三种多智能体编排</h1>
+  </header>
+  <main class="essay fb">
+    <h2 data-fb="part2.title">别真信 MBTI，但别小看「像人」的工程价值</h2>
+    <h2 data-fb="part3.title">三种编排范式早已成型：什么活该交到哪一层？</h2>
+    <noscript><p class="fb-note">本页正文（四张工位卡、第二、三部分与全部来源）由页内脚本从内嵌的 JSON 渲染，不发起任何网络请求。当前浏览器没有运行脚本，所以只显示标题；开启 JavaScript 后即可阅读全文。</p></noscript>
+  </main>
+</div>
+
+<!-- Art only (no copy): pixel sprites and chips from spec §5.3; titles/labels are filled from the JSON. -->
+<template id="sp-grok"><svg class="sprite" viewBox="0 0 16 16" overflow="visible" shape-rendering="crispEdges"><title></title><g class="pose-idle"><rect x="4" y="0" width="6" height="1" fill="#1A1918"/><rect x="3" y="1" width="1" height="1" fill="#1A1918"/><rect x="4" y="1" width="6" height="1" fill="#F5B700"/><rect x="10" y="1" width="1" height="1" fill="#1A1918"/><rect x="2" y="2" width="1" height="1" fill="#1A1918"/><rect x="4" y="2" width="6" height="1" fill="#1A1918"/><rect x="11" y="2" width="1" height="1" fill="#1A1918"/><rect x="2" y="3" width="2" height="1" fill="#1A1918"/><rect x="4" y="3" width="6" height="1" fill="#FF855E"/><rect x="10" y="3" width="2" height="1" fill="#1A1918"/><rect x="2" y="4" width="1" height="1" fill="#1A1918"/><rect x="3" y="4" width="8" height="1" fill="#E04F2E"/><rect x="11" y="4" width="1" height="1" fill="#1A1918"/><rect x="2" y="5" width="1" height="1" fill="#1A1918"/><rect x="3" y="5" width="1" height="1" fill="#E04F2E"/><rect x="4" y="5" width="1" height="1" fill="#1A1918"/><rect x="5" y="5" width="1" height="1" fill="#FFFFFF"/><rect x="6" y="5" width="2" height="1" fill="#E04F2E"/><rect x="8" y="5" width="1" height="1" fill="#1A1918"/><rect x="9" y="5" width="1" height="1" fill="#FFFFFF"/><rect x="10" y="5" width="1" height="1" fill="#E04F2E"/><rect x="11" y="5" width="1" height="1" fill="#1A1918"/><rect x="2" y="6" width="1" height="1" fill="#1A1918"/><rect x="3" y="6" width="1" height="1" fill="#E04F2E"/><rect x="4" y="6" width="2" height="1" fill="#1A1918"/><rect x="6" y="6" width="2" height="1" fill="#E04F2E"/><rect x="8" y="6" width="2" height="1" fill="#1A1918"/><rect x="10" y="6" width="1" height="1" fill="#E04F2E"/><rect x="11" y="6" width="1" height="1" fill="#1A1918"/><rect x="2" y="7" width="1" height="1" fill="#1A1918"/><rect x="3" y="7" width="8" height="1" fill="#E04F2E"/><rect x="11" y="7" width="1" height="1" fill="#1A1918"/><rect x="13" y="7" width="2" height="1" fill="#F5B700"/><rect x="2" y="8" width="1" height="1" fill="#1A1918"/><rect x="3" y="8" width="2" height="1" fill="#E04F2E"/><rect x="5" y="8" width="1" height="1" fill="#1A1918"/><rect x="6" y="8" width="2" height="1" fill="#FFFFFF"/><rect x="8" y="8" width="1" height="1" fill="#1A1918"/><rect x="9" y="8" width="2" height="1" fill="#E04F2E"/><rect x="11" y="8" width="1" height="1" fill="#1A1918"/><rect x="12" y="8" width="2" height="1" fill="#F5B700"/><rect x="14" y="8" width="1" height="1" fill="#FFE26A"/><rect x="2" y="9" width="1" height="1" fill="#1A1918"/><rect x="3" y="9" width="2" height="1" fill="#E04F2E"/><rect x="5" y="9" width="4" height="1" fill="#9E2F18"/><rect x="9" y="9" width="2" height="1" fill="#E04F2E"/><rect x="11" y="9" width="1" height="1" fill="#1A1918"/><rect x="12" y="9" width="2" height="1" fill="#F5B700"/><rect x="2" y="10" width="1" height="1" fill="#1A1918"/><rect x="3" y="10" width="2" height="1" fill="#E04F2E"/><rect x="5" y="10" width="3" height="1" fill="#F5B700"/><rect x="8" y="10" width="3" height="1" fill="#E04F2E"/><rect x="11" y="10" width="1" height="1" fill="#1A1918"/><rect x="2" y="11" width="1" height="1" fill="#1A1918"/><rect x="3" y="11" width="2" height="1" fill="#9E2F18"/><rect x="5" y="11" width="3" height="1" fill="#F5B700"/><rect x="8" y="11" width="3" height="1" fill="#9E2F18"/><rect x="11" y="11" width="1" height="1" fill="#1A1918"/><rect x="3" y="12" width="8" height="1" fill="#1A1918"/><rect x="4" y="13" width="2" height="1" fill="#1A1918"/><rect x="8" y="13" width="2" height="1" fill="#1A1918"/><rect x="4" y="14" width="2" height="1" fill="#1A1918"/><rect x="8" y="14" width="2" height="1" fill="#1A1918"/></g><g class="pose-active"><rect x="4" y="0" width="6" height="1" fill="#1A1918"/><rect x="3" y="1" width="1" height="1" fill="#1A1918"/><rect x="4" y="1" width="6" height="1" fill="#F5B700"/><rect x="10" y="1" width="1" height="1" fill="#1A1918"/><rect x="2" y="2" width="1" height="1" fill="#1A1918"/><rect x="4" y="2" width="6" height="1" fill="#1A1918"/><rect x="11" y="2" width="1" height="1" fill="#1A1918"/><rect x="2" y="3" width="2" height="1" fill="#1A1918"/><rect x="4" y="3" width="6" height="1" fill="#FF855E"/><rect x="10" y="3" width="2" height="1" fill="#1A1918"/><rect x="2" y="4" width="1" height="1" fill="#1A1918"/><rect x="3" y="4" width="8" height="1" fill="#E04F2E"/><rect x="11" y="4" width="1" height="1" fill="#1A1918"/><rect x="2" y="5" width="1" height="1" fill="#1A1918"/><rect x="3" y="5" width="1" height="1" fill="#E04F2E"/><rect x="4" y="5" width="1" height="1" fill="#1A1918"/><rect x="5" y="5" width="1" height="1" fill="#FFFFFF"/><rect x="6" y="5" width="2" height="1" fill="#E04F2E"/><rect x="8" y="5" width="1" height="1" fill="#1A1918"/><rect x="9" y="5" width="1" height="1" fill="#FFFFFF"/><rect x="10" y="5" width="1" height="1" fill="#E04F2E"/><rect x="11" y="5" width="1" height="1" fill="#1A1918"/><rect x="2" y="6" width="1" height="1" fill="#1A1918"/><rect x="3" y="6" width="1" height="1" fill="#E04F2E"/><rect x="4" y="6" width="2" height="1" fill="#1A1918"/><rect x="6" y="6" width="2" height="1" fill="#E04F2E"/><rect x="8" y="6" width="2" height="1" fill="#1A1918"/><rect x="10" y="6" width="1" height="1" fill="#E04F2E"/><rect x="11" y="6" width="1" height="1" fill="#1A1918"/><rect x="15" y="6" width="1" height="1" fill="#FFE26A"/><rect x="2" y="7" width="1" height="1" fill="#1A1918"/><rect x="3" y="7" width="8" height="1" fill="#E04F2E"/><rect x="11" y="7" width="1" height="1" fill="#1A1918"/><rect x="13" y="7" width="2" height="1" fill="#F5B700"/><rect x="2" y="8" width="1" height="1" fill="#1A1918"/><rect x="3" y="8" width="2" height="1" fill="#E04F2E"/><rect x="5" y="8" width="1" height="1" fill="#FFFFFF"/><rect x="6" y="8" width="2" height="1" fill="#1A1918"/><rect x="8" y="8" width="1" height="1" fill="#FFFFFF"/><rect x="9" y="8" width="2" height="1" fill="#E04F2E"/><rect x="11" y="8" width="1" height="1" fill="#1A1918"/><rect x="12" y="8" width="2" height="1" fill="#F5B700"/><rect x="14" y="8" width="1" height="1" fill="#FFE26A"/><rect x="2" y="9" width="1" height="1" fill="#1A1918"/><rect x="3" y="9" width="2" height="1" fill="#E04F2E"/><rect x="5" y="9" width="4" height="1" fill="#9E2F18"/><rect x="9" y="9" width="2" height="1" fill="#E04F2E"/><rect x="11" y="9" width="1" height="1" fill="#1A1918"/><rect x="12" y="9" width="2" height="1" fill="#F5B700"/><rect x="15" y="9" width="1" height="1" fill="#FFE26A"/><rect x="2" y="10" width="1" height="1" fill="#1A1918"/><rect x="3" y="10" width="2" height="1" fill="#E04F2E"/><rect x="5" y="10" width="3" height="1" fill="#FFE26A"/><rect x="8" y="10" width="3" height="1" fill="#E04F2E"/><rect x="11" y="10" width="1" height="1" fill="#1A1918"/><rect x="2" y="11" width="1" height="1" fill="#1A1918"/><rect x="3" y="11" width="2" height="1" fill="#9E2F18"/><rect x="5" y="11" width="3" height="1" fill="#FFE26A"/><rect x="8" y="11" width="3" height="1" fill="#9E2F18"/><rect x="11" y="11" width="1" height="1" fill="#1A1918"/><rect x="3" y="12" width="8" height="1" fill="#1A1918"/><rect x="4" y="13" width="2" height="1" fill="#1A1918"/><rect x="8" y="13" width="2" height="1" fill="#1A1918"/><rect x="4" y="14" width="2" height="1" fill="#1A1918"/><rect x="8" y="14" width="2" height="1" fill="#1A1918"/></g></svg></template>
+<template id="chip-grok"><svg class="chip" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="1" width="8" height="1" fill="#1A1918"/><rect x="0" y="2" width="1" height="1" fill="#1A1918"/><rect x="1" y="2" width="6" height="1" fill="#F5B700"/><rect x="7" y="2" width="1" height="1" fill="#1A1918"/><rect x="0" y="3" width="1" height="1" fill="#1A1918"/><rect x="1" y="3" width="1" height="1" fill="#F5B700"/><rect x="2" y="3" width="4" height="1" fill="#1A1918"/><rect x="6" y="3" width="1" height="1" fill="#F5B700"/><rect x="7" y="3" width="1" height="1" fill="#1A1918"/><rect x="0" y="4" width="1" height="1" fill="#1A1918"/><rect x="1" y="4" width="6" height="1" fill="#F5B700"/><rect x="7" y="4" width="1" height="1" fill="#1A1918"/><rect x="0" y="5" width="1" height="1" fill="#1A1918"/><rect x="1" y="5" width="1" height="1" fill="#F5B700"/><rect x="2" y="5" width="3" height="1" fill="#1A1918"/><rect x="5" y="5" width="2" height="1" fill="#F5B700"/><rect x="7" y="5" width="1" height="1" fill="#1A1918"/><rect x="0" y="6" width="1" height="1" fill="#1A1918"/><rect x="1" y="6" width="6" height="1" fill="#F5B700"/><rect x="7" y="6" width="1" height="1" fill="#1A1918"/><rect x="0" y="7" width="8" height="1" fill="#1A1918"/></svg></template>
+<template id="sp-gemini"><svg class="sprite" viewBox="0 0 16 16" overflow="visible" shape-rendering="crispEdges"><title></title><g class="pose-idle"><rect x="7" y="0" width="1" height="1" fill="#FFD447"/><rect x="6" y="1" width="1" height="1" fill="#FFD447"/><rect x="7" y="1" width="1" height="1" fill="#00C2D1"/><rect x="8" y="1" width="1" height="1" fill="#FFD447"/><rect x="7" y="2" width="1" height="1" fill="#FFD447"/><rect x="3" y="3" width="8" height="1" fill="#1A1918"/><rect x="2" y="4" width="1" height="1" fill="#1A1918"/><rect x="3" y="4" width="8" height="1" fill="#6CA8FF"/><rect x="11" y="4" width="1" height="1" fill="#1A1918"/><rect x="2" y="5" width="1" height="1" fill="#1A1918"/><rect x="3" y="5" width="8" height="1" fill="#2B6CF6"/><rect x="11" y="5" width="1" height="1" fill="#1A1918"/><rect x="2" y="6" width="1" height="1" fill="#1A1918"/><rect x="3" y="6" width="1" height="1" fill="#2B6CF6"/><rect x="4" y="6" width="2" height="1" fill="#FFFFFF"/><rect x="6" y="6" width="2" height="1" fill="#2B6CF6"/><rect x="8" y="6" width="2" height="1" fill="#FFFFFF"/><rect x="10" y="6" width="1" height="1" fill="#2B6CF6"/><rect x="11" y="6" width="1" height="1" fill="#1A1918"/><rect x="2" y="7" width="1" height="1" fill="#1A1918"/><rect x="3" y="7" width="1" height="1" fill="#2B6CF6"/><rect x="4" y="7" width="1" height="1" fill="#FFFFFF"/><rect x="5" y="7" width="1" height="1" fill="#1A1918"/><rect x="6" y="7" width="2" height="1" fill="#2B6CF6"/><rect x="8" y="7" width="1" height="1" fill="#1A1918"/><rect x="9" y="7" width="1" height="1" fill="#FFFFFF"/><rect x="10" y="7" width="1" height="1" fill="#2B6CF6"/><rect x="11" y="7" width="1" height="1" fill="#1A1918"/><rect x="2" y="8" width="1" height="1" fill="#1A1918"/><rect x="3" y="8" width="8" height="1" fill="#2B6CF6"/><rect x="11" y="8" width="1" height="1" fill="#1A1918"/><rect x="2" y="9" width="1" height="1" fill="#1A1918"/><rect x="3" y="9" width="2" height="1" fill="#2B6CF6"/><rect x="5" y="9" width="1" height="1" fill="#1A1918"/><rect x="6" y="9" width="2" height="1" fill="#FFD447"/><rect x="8" y="9" width="1" height="1" fill="#1A1918"/><rect x="9" y="9" width="2" height="1" fill="#2B6CF6"/><rect x="11" y="9" width="1" height="1" fill="#1A1918"/><rect x="2" y="10" width="1" height="1" fill="#1A1918"/><rect x="3" y="10" width="8" height="1" fill="#2B6CF6"/><rect x="11" y="10" width="1" height="1" fill="#1A1918"/><rect x="2" y="11" width="1" height="1" fill="#1A1918"/><rect x="3" y="11" width="8" height="1" fill="#1B47A8"/><rect x="11" y="11" width="1" height="1" fill="#1A1918"/><rect x="3" y="12" width="8" height="1" fill="#1A1918"/><rect x="4" y="13" width="2" height="1" fill="#1A1918"/><rect x="8" y="13" width="2" height="1" fill="#1A1918"/><rect x="4" y="15" width="6" height="1" fill="#1B47A8"/></g><g class="pose-active"><g transform="translate(0,-1)"><rect x="7" y="0" width="1" height="1" fill="#FFD447"/><rect x="6" y="1" width="1" height="1" fill="#FFD447"/><rect x="7" y="1" width="1" height="1" fill="#00C2D1"/><rect x="8" y="1" width="1" height="1" fill="#FFD447"/><rect x="7" y="2" width="1" height="1" fill="#FFD447"/><rect x="3" y="3" width="8" height="1" fill="#1A1918"/><rect x="2" y="4" width="1" height="1" fill="#1A1918"/><rect x="3" y="4" width="8" height="1" fill="#6CA8FF"/><rect x="11" y="4" width="1" height="1" fill="#1A1918"/><rect x="14" y="4" width="1" height="1" fill="#FFD447"/><rect x="1" y="5" width="1" height="1" fill="#FFD447"/><rect x="2" y="5" width="1" height="1" fill="#1A1918"/><rect x="3" y="5" width="8" height="1" fill="#2B6CF6"/><rect x="11" y="5" width="1" height="1" fill="#1A1918"/><rect x="2" y="6" width="1" height="1" fill="#1A1918"/><rect x="3" y="6" width="1" height="1" fill="#2B6CF6"/><rect x="4" y="6" width="2" height="1" fill="#FFFFFF"/><rect x="6" y="6" width="2" height="1" fill="#2B6CF6"/><rect x="8" y="6" width="2" height="1" fill="#FFFFFF"/><rect x="10" y="6" width="1" height="1" fill="#2B6CF6"/><rect x="11" y="6" width="1" height="1" fill="#1A1918"/><rect x="2" y="7" width="1" height="1" fill="#1A1918"/><rect x="3" y="7" width="1" height="1" fill="#2B6CF6"/><rect x="4" y="7" width="1" height="1" fill="#FFFFFF"/><rect x="5" y="7" width="1" height="1" fill="#1A1918"/><rect x="6" y="7" width="2" height="1" fill="#2B6CF6"/><rect x="8" y="7" width="1" height="1" fill="#1A1918"/><rect x="9" y="7" width="1" height="1" fill="#FFFFFF"/><rect x="10" y="7" width="1" height="1" fill="#2B6CF6"/><rect x="11" y="7" width="1" height="1" fill="#1A1918"/><rect x="2" y="8" width="1" height="1" fill="#1A1918"/><rect x="3" y="8" width="8" height="1" fill="#2B6CF6"/><rect x="11" y="8" width="1" height="1" fill="#1A1918"/><rect x="2" y="9" width="1" height="1" fill="#1A1918"/><rect x="3" y="9" width="2" height="1" fill="#2B6CF6"/><rect x="5" y="9" width="1" height="1" fill="#1A1918"/><rect x="6" y="9" width="2" height="1" fill="#FFD447"/><rect x="8" y="9" width="1" height="1" fill="#1A1918"/><rect x="9" y="9" width="2" height="1" fill="#2B6CF6"/><rect x="11" y="9" width="1" height="1" fill="#1A1918"/><rect x="2" y="10" width="1" height="1" fill="#1A1918"/><rect x="3" y="10" width="8" height="1" fill="#2B6CF6"/><rect x="11" y="10" width="1" height="1" fill="#1A1918"/><rect x="2" y="11" width="1" height="1" fill="#1A1918"/><rect x="3" y="11" width="8" height="1" fill="#1B47A8"/><rect x="11" y="11" width="1" height="1" fill="#1A1918"/><rect x="3" y="12" width="8" height="1" fill="#1A1918"/><rect x="4" y="13" width="2" height="1" fill="#1A1918"/><rect x="8" y="13" width="2" height="1" fill="#1A1918"/></g><rect x="6" y="15" width="4" height="1" fill="#1B47A8"/></g></svg></template>
+<template id="chip-gemini"><svg class="chip" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="1" height="1" fill="#FFD447"/><rect x="3" y="1" width="1" height="1" fill="#FFD447"/><rect x="2" y="2" width="1" height="1" fill="#FFD447"/><rect x="3" y="2" width="1" height="1" fill="#00C2D1"/><rect x="4" y="2" width="1" height="1" fill="#FFD447"/><rect x="0" y="3" width="2" height="1" fill="#FFD447"/><rect x="2" y="3" width="3" height="1" fill="#00C2D1"/><rect x="5" y="3" width="2" height="1" fill="#FFD447"/><rect x="2" y="4" width="1" height="1" fill="#FFD447"/><rect x="3" y="4" width="1" height="1" fill="#00C2D1"/><rect x="4" y="4" width="1" height="1" fill="#FFD447"/><rect x="3" y="5" width="1" height="1" fill="#FFD447"/><rect x="3" y="6" width="1" height="1" fill="#FFD447"/></svg></template>
+<template id="sp-claude"><svg class="sprite" viewBox="0 0 16 16" overflow="visible" shape-rendering="crispEdges"><title></title><g class="pose-idle"><rect x="4" y="1" width="6" height="1" fill="#1A1918"/><rect x="3" y="2" width="1" height="1" fill="#1A1918"/><rect x="4" y="2" width="6" height="1" fill="#E89B78"/><rect x="10" y="2" width="1" height="1" fill="#1A1918"/><rect x="2" y="3" width="1" height="1" fill="#1A1918"/><rect x="3" y="3" width="8" height="1" fill="#C86A45"/><rect x="11" y="3" width="1" height="1" fill="#1A1918"/><rect x="2" y="4" width="1" height="1" fill="#1A1918"/><rect x="3" y="4" width="8" height="1" fill="#C86A45"/><rect x="11" y="4" width="1" height="1" fill="#1A1918"/><rect x="2" y="5" width="10" height="1" fill="#1A1918"/><rect x="2" y="6" width="1" height="1" fill="#1A1918"/><rect x="3" y="6" width="3" height="1" fill="#FFFFFF"/><rect x="6" y="6" width="2" height="1" fill="#1A1918"/><rect x="8" y="6" width="3" height="1" fill="#FFFFFF"/><rect x="11" y="6" width="1" height="1" fill="#1A1918"/><rect x="13" y="6" width="2" height="1" fill="#EFE6D8"/><rect x="2" y="7" width="1" height="1" fill="#1A1918"/><rect x="3" y="7" width="1" height="1" fill="#FFFFFF"/><rect x="4" y="7" width="1" height="1" fill="#1A1918"/><rect x="5" y="7" width="1" height="1" fill="#FFFFFF"/><rect x="6" y="7" width="2" height="1" fill="#1A1918"/><rect x="8" y="7" width="1" height="1" fill="#FFFFFF"/><rect x="9" y="7" width="1" height="1" fill="#1A1918"/><rect x="10" y="7" width="1" height="1" fill="#FFFFFF"/><rect x="11" y="7" width="1" height="1" fill="#1A1918"/><rect x="12" y="7" width="2" height="1" fill="#EFE6D8"/><rect x="14" y="7" width="1" height="1" fill="#F5B700"/><rect x="2" y="8" width="10" height="1" fill="#1A1918"/><rect x="12" y="8" width="3" height="1" fill="#EFE6D8"/><rect x="2" y="9" width="1" height="1" fill="#1A1918"/><rect x="3" y="9" width="8" height="1" fill="#C86A45"/><rect x="11" y="9" width="1" height="1" fill="#1A1918"/><rect x="12" y="9" width="3" height="1" fill="#EFE6D8"/><rect x="2" y="10" width="1" height="1" fill="#1A1918"/><rect x="3" y="10" width="2" height="1" fill="#C86A45"/><rect x="5" y="10" width="4" height="1" fill="#1A1918"/><rect x="9" y="10" width="2" height="1" fill="#C86A45"/><rect x="11" y="10" width="1" height="1" fill="#1A1918"/><rect x="12" y="10" width="2" height="1" fill="#EFE6D8"/><rect x="2" y="11" width="1" height="1" fill="#1A1918"/><rect x="3" y="11" width="8" height="1" fill="#8F4226"/><rect x="11" y="11" width="1" height="1" fill="#1A1918"/><rect x="3" y="12" width="8" height="1" fill="#1A1918"/><rect x="4" y="13" width="2" height="1" fill="#1A1918"/><rect x="8" y="13" width="2" height="1" fill="#1A1918"/><rect x="4" y="14" width="2" height="1" fill="#1A1918"/><rect x="8" y="14" width="2" height="1" fill="#1A1918"/></g><g class="pose-active"><rect x="4" y="1" width="6" height="1" fill="#1A1918"/><rect x="3" y="2" width="1" height="1" fill="#1A1918"/><rect x="4" y="2" width="6" height="1" fill="#E89B78"/><rect x="10" y="2" width="1" height="1" fill="#1A1918"/><rect x="2" y="3" width="1" height="1" fill="#1A1918"/><rect x="3" y="3" width="8" height="1" fill="#C86A45"/><rect x="11" y="3" width="1" height="1" fill="#1A1918"/><rect x="2" y="4" width="1" height="1" fill="#1A1918"/><rect x="3" y="4" width="8" height="1" fill="#C86A45"/><rect x="11" y="4" width="1" height="1" fill="#1A1918"/><rect x="2" y="5" width="10" height="1" fill="#1A1918"/><rect x="2" y="6" width="1" height="1" fill="#1A1918"/><rect x="3" y="6" width="3" height="1" fill="#FFFFFF"/><rect x="6" y="6" width="2" height="1" fill="#1A1918"/><rect x="8" y="6" width="3" height="1" fill="#FFFFFF"/><rect x="11" y="6" width="1" height="1" fill="#1A1918"/><rect x="13" y="6" width="1" height="1" fill="#EFE6D8"/><rect x="14" y="6" width="1" height="1" fill="#F5B700"/><rect x="15" y="6" width="1" height="1" fill="#EFE6D8"/><rect x="2" y="7" width="1" height="1" fill="#1A1918"/><rect x="3" y="7" width="2" height="1" fill="#FFFFFF"/><rect x="5" y="7" width="3" height="1" fill="#1A1918"/><rect x="8" y="7" width="2" height="1" fill="#FFFFFF"/><rect x="10" y="7" width="2" height="1" fill="#1A1918"/><rect x="12" y="7" width="2" height="1" fill="#EFE6D8"/><rect x="14" y="7" width="1" height="1" fill="#F5B700"/><rect x="2" y="8" width="10" height="1" fill="#1A1918"/><rect x="12" y="8" width="3" height="1" fill="#EFE6D8"/><rect x="2" y="9" width="1" height="1" fill="#1A1918"/><rect x="3" y="9" width="8" height="1" fill="#C86A45"/><rect x="11" y="9" width="1" height="1" fill="#1A1918"/><rect x="12" y="9" width="3" height="1" fill="#EFE6D8"/><rect x="2" y="10" width="1" height="1" fill="#1A1918"/><rect x="3" y="10" width="2" height="1" fill="#C86A45"/><rect x="5" y="10" width="4" height="1" fill="#1A1918"/><rect x="9" y="10" width="2" height="1" fill="#C86A45"/><rect x="11" y="10" width="1" height="1" fill="#1A1918"/><rect x="12" y="10" width="2" height="1" fill="#EFE6D8"/><rect x="2" y="11" width="1" height="1" fill="#1A1918"/><rect x="3" y="11" width="8" height="1" fill="#8F4226"/><rect x="11" y="11" width="1" height="1" fill="#1A1918"/><rect x="3" y="12" width="8" height="1" fill="#1A1918"/><rect x="4" y="13" width="2" height="1" fill="#1A1918"/><rect x="8" y="13" width="2" height="1" fill="#1A1918"/><rect x="4" y="14" width="2" height="1" fill="#1A1918"/><rect x="8" y="14" width="2" height="1" fill="#1A1918"/></g></svg></template>
+<template id="chip-claude"><svg class="chip" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="7" height="1" fill="#1A1918"/><rect x="0" y="1" width="1" height="1" fill="#1A1918"/><rect x="1" y="1" width="4" height="1" fill="#EFE6D8"/><rect x="5" y="1" width="1" height="1" fill="#C86A45"/><rect x="6" y="1" width="1" height="1" fill="#1A1918"/><rect x="0" y="2" width="1" height="1" fill="#1A1918"/><rect x="1" y="2" width="1" height="1" fill="#EFE6D8"/><rect x="2" y="2" width="3" height="1" fill="#1A1918"/><rect x="5" y="2" width="1" height="1" fill="#C86A45"/><rect x="6" y="2" width="1" height="1" fill="#1A1918"/><rect x="0" y="3" width="1" height="1" fill="#1A1918"/><rect x="1" y="3" width="5" height="1" fill="#EFE6D8"/><rect x="6" y="3" width="1" height="1" fill="#1A1918"/><rect x="0" y="4" width="1" height="1" fill="#1A1918"/><rect x="1" y="4" width="1" height="1" fill="#EFE6D8"/><rect x="2" y="4" width="3" height="1" fill="#1A1918"/><rect x="5" y="4" width="1" height="1" fill="#EFE6D8"/><rect x="6" y="4" width="1" height="1" fill="#1A1918"/><rect x="0" y="5" width="1" height="1" fill="#1A1918"/><rect x="1" y="5" width="5" height="1" fill="#EFE6D8"/><rect x="6" y="5" width="1" height="1" fill="#1A1918"/><rect x="0" y="6" width="1" height="1" fill="#1A1918"/><rect x="1" y="6" width="1" height="1" fill="#EFE6D8"/><rect x="2" y="6" width="2" height="1" fill="#1A1918"/><rect x="4" y="6" width="2" height="1" fill="#EFE6D8"/><rect x="6" y="6" width="1" height="1" fill="#1A1918"/><rect x="0" y="7" width="7" height="1" fill="#1A1918"/></svg></template>
+<template id="sp-codex"><svg class="sprite" viewBox="0 0 16 16" overflow="visible" shape-rendering="crispEdges"><title></title><g class="pose-idle"><rect x="3" y="1" width="8" height="1" fill="#1A1918"/><rect x="2" y="2" width="1" height="1" fill="#1A1918"/><rect x="3" y="2" width="8" height="1" fill="#6B7D85"/><rect x="11" y="2" width="1" height="1" fill="#1A1918"/><rect x="2" y="3" width="1" height="1" fill="#1A1918"/><rect x="3" y="3" width="8" height="1" fill="#3E4C52"/><rect x="11" y="3" width="1" height="1" fill="#1A1918"/><rect x="2" y="4" width="10" height="1" fill="#1A1918"/><rect x="2" y="5" width="2" height="1" fill="#1A1918"/><rect x="4" y="5" width="1" height="1" fill="#7CE8A5"/><rect x="5" y="5" width="7" height="1" fill="#1A1918"/><rect x="13" y="5" width="2" height="1" fill="#D8E2E6"/><rect x="2" y="6" width="3" height="1" fill="#1A1918"/><rect x="5" y="6" width="1" height="1" fill="#7CE8A5"/><rect x="6" y="6" width="6" height="1" fill="#1A1918"/><rect x="12" y="6" width="1" height="1" fill="#D8E2E6"/><rect x="13" y="6" width="1" height="1" fill="#1F9D55"/><rect x="14" y="6" width="1" height="1" fill="#1A1918"/><rect x="2" y="7" width="2" height="1" fill="#1A1918"/><rect x="4" y="7" width="1" height="1" fill="#7CE8A5"/><rect x="5" y="7" width="3" height="1" fill="#1A1918"/><rect x="8" y="7" width="2" height="1" fill="#7CE8A5"/><rect x="10" y="7" width="2" height="1" fill="#1A1918"/><rect x="12" y="7" width="2" height="1" fill="#D8E2E6"/><rect x="14" y="7" width="1" height="1" fill="#1A1918"/><rect x="2" y="8" width="10" height="1" fill="#1A1918"/><rect x="12" y="8" width="1" height="1" fill="#D8E2E6"/><rect x="13" y="8" width="1" height="1" fill="#1F9D55"/><rect x="14" y="8" width="1" height="1" fill="#1A1918"/><rect x="2" y="9" width="1" height="1" fill="#1A1918"/><rect x="3" y="9" width="8" height="1" fill="#3E4C52"/><rect x="11" y="9" width="1" height="1" fill="#1A1918"/><rect x="12" y="9" width="2" height="1" fill="#D8E2E6"/><rect x="14" y="9" width="1" height="1" fill="#1A1918"/><rect x="2" y="10" width="1" height="1" fill="#1A1918"/><rect x="3" y="10" width="2" height="1" fill="#3E4C52"/><rect x="5" y="10" width="4" height="1" fill="#263035"/><rect x="9" y="10" width="2" height="1" fill="#3E4C52"/><rect x="11" y="10" width="1" height="1" fill="#1A1918"/><rect x="2" y="11" width="1" height="1" fill="#1A1918"/><rect x="3" y="11" width="8" height="1" fill="#263035"/><rect x="11" y="11" width="1" height="1" fill="#1A1918"/><rect x="3" y="12" width="8" height="1" fill="#1A1918"/><rect x="4" y="13" width="2" height="1" fill="#1A1918"/><rect x="8" y="13" width="2" height="1" fill="#1A1918"/><rect x="4" y="14" width="2" height="1" fill="#1A1918"/><rect x="8" y="14" width="2" height="1" fill="#1A1918"/></g><g class="pose-active"><rect x="3" y="1" width="8" height="1" fill="#1A1918"/><rect x="2" y="2" width="1" height="1" fill="#1A1918"/><rect x="3" y="2" width="8" height="1" fill="#6B7D85"/><rect x="11" y="2" width="1" height="1" fill="#1A1918"/><rect x="2" y="3" width="1" height="1" fill="#1A1918"/><rect x="3" y="3" width="8" height="1" fill="#3E4C52"/><rect x="11" y="3" width="1" height="1" fill="#1A1918"/><rect x="2" y="4" width="10" height="1" fill="#1A1918"/><rect x="2" y="5" width="2" height="1" fill="#1A1918"/><rect x="4" y="5" width="1" height="1" fill="#7CE8A5"/><rect x="5" y="5" width="7" height="1" fill="#1A1918"/><rect x="13" y="5" width="2" height="1" fill="#D8E2E6"/><rect x="2" y="6" width="3" height="1" fill="#1A1918"/><rect x="5" y="6" width="1" height="1" fill="#7CE8A5"/><rect x="6" y="6" width="6" height="1" fill="#1A1918"/><rect x="12" y="6" width="1" height="1" fill="#D8E2E6"/><rect x="13" y="6" width="1" height="1" fill="#7CE8A5"/><rect x="14" y="6" width="1" height="1" fill="#1A1918"/><rect x="2" y="7" width="2" height="1" fill="#1A1918"/><rect x="4" y="7" width="1" height="1" fill="#7CE8A5"/><rect x="5" y="7" width="3" height="1" fill="#1A1918"/><rect x="8" y="7" width="3" height="1" fill="#7CE8A5"/><rect x="11" y="7" width="1" height="1" fill="#1A1918"/><rect x="12" y="7" width="2" height="1" fill="#D8E2E6"/><rect x="14" y="7" width="1" height="1" fill="#1A1918"/><rect x="2" y="8" width="10" height="1" fill="#1A1918"/><rect x="12" y="8" width="1" height="1" fill="#D8E2E6"/><rect x="13" y="8" width="1" height="1" fill="#1F9D55"/><rect x="14" y="8" width="1" height="1" fill="#1A1918"/><rect x="2" y="9" width="1" height="1" fill="#1A1918"/><rect x="3" y="9" width="8" height="1" fill="#3E4C52"/><rect x="11" y="9" width="1" height="1" fill="#1A1918"/><rect x="12" y="9" width="2" height="1" fill="#D8E2E6"/><rect x="14" y="9" width="1" height="1" fill="#1A1918"/><rect x="2" y="10" width="1" height="1" fill="#1A1918"/><rect x="3" y="10" width="2" height="1" fill="#3E4C52"/><rect x="5" y="10" width="4" height="1" fill="#263035"/><rect x="9" y="10" width="2" height="1" fill="#3E4C52"/><rect x="11" y="10" width="1" height="1" fill="#1A1918"/><rect x="2" y="11" width="1" height="1" fill="#1A1918"/><rect x="3" y="11" width="8" height="1" fill="#263035"/><rect x="11" y="11" width="1" height="1" fill="#1A1918"/><rect x="3" y="12" width="8" height="1" fill="#1A1918"/><rect x="4" y="13" width="2" height="1" fill="#1A1918"/><rect x="8" y="13" width="2" height="1" fill="#1A1918"/><rect x="4" y="14" width="2" height="1" fill="#1A1918"/><rect x="8" y="14" width="2" height="1" fill="#1A1918"/></g></svg></template>
+<template id="chip-codex"><svg class="chip" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="8" height="1" fill="#1A1918"/><rect x="0" y="1" width="1" height="1" fill="#1A1918"/><rect x="1" y="1" width="6" height="1" fill="#2F3E46"/><rect x="7" y="1" width="1" height="1" fill="#1A1918"/><rect x="0" y="2" width="1" height="1" fill="#1A1918"/><rect x="1" y="2" width="5" height="1" fill="#2F3E46"/><rect x="6" y="2" width="1" height="1" fill="#7CE8A5"/><rect x="7" y="2" width="1" height="1" fill="#1A1918"/><rect x="0" y="3" width="1" height="1" fill="#1A1918"/><rect x="1" y="3" width="4" height="1" fill="#2F3E46"/><rect x="5" y="3" width="1" height="1" fill="#7CE8A5"/><rect x="6" y="3" width="1" height="1" fill="#2F3E46"/><rect x="7" y="3" width="1" height="1" fill="#1A1918"/><rect x="0" y="4" width="1" height="1" fill="#1A1918"/><rect x="1" y="4" width="1" height="1" fill="#7CE8A5"/><rect x="2" y="4" width="2" height="1" fill="#2F3E46"/><rect x="4" y="4" width="1" height="1" fill="#7CE8A5"/><rect x="5" y="4" width="2" height="1" fill="#2F3E46"/><rect x="7" y="4" width="1" height="1" fill="#1A1918"/><rect x="0" y="5" width="1" height="1" fill="#1A1918"/><rect x="1" y="5" width="1" height="1" fill="#2F3E46"/><rect x="2" y="5" width="2" height="1" fill="#7CE8A5"/><rect x="4" y="5" width="3" height="1" fill="#2F3E46"/><rect x="7" y="5" width="1" height="1" fill="#1A1918"/><rect x="0" y="6" width="1" height="1" fill="#1A1918"/><rect x="1" y="6" width="6" height="1" fill="#2F3E46"/><rect x="7" y="6" width="1" height="1" fill="#1A1918"/><rect x="0" y="7" width="8" height="1" fill="#1A1918"/></svg></template>
+<!-- Art only: Part 3 schematics. Every visible word inside them comes from JSON (data-k → part3.panes[].labels). -->
+<template id="schem-agent"><svg viewBox="0 0 240 120" role="img">
+  <defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#1A1918"/></marker></defs>
+  <circle cx="55" cy="58" r="30" fill="#FFF1E0" stroke="#1A1918" stroke-width="2"/>
+  <text x="55" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#1A1918" data-k="botA"></text>
+  <text x="55" y="70" text-anchor="middle" font-size="9" fill="#57534E" font-family="monospace" data-k="mem"></text>
+  <circle cx="185" cy="58" r="30" fill="#EBF3EE" stroke="#1A1918" stroke-width="2"/>
+  <text x="185" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#1A1918" data-k="botB"></text>
+  <text x="185" y="70" text-anchor="middle" font-size="9" fill="#57534E" font-family="monospace" data-k="mem"></text>
+  <line x1="90" y1="58" x2="150" y2="58" stroke="#1A1918" stroke-width="2" marker-start="url(#ah)" marker-end="url(#ah)"/>
+  <text x="120" y="50" text-anchor="middle" font-size="10" fill="#1A1918" font-family="monospace" data-k="link"></text>
+  <circle cx="120" cy="100" r="11" fill="#fff" stroke="#1A1918" stroke-width="2"/>
+  <path d="M120 93v7h5" stroke="#1A1918" stroke-width="2" fill="none"/>
+  <text x="137" y="104" font-size="9" fill="#57534E" data-k="routine"></text>
+</svg></template>
+<template id="schem-spec"><svg viewBox="0 0 240 120" role="img">
+  <g font-size="9" font-family="monospace" fill="#1A1918" text-anchor="middle">
+    <rect x="4" y="22" width="50" height="30" fill="#FBF0E6" stroke="#1A1918" stroke-width="2"/><text x="29" y="41" data-k="s1"></text>
+    <rect x="64" y="22" width="50" height="30" fill="#FBF0E6" stroke="#1A1918" stroke-width="2"/><text x="89" y="41" data-k="s2"></text>
+    <rect x="124" y="22" width="50" height="30" fill="#FBF0E6" stroke="#1A1918" stroke-width="2"/><text x="149" y="41" data-k="s3"></text>
+    <rect x="180" y="22" width="58" height="30" fill="#FBF0E6" stroke="#1A1918" stroke-width="2"/><text x="209" y="41" data-k="s4"></text>
+  </g>
+  <path d="M54 37h10M114 37h10M174 37h6" stroke="#1A1918" stroke-width="2"/>
+  <rect x="95" y="78" width="50" height="30" rx="4" fill="none" stroke="#68625C" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="120" y="97" text-anchor="middle" font-size="10" fill="#57534E" data-k="swap"></text>
+  <path d="M120 78V56" stroke="#68625C" stroke-width="1.5" stroke-dasharray="3 3"/>
+</svg></template>
+<template id="schem-flow"><svg viewBox="0 0 240 120" role="img">
+  <g font-size="9" font-family="monospace" fill="#1A1918" text-anchor="middle">
+    <rect x="4" y="45" width="46" height="28" fill="#EAF4FF" stroke="#1A1918" stroke-width="2"/><text x="27" y="63" data-k="trigger"></text>
+    <path d="M85 40l18 19-18 19-18-19z" fill="#fff" stroke="#1A1918" stroke-width="2"/><text x="85" y="62" data-k="branch"></text>
+    <rect x="122" y="14" width="46" height="26" fill="#EAF4FF" stroke="#1A1918" stroke-width="2"/><text x="145" y="31" data-k="nodeA"></text>
+    <rect x="122" y="78" width="46" height="26" fill="#EAF4FF" stroke="#1A1918" stroke-width="2"/><text x="145" y="95" data-k="nodeB"></text>
+    <rect x="186" y="45" width="50" height="28" fill="#EDE8DD" stroke="#1A1918" stroke-width="2"/><text x="211" y="63" data-k="log"></text>
+  </g>
+  <path d="M50 59h17M97 49l25-22M97 69l25 22M168 27l18 25M168 91l18-25" stroke="#1A1918" stroke-width="2" fill="none"/>
+  <g fill="#1B8749"><rect x="160" y="8" width="8" height="8"/><rect x="160" y="72" width="8" height="8"/><rect x="228" y="39" width="8" height="8"/></g>
+</svg></template>
+
+<!-- ======================================================================
+     CONTENT — the single source of truth for every reader-facing string.
+     Rich strings may contain <b>, <code>, <span class="num">, <span lang>.
+     Links never appear as raw HTML here: use a source id from "sources".
+       [[id]]            → bracketed citation:  [label, date]
+       [[id|label;id2]]  → several citations, optional custom label
+       {{id|text}}       → inline link "text" followed by its date
+     Undated sources use "date": "undated" and render as "未注日期 · <checked> 查".
+     tonyQuote is Tony's confirmed first-person quote (anecdote, not research evidence), rendered in §2.2.
+     ====================================================================== -->
+<script type="application/json" id="content">
+{
+  "meta": {
+    "title": "给 AI 贴 MBTI 之后：从像素工位图鉴到三种多智能体编排",
+    "checked": "2026-12-02"
+  },
+
+  "tonyQuote": {
+    "status": "TONY_CONFIRMED",
+    "confirmation": "Tony, item 7 e186, 2026-12-02",
+    "source": "design/piece-design.md:20 (§0 Open Question 4), copied verbatim",
+    "ariaLabel": "托尼亲历引语",
+    "label": "亲历 · 不是研究证据",
+    "text": "「我个人用了Grok Bot后发现自己可以更容易想到哪些事情可以交给AI做，相比只有一个全能的AI的时候那种无从下手的感觉」",
+    "attribution": "托尼亲历"
+  },
+
+  "sources": {
+    "yuxiang":        { "label": "@yuxiangseven 榜单", "url": "https://x.com/yuxiangseven/status/2127228626915483754", "date": "2026-11-30" },
+    "mara":           { "label": "@MaraCakeHotSale 截图", "url": "https://x.com/MaraCakeHotSale/status/2118010561497596121", "date": "2026-11-04" },
+    "niintp":         { "label": "ni_intp", "url": "https://note.com/ni_intp/n/ndef51d4130bc", "date": "2026-10-08" },
+    "kaye":           { "label": "けー", "url": "https://note.com/kayecrane/n/nce195c3b7957?hl=en", "date": "2025-10-03" },
+    "claudexplorers": { "label": "r/claudexplorers", "url": "https://www.reddit.com/r/claudexplorers/comments/1qljpbj/have_you_ever_asked_your_claude_what_mbti_type", "date": "2026-01-24" },
+    "huang":          { "label": "Bernard Huang", "url": "https://zonted.com/posts/every-ai-is-intj", "date": "2026-05-25", "checked": "2026-12-02" },
+    "r1cky":          { "label": "r1ckyIn mbti-bench", "url": "https://github.com/r1ckyIn/mbti-bench/blob/main/run-full-01/REPORT.md", "date": "2026-07-16" },
+    "sharimapic":     { "label": "Sharimapic AI Studio 截图", "url": "https://www.reddit.com/r/mbtimemes/comments/1lcp31z/chatgpt_gemini_25_pro_answering_mbti_test", "date": "2025-06-16" },
+    "rOpenAI":        { "label": "r/OpenAI", "url": "https://www.reddit.com/r/OpenAI/comments/1wboqai/thought_this_would_be_fun/p8rljkp", "date": "2026-09-09" },
+    "atGrok":         { "label": "AgentTune · Grok 4.7", "url": "https://agent-tune.com/models/grok", "date": "2026-11-26" },
+    "atCodex":        { "label": "AgentTune · Codex CLI", "url": "https://agent-tune.com/research/what-personality-type-is-chatgpt", "date": "2026-09-25" },
+    "aa":             { "label": "AA-PersonalityBench", "url": "https://x.com/ArtificialAnlys/status/2127769424635568295", "date": "2026-12-01" },
+    "monet":          { "label": "Moné Note", "url": "https://note.com/monet_net/n/nef825bf1ae21", "date": "2025-12-13" },
+    "besta":          { "label": "Besta et al., arXiv:2509.04343v1", "url": "https://arxiv.org/html/2509.04343v1", "date": "2025-09-04" },
+    "luther":         { "label": "Luther, Mayer & Kimmerle", "url": "https://www.tandfonline.com/doi/pdf/10.1080/29974100.2026.2652861", "date": "2026-04-14" },
+    "khazix":         { "label": "Khazix 长文", "url": "https://x.com/Khazix0918/status/2124680457623425334", "date": "2026-11-23" },
+    "khazixFollow":   { "label": "Khazix 跟帖", "url": "https://x.com/Khazix0918/status/2127583175929123025", "date": "2026-12-01" },
+    "snowbow":        { "label": "@Snowbow1905", "url": "https://x.com/Snowbow1905/status/2127393409447195123", "date": "2026-11-30" },
+    "rafy":           { "label": "@0xRafy", "url": "https://x.com/0xRafy/status/2096363200522453174", "date": "2026-09-05" },
+    "stretch":        { "label": "@stretchcloud", "url": "https://x.com/stretchcloud/status/2127085681432232279", "date": "2026-11-29" },
+    "gaojingyu":      { "label": "@gaojingyu", "url": "https://x.com/gaojingyu/status/2127801537330286827", "date": "2026-12-01" },
+    "osman":          { "label": "@TheAhmadOsman 帖下回复", "url": "https://x.com/TheAhmadOsman/status/2088002724378120411", "date": "2026-08-13" },
+    "zenn":           { "label": "nishiyama 黑客松记录", "url": "https://zenn.dev/xxishan/articles/74d24d16f0f5c9", "date": "2026-10-13" },
+    "grokBuild":      { "label": "Grok Build 公告", "url": "https://grok.com/news/cursor-is-now-grok-build", "date": "2026-11-30" },
+    "introGrokBot":   { "label": "Introducing Grok Bot", "url": "https://grok.com/news/introducing-grok-bot", "date": "2026-08-11" },
+    "botPost":        { "label": "@bot 发布帖", "url": "https://x.com/bot/status/2087224798078517251", "date": "2026-08-11" },
+    "grokBot10":      { "label": "Grok Bot 1.0", "url": "https://grok.com/news/grok-bot-1-0", "date": "2026-11-11" },
+    "designGrok":     { "label": "Designing Grok Bot", "url": "https://grok.com/news/designing-grok-bot", "date": "2026-09-03" },
+    "grokBot101":     { "label": "Grok Bot 101", "url": "https://grok.com/guides/bot/grok-bot-101", "date": "2026-09-11" },
+    "googleMig":      { "label": "Google 迁移公告", "url": "https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli", "date": "2026-05-19" },
+    "ccMemory":       { "label": "Claude Code 记忆文档", "url": "https://code.claude.com/docs/en/memory", "date": "undated", "checked": "2026-12-02" },
+    "codexRepo":      { "label": "OpenAI Codex 仓库", "url": "https://github.com/openai/codex", "date": "undated", "checked": "2026-12-02" },
+    "orca265":        { "label": "Orca v1.4.265", "url": "https://github.com/stablyai/orca/releases/tag/v1.4.265", "date": "2026-11-19" },
+    "botHome":        { "label": "Orca bot-home.ts @ v1.4.285", "url": "https://github.com/stablyai/orca/blob/v1.4.285/src/main/bots/bot-home.ts#L157-L203", "date": "undated", "checked": "2026-12-02" },
+    "orcaDocs":       { "label": "Orca Bots 文档", "url": "https://orca.dev/docs/bots", "date": "undated", "checked": "2026-12-02" },
+    "orca46203":      { "label": "Orca 社区讨论 #46203", "url": "https://github.com/stablyai/orca/discussions/46203", "date": "2026-11-21" },
+    "anthropicBEA":   { "label": "Building effective agents", "url": "https://www.anthropic.com/research/building-effective-agents", "date": "2024-12-19" },
+    "specKit":        { "label": "GitHub Spec Kit", "url": "https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit", "date": "2025-09-02" },
+    "kiro":           { "label": "Kiro", "url": "https://kiro.dev/blog/introducing-kiro", "date": "2025-07-14" },
+    "n8n":            { "label": "n8n 文档", "url": "https://docs.n8n.io/build/understand-workflows.md", "date": "undated", "checked": "2026-12-02" },
+    "difyKC":         { "label": "Dify Key Concepts", "url": "https://docs.dify.ai/en/learn/key-concepts", "date": "undated", "checked": "2026-12-02" },
+    "difyCS":         { "label": "Dify 客服教程", "url": "https://docs.dify.ai/en/learn/tutorials/customer-service-bot", "date": "undated", "checked": "2026-12-02" }
+  },
+
+  "hero": {
+    "kicker": "MBTI-in-LLM · 一、像素工位图鉴",
+    "title": "给 AI 贴 MBTI 之后：从像素工位图鉴到三种多智能体编排",
+    "dek": "四个「模型 + 壳子」组合，四张工位卡。每张卡把<b>模型底色</b>和<b>壳子装备</b>拆开画：你感觉到的「性格」，有一半是它坐的那把椅子给的。",
+    "note": "注：给主流模型贴 MBTI 早已是社区里流传的二创热梗（连「Grok Bot 出厂 ENFJ」都有截图段子）。下面四张工位卡不装「独家定性」——实测标签标明来源强弱，纯属我们接茬的标为「我们的玩梗」，并把「模型底色」和「壳子装备」拆开呈现。 [[yuxiang;mara]]",
+    "legendLabel": "图例",
+    "legend": [
+      { "kind": "fact", "chip": "社区说", "text": "公开帖子/测试里出现过的标签，附来源与日期" },
+      { "kind": "joke", "chip": "我们的玩梗", "text": "我们接的茬，不是事实" }
+    ]
+  },
+
+  "cardsSection": {
+    "heading": "四张工位卡 · 悬停或用 Tab 聚焦，小人会切到「开工」姿势",
+    "factLabel": "社区说 · 实测/社区标签",
+    "jokeLabel": "我们的玩梗",
+    "sourcesPrefix": "来源：",
+    "checkedLabel": "来源核对：2026-12-02",
+    "drawerSummary": "证据与反例（展开查看来源）",
+    "upLabel": "长板：",
+    "downLabel": "短板：",
+    "footnote": "像素小人的耳麦、光环、眼镜、夹板都是编辑插画（我们的玩梗），不是厂商官方形象。卡面标签按公开来源计数：同一数据集只计一次，单一来源记为「弱」。卡上的表达、主见、水词、信息量分数都来自 AA-PersonalityBench，只测了 Gemini 4 Neon、Claude Fable 5.2 和 GPT-6.2 Astra 三个版本，不代表整个模型家族。[[aa]]"
+  },
+
+  "cards": [
+    {
+      "id": "grok",
+      "nick": "人设现配的排班组长",
+      "combo": "Grok + Grok Bot",
+      "spriteLabel": "像素小人：戴耳麦、拿扩音器、胸前挂岗位牌的珊瑚色机器人",
+      "fact": {
+        "type": "ENTP",
+        "strength": "Chat 3 源 / Grok Bot 默认 0 源",
+        "sources": [
+          { "id": "niintp" },
+          { "id": "kaye" },
+          { "id": "claudexplorers", "label": "r/claudexplorers（ENTP-A 回帖）" }
+        ],
+        "counter": "反例：{{atGrok|AgentTune · Grok 4.7 冷启动}} 23/50 INTJ、12/50 ISTJ"
+      },
+      "joke": "人设靠你现贴牌",
+      "line": "单聊像爱抬杠的辩手，拉进工位却肯照剧本记事、跑例行、摇队友。",
+      "layers": [
+        { "k": "模型底色", "tag": "Grok", "v": "嘴碎爱接茬 · 冷测偏理性" },
+        { "k": "壳子装备", "tag": "Grok Bot", "v": "常驻工位 · 角色记忆与派单" }
+      ],
+      "up": "记人设跑例行，还会跨组摇人",
+      "down": "出厂性格成谜，写码另切 Build",
+      "drawer": [
+        "社区 3 组来源把 Grok Chat 标为 ENTP，但 Grok Bot 默认性格尚无实测样本（X 上甚至流传过{{mara|「出厂 ENFJ」的截图段子}}）；{{zenn|东京黑客松案例}}里，ENTP/ISTJ 等人设是作者按岗位主动分配的。另：{{grokBuild|官方命名}}中，知识工作由 Grok Bot 承担，编码另属 Grok Build TUI。",
+        "反例：{{atGrok|AgentTune}} 对 Grok 4.7 的全新会话测试为 <span class=\"num\">23/50</span> INTJ、<span class=\"num\">12/50</span> ISTJ、<span class=\"num\">15/50</span> 至少一轴平手——同一个模型，重开 50 次会话就测出好几种「性格」。"
+      ]
+    },
+    {
+      "id": "gemini",
+      "nick": "脚不沾地的点子王",
+      "combo": "Gemini + Antigravity",
+      "spriteLabel": "像素小人：头顶四角星光环、双脚悬空的钴蓝色机器人",
+      "fact": {
+        "type": "INTJ",
+        "strength": "Chat/未注明 3 源 / Antigravity 0 源",
+        "sources": [
+          { "id": "kaye" },
+          { "id": "claudexplorers", "label": "Reddit OP" },
+          { "id": "huang" }
+        ]
+      },
+      "joke": "体感 ENFP",
+      "line": "问卷测出高冷 INTJ，一开口狂飙八百字脑洞；点子管够，落地偶尔飘。",
+      "layers": [
+        { "k": "模型底色", "tag": "Gemini", "v": "创意话痨 · 表达<span class=\"num\">92</span>主见<span class=\"num\">35</span>" },
+        { "k": "壳子装备", "tag": "Antigravity", "v": "接棒个人 CLI · 口碑尚在磨合" }
+      ],
+      "up": "沟通丝滑脑洞足，信息量拉满",
+      "down": "水词偏多易粗心，主见分偏低",
+      "drawer": [
+        "社区实测中 Gemini Chat/未注明场景多见 INTJ（3 源）与 ENTJ（跨 Reddit/AI Studio 2 源），Antigravity 与 Gemini CLI 暂无性格测报；「体感 ENFP」是我们的玩梗，呼应 Khazix 对 Gemini 4 Neon「好沟通有创意但粗心」的评价及 AA-PersonalityBench 的数据：表达 <span class=\"num\">92</span> / 主见 <span class=\"num\">35</span> / 水词 <span class=\"num\">70</span>；回答长度上，Neon 约 <span class=\"num\">800</span> 词，全体中位 <span class=\"num\">446</span> 词。注：Gemini CLI 企业版与合资格付费 API 通道仍延续。",
+        "来源：{{sharimapic|Sharimapic AI Studio 截图}} · {{khazix|Khazix}} · {{aa|AA-PersonalityBench}} · {{googleMig|Google 迁移公告}}"
+      ]
+    },
+    {
+      "id": "claude",
+      "nick": "审美洁癖架构师",
+      "combo": "Claude + Claude Code",
+      "spriteLabel": "像素小人：戴绘图眼镜、腋下夹着 CLAUDE.md 卷轴的赤陶色机器人",
+      "fact": {
+        "type": "INTJ",
+        "strength": "Claude Code/子代理 2 源 / Chat 偏 INTP",
+        "sources": [
+          { "id": "r1cky", "label": "r1ckyIn" },
+          { "id": "huang" }
+        ]
+      },
+      "joke": "审美梗 INFJ",
+      "line": "审美和规矩都极讲究，底座顺手废话少，偶尔收尾不如开头体面。",
+      "layers": [
+        { "k": "模型底色", "tag": "Claude", "v": "审美在线 · 主见<span class=\"num\">73</span>水词<span class=\"num\">19</span>" },
+        { "k": "壳子装备", "tag": "Claude Code", "v": "<code>CLAUDE.md</code> 立规 · 自动记笔记" }
+      ],
+      "up": "审美底座双优，敢给判断废话少",
+      "down": "长程跟进偶有起伏，收尾需盯紧",
+      "drawer": [
+        "Claude Code / 子代理在 r1ckyIn 与 Huang 两项测试中均落点 INTJ，而 Chat 场景常见 INTP（2 源）；「INFJ」来自 X 榜单戏称与我们的审美玩梗；「审美在线」「收尾需盯紧」呼应 {{khazix|Khazix}} 对 Claude 审美与 harness 的称赞，以及对其跟进不稳的评价。Claude Code 文档明确区分人工立规的 <code>CLAUDE.md</code> 与跨会话自动记忆；Moné Note 的单次对比亦显示同一模型（Sonnet 4.5）在 Claude Code 下语气更柔和。",
+        "卡面的主见 <span class=\"num\">73</span>、水词 <span class=\"num\">19</span> 来自 AA-PersonalityBench 对 Claude Fable 5.2 的测试，不是 Claude 全家族的分数。",
+        "反例：r1ckyIn 同一数据集里 Opus 4.8 与 Fable 5 落在 ENTJ（1 弱源）。来源：{{claudexplorers|r/claudexplorers}} · {{yuxiang|@yuxiangseven}} · {{aa|AA-PersonalityBench}} · {{ccMemory|Claude Code 记忆文档}} · {{monet|Moné Note}}"
+      ]
+    },
+    {
+      "id": "codex",
+      "nick": "只认接口的冷面工兵",
+      "combo": "Codex / GPT + Codex CLI",
+      "spriteLabel": "像素小人：戴 >_ 终端护目镜、拿验收清单夹板的石墨色机器人",
+      "fact": {
+        "type": "ISTJ",
+        "strength": "Codex 2 源 / 同门常漂 INTJ",
+        "sources": [
+          { "id": "r1cky", "label": "r1ckyIn" },
+          { "id": "atCodex", "label": "AgentTune" }
+        ]
+      },
+      "joke": "标签最贴脸 · 按单施工",
+      "line": "闲聊能把天聊死，把接口和验收拍桌上，就能安静严谨干完。",
+      "layers": [
+        { "k": "模型底色", "tag": "GPT / Codex", "v": "严谨省流 · 水词仅<span class=\"num\">7</span>信息<span class=\"num\">30</span>" },
+        { "k": "壳子装备", "tag": "Codex CLI", "v": "终端写码代理 · 给清标准能单干" }
+      ],
+      "up": "标准清楚就能独立交付，极少废话",
+      "down": "闲聊磨合极费劲，不爱主动展开",
+      "drawer": [
+        "r1ckyIn 与 AgentTune 两套测试均在 Codex 上测出 ISTJ（AgentTune 测的 GPT-6 Astra <span class=\"num\">45/100</span> 为 ISTJ），但 AgentTune 同期测的 GPT-6 Sol 达 <span class=\"num\">79/100</span> INTJ、ChatGPT 亦有 2 源指向 INTJ——不同模型、指令与推理档位下，测型结果会漂移。卡面数字则来自另一套 AA-PersonalityBench，测的是 GPT-6.2 Astra：水词仅 <span class=\"num\">7</span>、信息量 <span class=\"num\">30</span>，与 Khazix「沟通极难但严谨靠谱」的体感吻合。",
+        "来源：{{rOpenAI|r/OpenAI}} · {{aa|AA-PersonalityBench}} · {{khazix|Khazix}} · {{codexRepo|Codex CLI 仓库}}"
+      ]
+    }
+  ],
+
+  "bridge": {
+    "question": "「问卷换个提示词就会漂移，玩梗明天也会过时——但为什么我们一给 AI 贴上性格和工位，突然就知道该派什么活了？」",
+    "note": "AgentTune 里同一家族 Astra 与 Sol 一个偏 ISTJ、一个偏 INTJ；r1ckyIn 也提醒别从卡通形象倒推固定人格。"
+  },
+
+  "part2": {
+    "kicker": "二、拟人化的意义",
+    "title": "别真信 MBTI，但别小看「像人」的工程价值",
+    "sections": [
+      { "blocks": [
+        { "type": "p", "html": "四字母当心理学不太靠谱，当界面却挺好用：它把一个没有边界的模型，变成一个看得懂职责的队友。" }
+      ] },
+      { "h": "2.1 性格是提示词和壳子共同捏出来的，不是出厂基因", "blocks": [
+        { "type": "p", "html": "Besta 等人的 MBTI-in-Thoughts 实验里，只靠提示词给模型「设定」人格，就能改变写作风格和博弈行为：在重复囚徒困境中，被设成 Thinking 的代理约九成回合选择背叛，Feeling 约五成。[[besta|arXiv:2509.04343v1 §4.3]] 这些结论描述的是作者设定下的提示行为。" },
+        { "type": "p", "html": "现实里的测试也一样：同属 GPT-6 的 Astra 和 Sol 在不同指令和推理档位下，一个多落 ISTJ、一个多落 INTJ；Moné Note 让同一个 Sonnet 4.5 分别坐进 Claude Code 和 Antigravity，作者觉得前者语气更柔和（单次演示）。[[atCodex|AgentTune;monet]] 所以「性格」更像一块可以调的工程表面，而不是命。" }
+      ] },
+      { "h": "2.2 从「全能空白框」到「有工位的队友」：为什么拟人化降低派活门槛", "blocks": [
+        { "type": "tonyQuote" },
+        { "type": "p", "cls": "scope-intro", "html": "这一节有两层证据，必须分开看：第一层是亲历和编辑假设，回答「为什么想得到该派什么活」，但还没被研究检验；第二层是有对照实验的研究，可它只回答「活已经派下来以后，用多少」。两层不能互相顶替。" },
+        { "type": "layer",
+          "lab": "第一层 · 亲历与观察",
+          "h": "起名字，可能帮人「想到」该派什么活",
+          "badge": "因果未验证",
+          "paras": [
+            "Khazix 回顾自己的一个项目：他只出现了两次——说需求、拍板——其余都是 Claude 带着 Gemini 和 Codex 在跑。他之后又说，「预设岗位 + @ 点名」是普通用户最直觉的派活方式。[[khazix;khazixFollow]]",
+            "这些亲历提示：给角色起名、把职责摆出来，也许给了人一个「想起来可以交给谁」的抓手。但它是否真的让人发现更多可派的活，目前没有研究直接检验。"
+          ] },
+        { "type": "layer",
+          "lab": "第二层 · 已指定任务里的委托证据",
+          "h": "在「已经指定的任务」里，像人的 AI 会被多用一点",
+          "paras": [
+            "Luther、Mayer 与 Kimmerle 的问卷（<span class=\"num\">1,007</span> 人）发现，感知到的拟人化和可信度与写作委托意愿相关；随机实验（<span class=\"num\">397</span> 人）中，更像人的一组线索带来更多提示和更多采用生成文本，效应量小，且参与者往往低估 AI 的贡献。[[luther|Luther et al.]]"
+          ],
+          "bound": "<b>边界：</b>这项实验测的是在指定的协同写作任务里用了多少 AI，并没有检验「拟人化能否帮人想到更多可派的活」。" }
+      ] },
+      { "h": "2.3 拟人化背后的真实底座：记忆、例行与权限边界", "blocks": [
+        { "type": "p", "html": "更可能撑起信任的，不是一个可爱头像，而是干净的上下文分层。Grok 的设计文章把工具和 Skills 放在账号层，把记忆和例行任务放在每个 Bot 身上。[[designGrok|Grok Bot 设计文章]] Orca Bots（<code>v1.4.285</code>）的代码把角色规则（<code>SOUL.md</code>）、学到的上下文（<code>MEMORY.md</code> / <code>memory/</code>）、单轮对话上下文和连接器权限分开管理[[botHome]]；文档里，写代码的活还放进隔离的 worktree。[[orcaDocs]]" }
+      ] },
+      { "h": "2.4 拟人化的边界：抄作业会翻车，命名也不等于审批权", "blocks": [
+        { "type": "p", "html": "两条清醒的护栏。第一，别照搬别人的人设配置：@Snowbow1905 读完 Khazix 的 <code>CLAUDE.md</code> 后建议，留下「先列问题清单」「改全与核实」和要第二意见的习惯，丢掉 M4 与跳板机脚本、自动合并到生产和三份互相打架的规则文件——那是一个人的环境，不是通用配方。[[snowbow]] 第二，给 Bot 起名解决的是「看得见」，不是「谁说了算」：" },
+        { "type": "quote",
+          "lang": "en",
+          "text": "“A terminal full of named sessions solves visibility. It doesn’t solve who gets to say yes.”",
+          "translation": "译文：满屏有名有姓的会话，解决的是看得见；解决不了谁来拍板。",
+          "by": "stretch" }
+      ] }
+    ]
+  },
+
+  "part3": {
+    "kicker": "三、三种 Orchestration 范式",
+    "title": "三种编排范式早已成型：什么活该交到哪一层？",
+    "lead": "已有工具分别围绕角色、规格与流程组织工作；这里按交接中心作比较。这一节不重复发明分类，只回答一个实战问题：手头这件活，该交到哪一层才最稳？ [[gaojingyu]]",
+    "intro": "Anthropic 在 2024 年 12 月就区分过「预先定义的工作流」和「自己决定步骤的代理」。[[anthropicBEA]] 真正要做的决定，是按任务的模糊程度和审计需求，选对交接中心。",
+    "subsections": [
+      { "h": "3.1 Agent-centric（以角色为中心）：Grok Bot 浪潮与 Orca Bot 模式",
+        "html": "工作围绕一个有名字、有长期职责、有角色记忆和例行任务、能被 <code>@</code> 到的 Bot 组织。Grok Bot 2026-08-11 开启 beta，发布帖在核对日快照里有 <span class=\"num\">58,980,275</span> 次浏览；[[introGrokBot;botPost]] 2026-11-11 的 1.0 主打 Slack、Teams 和通话里的共享 Team Bots。[[grokBot10]] 也有人把它当指挥而不是单个助手：@0xRafy 写道 <span lang=\"en\">“The real power starts when Grok Bot manages the agents.”</span>，他描述的循环是拆解 → 分派 → 并行 → 跟踪 → 汇总。[[rafy]] Orca 在 <code>v1.4.265</code>（2026-11-19 UTC）推出 Orca Bots (Beta)，在本地或配对电脑上用你选的代理执行。[[orca265;orcaDocs]] 适合步骤会变、但职责长期存在的活。没有一手来源证明 Grok Bot 直接启发了 Orca Bots，这里不作因果判断。" },
+      { "h": "3.2 Spec-centric（以规格文档为中心）：把「人设」压成可验收的契约",
+        "html": "工作围绕可版本化的需求、设计和验收标准组织：GitHub Spec Kit 的 <code>specify → plan → tasks → implement</code>，Kiro 的 specs + hooks。[[specKit;kiro]] 有人说得更直接：<span lang=\"en\">“Docs are the real agent runtime.”</span> [[osman]] 模型和壳子可以换，评审始终对着同一份文档判断「做完没有」。" },
+      { "h": "3.3 Workflow-centric（以流程图为中心）：确定性节点与可审计回放",
+        "html": "工作围绕一张配置好的图组织：触发器、条件分支、每次运行都能回看的执行记录（n8n；Dify 的 Workflow 与 Chatflow）。[[n8n|n8n;difyKC]] 比如 Dify 的客服教程：一个固定的问题分类节点先分流，一支返回预设答复，另一支走检索加生成。[[difyCS]] 适合每次都要同样的检查点和审计痕迹的活。" }
+    ],
+    "overviewHeading": "3.4 三种范式的全景对照与「混合落地」",
+    "scenarioLabel": "按场景高亮",
+    "selectedBadge": "▶ 当前场景推荐",
+    "scenarios": [
+      { "target": "agent", "label": "「我有重复杂活想甩手」" },
+      { "target": "spec", "label": "「我要改核心代码怕翻车」" },
+      { "target": "flow", "label": "「我要每步可审计回放」" }
+    ],
+    "panes": [
+      { "key": "agent", "title": "角色驱动 · Agent-centric", "tools": "Grok Bot / Orca Bots",
+        "aria": "两个带 SOUL 与 MEM 标签的命名 Bot 通过 @mention 双向联系，并带有例行任务时钟",
+        "labels": { "botA": "PM Bot", "botB": "Dev Bot", "mem": "SOUL+MEM", "link": "@mention", "routine": "例行" },
+        "caption": "命名角色 + 长期职责 + 记忆；步骤由角色自己定。" },
+      { "key": "spec", "title": "规格驱动 · Spec-centric", "tools": "GitHub Spec Kit / Kiro",
+        "aria": "Specify、Plan、Tasks、Implement 四个文档块依次相连，下方是一个可替换的虚线代理图标",
+        "labels": { "s1": "Specify", "s2": "Plan", "s3": "Tasks", "s4": "Implement", "swap": "代理可换" },
+        "caption": "契约不动、代理可换；评审对同一份文档验收。" },
+      { "key": "flow", "title": "流程驱动 · Workflow-centric", "tools": "n8n / Dify",
+        "aria": "触发器经分支到节点 A 或节点 B，最后写入审计日志，每步带检查点对勾",
+        "labels": { "trigger": "Trigger", "branch": "?", "nodeA": "Node A", "nodeB": "Node B", "log": "Log" },
+        "caption": "固定触发与分支；每次运行都能回放检查。" }
+    ],
+    "table": {
+      "columns": [
+        { "key": "agent", "label": "Agent-centric" },
+        { "key": "spec", "label": "Spec-centric" },
+        { "key": "flow", "label": "Workflow-centric" }
+      ],
+      "rows": [
+        { "label": "谁在组织工作", "cells": { "agent": "有名字、有职责的常驻角色", "spec": "需求、设计、验收标准文档", "flow": "配置好的触发器与节点图" } },
+        { "label": "交接状态落在哪", "cells": { "agent": "Bot 的记忆、例行任务和对话", "spec": "可版本化的规格与任务清单", "flow": "每次运行的执行记录" } },
+        { "label": "最适合什么活", "cells": { "agent": "长期存在、步骤会变的职责", "spec": "需要验收、怕改坏的代码变更", "flow": "重复、要可审计回放的流程" } },
+        { "label": "谁来拍板", "sub": "Who says yes", "cells": { "agent": "人在关键动作前批准（名字≠审批权）", "spec": "验收标准 + 人工评审", "flow": "流程里预设的人工审核节点" } }
+      ],
+      "note": "「谁来拍板」一行引自 {{stretch|@stretchcloud}} 的提醒：命名会话解决可见性，不解决审批权。"
+    },
+    "hybridHeading": "真实团队如何混用（Hybrid Stack）",
+    "hybrid": [
+      { "name": "Khazix 组合", "html": "Claude 调度评审 + Codex 按固定接口与验收单干 [[khazix]]" },
+      { "name": "Grok Bot Tech Demos", "html": "工作日例行侦察 Bot → 人工拍板 → Cursor Cloud Agent [[grokBot101]]" },
+      { "name": "Orca 社区案例 (#46203)", "html": "Grok Bot 当 PM + Notion 共享记录 + Claude Code/Codex Worker [[orca46203]]" },
+      { "name": "Dify 客服流", "html": "聊天人设前端 + 固定分类分支 Workflow [[difyCS]]" }
+    ],
+    "punch": "拟人化也许帮你想起该派什么活（这一点还没被研究验证），Spec 解决「怎么验收」，Workflow 解决「能不能稳定复用」——而拍板权（who says yes）永远留在人和验收标准手里。"
+  },
+
+  "sourcesSection": {
+    "heading": "来源（均于 2026-12-02 核对；未注日期的官方文档与仓库已标明）",
+    "groups": [
+      { "label": "社区标签", "ids": ["yuxiang", "mara", "niintp", "kaye", "claudexplorers", "huang", "r1cky", "sharimapic", "rOpenAI"] },
+      { "label": "测试与反例", "ids": ["atGrok", "atCodex", "aa", "monet"] },
+      { "label": "研究", "ids": ["besta", "luther", "anthropicBEA"] },
+      { "label": "产品与文档", "ids": ["introGrokBot", "botPost", "grokBot10", "designGrok", "grokBot101", "grokBuild", "zenn", "googleMig", "ccMemory", "codexRepo", "orca265", "botHome", "orcaDocs", "orca46203", "specKit", "kiro", "n8n", "difyKC", "difyCS"] },
+      { "label": "X 讨论", "ids": ["khazix", "khazixFollow", "snowbow", "rafy", "stretch", "gaojingyu", "osman"] }
+    ]
+  }
+}
+</script>
+
+<script>
+/* Renderer: turns #content into the page. Contains no reader-facing copy of its own. */
+(function () {
+  'use strict';
+  var C = JSON.parse(document.getElementById('content').textContent);
+  var SRC = C.sources, CHECKED = C.meta.checked;
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
+  }
+  function src(id) {
+    if (!SRC[id]) throw new Error('Unknown source id: ' + id);
+    return SRC[id];
+  }
+  function dateOf(id) {
+    var s = src(id);
+    return s.date === 'undated' ? '未注日期 · ' + (s.checked || CHECKED) + ' 查' : s.date;
+  }
+  function link(id, text) { return '<a href="' + esc(src(id).url) + '">' + esc(text || src(id).label) + '</a>'; }
+  function cite(list) {
+    return '<span class="cite">[' + list.split(';').map(function (part) {
+      var p = part.split('|');
+      return link(p[0], p[1]) + ', ' + esc(dateOf(p[0]));
+    }).join('；') + ']</span>';
+  }
+  /* Rich strings are authored in this file (trusted); only link tokens are expanded. */
+  function rich(str) {
+    return String(str)
+      .replace(/\[\[([^\]]+)\]\]/g, function (_, list) { return cite(list); })
+      .replace(/\{\{([^}|]+)\|([^}]+)\}\}/g, function (_, id, text) {
+        return link(id, text) + '<span class="d">（' + esc(dateOf(id)) + '）</span>';
+      });
+  }
+  function srcLine(items) {
+    return items.map(function (it) { return link(it.id, it.label) + ' <span class="d">' + esc(dateOf(it.id)) + '</span>'; }).join(' · ');
+  }
+
+  /* ---------- Part 1 ---------- */
+  function renderHero(h) {
+    return '<header class="hero wrap">' +
+      '<p class="kicker">' + esc(h.kicker) + '</p>' +
+      '<h1>' + esc(h.title) + '</h1>' +
+      '<p class="dek">' + rich(h.dek) + '</p>' +
+      '<p class="deck-note">' + rich(h.note) + '</p>' +
+      '<div class="legend" role="note" aria-label="' + esc(h.legendLabel) + '">' + h.legend.map(function (l) {
+        return '<span><span class="' + l.kind + '-chip">' + esc(l.chip) + '</span> ' + esc(l.text) + '</span>';
+      }).join('') + '</div></header>';
+  }
+
+  function renderCard(c, L) {
+    var f = c.fact;
+    return '<article class="card card--' + c.id + '" tabindex="0" aria-labelledby="n-' + c.id + '">' +
+      '<div class="z1"><div class="fact">' +
+        '<span class="lab">' + esc(L.factLabel) + '</span>' +
+        '<span class="type">' + esc(f.type) + '</span><span class="str">' + esc(f.strength) + '</span>' +
+        '<span class="src">' + esc(L.sourcesPrefix) + srcLine(f.sources) + '</span>' +
+        (f.counter ? '<span class="ctr">' + rich(f.counter) + '</span>' : '') +
+        '<span class="chk">' + esc(L.checkedLabel) + '</span>' +
+      '</div><div class="joke"><span class="lab">' + esc(L.jokeLabel) + '</span>' + esc(c.joke) + '</div></div>' +
+      '<div class="z2"><div class="well" data-sprite="' + c.id + '"></div><div class="who">' +
+        '<h3 class="nick" id="n-' + c.id + '">' + esc(c.nick) + '</h3>' +
+        '<p class="combo">' + esc(c.combo) + '</p>' +
+        '<p class="line">' + rich(c.line) + '</p></div></div>' +
+      '<dl class="z3 layer">' + c.layers.map(function (l) {
+        return '<dt>' + esc(l.k) + '<span>' + esc(l.tag) + '</span></dt><dd>' + rich(l.v) + '</dd>';
+      }).join('') + '</dl>' +
+      '<div class="z4"><p class="up">' + esc(L.upLabel) + rich(c.up) + '</p><p class="down">' + esc(L.downLabel) + rich(c.down) + '</p></div>' +
+      '<details class="z5"><summary>' + esc(L.drawerSummary) + '</summary><div class="drawer">' +
+        c.drawer.map(function (p) { return '<p>' + rich(p) + '</p>'; }).join('') +
+      '</div></details></article>';
+  }
+
+  function renderCards() {
+    var L = C.cardsSection;
+    return '<section class="wrap" aria-labelledby="cards-h">' +
+      '<h2 id="cards-h" class="kicker">' + esc(L.heading) + '</h2>' +
+      '<div class="cards">' + C.cards.map(function (c) { return renderCard(c, L); }).join('') + '</div>' +
+      '<p class="cite">' + rich(L.footnote) + '</p></section>';
+  }
+
+  function renderBridge(b) {
+    return '<div class="bridge" id="transition-bridge"><div class="pixel-rule" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
+      '<div class="essay"><p class="bridge-q">' + esc(b.question) + '</p><p class="bridge-note">' + rich(b.note) + '</p></div></div>';
+  }
+
+  /* ---------- Part 2 ---------- */
+  function renderBlock(b, P) {
+    switch (b.type) {
+      case 'p':
+        return '<p' + (b.cls ? ' class="' + b.cls + '"' : '') + '>' + rich(b.html) + '</p>';
+      case 'tonyQuote': {
+        var T = C.tonyQuote;
+        return '<figure class="tony-quote" aria-label="' + esc(T.ariaLabel) + '">' +
+          '<span class="stamp" data-stamp></span><div>' +
+          '<span class="tq-label">' + esc(T.label) + '</span>' +
+          '<blockquote class="tq-text">' + esc(T.text) + '</blockquote>' +
+          '<figcaption>— ' + esc(T.attribution) + '</figcaption></div></figure>';
+      }
+      case 'layer':
+        return '<div class="fence"><span class="lab">' + esc(b.lab) + '</span>' +
+          '<h4>' + esc(b.h) + (b.badge ? '<span class="unv">' + esc(b.badge) + '</span>' : '') + '</h4>' +
+          b.paras.map(function (p) { return '<p>' + rich(p) + '</p>'; }).join('') +
+          (b.bound ? '<span class="bound">' + rich(b.bound) + '</span>' : '') + '</div>';
+      case 'quote':
+        return '<blockquote class="xq"><p lang="' + esc(b.lang) + '">' + esc(b.text) + '</p>' +
+          '<p class="tr">' + esc(b.translation) + ' <span class="cite">— ' + link(b.by) + ', ' + esc(dateOf(b.by)) + '</span></p></blockquote>';
+      default:
+        throw new Error('Unknown block type: ' + b.type);
+    }
+  }
+
+  function renderPart2(P) {
+    return '<article class="part essay" aria-labelledby="p2">' +
+      '<p class="kicker">' + esc(P.kicker) + '</p><h2 id="p2">' + esc(P.title) + '</h2>' +
+      P.sections.map(function (s) {
+        return (s.h ? '<h3>' + esc(s.h) + '</h3>' : '') + s.blocks.map(function (b) { return renderBlock(b, P); }).join('');
+      }).join('') + '</article>';
+  }
+
+  /* ---------- Part 3 ---------- */
+  function renderPart3(P) {
+    var T = P.table;
+    return '<section class="part" aria-labelledby="p3"><div class="essay">' +
+        '<p class="kicker">' + esc(P.kicker) + '</p><h2 id="p3">' + esc(P.title) + '</h2>' +
+        '<p class="lead-cap">' + rich(P.lead) + '</p><p>' + rich(P.intro) + '</p>' +
+        P.subsections.map(function (s) { return '<h3>' + esc(s.h) + '</h3><p>' + rich(s.html) + '</p>'; }).join('') +
+        '<h3>' + esc(P.overviewHeading) + '</h3></div>' +
+      '<div class="wide" id="paradigm-diagram">' +
+        '<div class="filters" role="group" aria-label="' + esc(P.scenarioLabel) + '">' + P.scenarios.map(function (s) {
+          return '<button type="button" data-target="' + esc(s.target) + '" aria-pressed="false">' + esc(s.label) + '</button>';
+        }).join('') + '</div>' +
+        '<div class="schem">' + P.panes.map(function (p) {
+          return '<figure class="pane" data-p="' + esc(p.key) + '"><span class="hl">' + esc(P.selectedBadge) + '</span>' +
+            '<h4>' + esc(p.title) + '</h4><p class="tools">' + esc(p.tools) + '</p>' +
+            '<div data-schem="' + esc(p.key) + '"></div><p>' + rich(p.caption) + '</p></figure>';
+        }).join('') + '</div>' +
+        '<table class="cmp"><thead><tr><th scope="col"></th>' + T.columns.map(function (c) {
+          return '<th scope="col" data-p="' + esc(c.key) + '">' + esc(c.label) + '</th>';
+        }).join('') + '</tr></thead><tbody>' + T.rows.map(function (r) {
+          return '<tr><th scope="row">' + esc(r.label) + (r.sub ? '<br><span class="mono">' + esc(r.sub) + '</span>' : '') + '</th>' +
+            T.columns.map(function (c) {
+              return '<td data-p="' + esc(c.key) + '" data-col="' + esc(c.label) + '">' + rich(r.cells[c.key]) + '</td>';
+            }).join('') + '</tr>';
+        }).join('') + '</tbody></table>' +
+        '<p class="cite cmp-note">' + rich(T.note) + '</p>' +
+        '<h4 class="hybrid-h">' + esc(P.hybridHeading) + '</h4>' +
+        '<ul class="hybrid">' + P.hybrid.map(function (h) { return '<li><b>' + esc(h.name) + '</b>' + rich(h.html) + '</li>'; }).join('') + '</ul>' +
+      '</div><div class="essay"><p class="punch">' + rich(P.punch) + '</p></div></section>';
+  }
+
+  function renderSources(S) {
+    return '<section class="sources essay" aria-labelledby="src-h"><h2 id="src-h">' + esc(S.heading) + '</h2><ol>' +
+      S.groups.map(function (g) {
+        return '<li>' + esc(g.label) + '：' + g.ids.map(function (id) { return link(id) + ' (' + esc(dateOf(id)) + ')'; }).join('、') + '</li>';
+      }).join('') + '</ol></section>';
+  }
+
+  /* ---------- Assemble ---------- */
+  var app = document.getElementById('app');
+  app.innerHTML = renderHero(C.hero) + '<main>' + renderCards() + renderBridge(C.bridge) +
+    renderPart2(C.part2) + renderPart3(C.part3) + renderSources(C.sourcesSection) + '</main>';
+  document.title = C.meta.title;
+
+  function cloneSvg(id) { return document.getElementById(id).content.firstElementChild.cloneNode(true); }
+
+  C.cards.forEach(function (c) {
+    var well = app.querySelector('[data-sprite="' + c.id + '"]');
+    var sp = cloneSvg('sp-' + c.id);
+    sp.setAttribute('role', 'img');
+    sp.setAttribute('aria-label', c.spriteLabel);
+    sp.querySelector('title').textContent = c.spriteLabel;
+    well.appendChild(sp);
+    well.appendChild(cloneSvg('chip-' + c.id));
+  });
+
+  var stamp = app.querySelector('[data-stamp]');
+  if (stamp) {
+    var st = cloneSvg('sp-grok');
+    st.removeAttribute('class');
+    st.setAttribute('aria-hidden', 'true');
+    st.setAttribute('width', '32'); st.setAttribute('height', '32');
+    st.removeChild(st.querySelector('title'));
+    st.removeChild(st.querySelector('.pose-active'));
+    stamp.appendChild(st);
+  }
+
+  C.part3.panes.forEach(function (p) {
+    var svg = cloneSvg('schem-' + p.key);
+    svg.setAttribute('aria-label', p.aria);
+    svg.querySelectorAll('[data-k]').forEach(function (t) { t.textContent = p.labels[t.getAttribute('data-k')]; });
+    app.querySelector('[data-schem="' + p.key + '"]').appendChild(svg);
+  });
+
+  /* Scenario buttons: highlight one paradigm with border + background. Never changes text opacity. */
+  var root = document.getElementById('paradigm-diagram');
+  var buttons = root.querySelectorAll('.filters button');
+  function select(target) {
+    var next = root.getAttribute('data-focus') === target ? null : target;
+    if (next) root.setAttribute('data-focus', next); else root.removeAttribute('data-focus');
+    buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.target === next)); });
+    root.querySelectorAll('[data-p]').forEach(function (el) { el.classList.toggle('on', el.dataset.p === next); });
+  }
+  buttons.forEach(function (b) { b.addEventListener('click', function () { select(b.dataset.target); }); });
+})();
+</script>
+</body>
+</html>
