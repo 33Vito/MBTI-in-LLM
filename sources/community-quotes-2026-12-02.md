@@ -177,3 +177,73 @@ These are four distinct author accounts, each expressing a subjective model/pers
 - Exact surface/scope: X long-form post (`is_note_tweet: true`), humorously imagining MBTI for five AIs. It explicitly names Codex, but no underlying GPT version, CLI/app/API surface or questionnaire. Its Codex label is **ISTP**; do not quote this as evidence for ISTJ.
 - Check date: **2026-12-02 UTC**.
 - [checked: https://api.fxtwitter.com/kaigooddev/status/2099151431970467986, `tweet.id`, `tweet.text` Codex passage, author fields, `tweet.created_at`, `tweet.views`, `tweet.likes`, `tweet.bookmarks`; source 2026-09-13; checked 2026-12-02]
+
+## Second wave, beyond X (added 2026-12-02 for slide 2)
+
+Task: Tony asked for more quotes, ideally from other countries and platforms. Retrieved with Claude Code WebFetch; wording checked against the fetched page text. English on the slide is our translation. Country means where the site is based, not the author's nationality. Some pages give no model version; Tony chose to show the deck's versions under each name and keep each quote's own scope.
+
+### Grok / ENFP / kamimura0000
+
+- Original: ENFP。運動家。性格は5AIの中で一番柔和。
+- Slide translation: “The gentlest personality of the five AIs.”
+- Scope: version not stated. The author’s own rating after long use. It clashes with the ENTP label above.
+- Counts shown: none
+- [checked: https://note.com/kamimura0000/n/nab1dfd603d25, quoted sentence, author and date line; source 2 Nov 2025; checked 2026-12-02]
+
+### Grok / no MBTI type given / Zhang Zihao 张子豪
+
+- Original: 经常「口出狂言」的同时，又说了一堆看起来懂很多，但是没什么用的话。
+- Slide translation: “Often mouths off, and says a lot that sounds knowing but isn’t much use.”
+- Scope: version not stated. A journalist’s own impression. The article’s separate quiz files Grok 4.1 under ENTP.
+- Counts shown: none
+- [checked: https://www.ifanr.com/1650063, quoted sentence, author and date line; source 29 Dec 2025; checked 2026-12-02]
+
+### Claude / ISTJ / kamimura0000
+
+- Original: ISTJ。管理者。性格はニュートラル。
+- Slide translation: “Administrator. Neutral personality.”
+- Scope: version not stated. The author’s own rating. The full sentence gives ISTJ, the Administrator.
+- Counts shown: none
+- [checked: https://note.com/kamimura0000/n/nab1dfd603d25, quoted sentence, author and date line; source 2 Nov 2025; checked 2026-12-02]
+
+### Claude / no MBTI type given / Ipho
+
+- Original: 클로드 : 가장 사람답고 똑똑한 순딩이 같은 느낌.
+- Slide translation: “Feels like the most human one: smart and gentle.”
+- Scope: version not stated. The author’s own impression. No MBTI type is given.
+- Counts shown: 6,500 views
+- [checked: https://www.clien.net/service/board/park/19012237, quoted sentence, author and date line; source 26 Jun 2025; checked 2026-12-02]
+
+### Gemini / INFJ / Anonymous
+
+- Original: Gemini = 나랑 조금은 거리 있는 INFJ 같은 느낌.
+- Slide translation: “Like an INFJ who keeps a little distance from me.”
+- Scope: version not stated. The author’s own impression on an anonymous board.
+- Counts shown: 104 views
+- [checked: https://community.linkareer.com/jayuu/5909719, quoted sentence, author and date line; source 2 May 2026; checked 2026-12-02]
+
+### Gemini / no MBTI type given / Ipho
+
+- Original: 제미나이 : 자꾸 우깁니다. 언젠가부터 틀렸는데 자꾸 우깁니다.
+- Slide translation: “It keeps insisting it’s right.”
+- Scope: version not stated. The next sentence adds that it insists even when wrong. The same post as the Claude quote. No MBTI type is given.
+- Counts shown: 6,500 views
+- [checked: https://www.clien.net/service/board/park/19012237, quoted sentence, author and date line; source 26 Jun 2025; checked 2026-12-02]
+
+### Codex / no MBTI type given / tmasuyama1114
+
+- Original: Codex は指示したことを忠実に守り、いちいち確認を取りながら進めるエンジニアです。
+- Slide translation: “An engineer who faithfully does what you ask, checking with you at each turn.”
+- Scope: GPT-6.1 Sol. The author says GPT-6.1 Sol was the model they used in Codex. No MBTI type is given.
+- Counts shown: none
+- [checked: https://zenn.dev/tmasuyama1114/articles/claude-code-codex-one-month, quoted sentence, author and date line; source 29 Oct 2026; checked 2026-12-02]
+
+### Codex / no MBTI type given / 关嘉伟谈AI
+
+- Original: Codex 是个能闷头干 12 小时的实习生,方向偶尔会偏
+- Slide translation: “An intern who can work head-down for 12 hours, sometimes off course.”
+- Scope: article names GPT-5.5. The author’s own comparison with Claude Code. No MBTI type is given.
+- Counts shown: 140 reads
+- [checked: https://juejin.cn/post/7641004611159785499, quoted sentence, author and date line; source 18 May 2026; checked 2026-12-02]
+
+Not usable: Reddit, Dcard, Bilibili and Personality Database blocked the fetch; the libecity page returned 404. The phrase 職人タイプ ("craftsman type") appeared only in a search summary and was not found on any page opened, so it is not quoted.
