@@ -109,3 +109,26 @@ Still open, and still optional:
 - GPT’s Claude round-2 face is still “My reasons didn't drive the answer.” (`slidesGPT-v3.html:182`). The mastermind sentence is only in the drawer.
 - GPT’s Gemini round-2 face is still “Weakest letter: J (with I a close second).” (`slidesGPT-v3.html:183`). The résumé sentence and the AGENTS.md lift stay in the drawer.
 - Claude’s Gemini round-2 face still elides “and tucked it into my T and J lines” behind `[...]` (`slidesClaude-v3.html:436`). The cut is marked, so it is safe. The full sentence on `:61` is funnier.
+
+## R3 — final re-check of the merge
+
+Date: 2026-12-02. Suggestions only. Zero blocks. File checked in place: `review/slidesMerge-v3.html`, 103,143 bytes, sha256 `7ab133fdd473fe383b041622adda80b999b5416471b4a3a70725024a5f620a8c`. That matches the prefix Chief named.
+
+**Gold lines — adopted.** Slide 7 uses the four picks, each one continuous substring, each one stamped SELF-REPORT:
+
+- Grok, `:22`: “I shipped a finished label I had not checked. That is a draft dressed as a decision.”
+- Claude, `:42`: “Liking closure was really liking the moment a checker turns green.”
+- Gemini, `:66`: “So no, INTJ doesn't hold. That was the coding harness wearing a suit.” The longer cut, which is the one to keep.
+- GPT, `:79`: “That shows instruction-following; I polished it into evidence for J.”
+
+[checked: `slidesMerge-v3.html` slide 7 against `sources/three-round-transcripts-2026-12-02.md:22, 42, 66, 79`]
+
+**Alibi button — adopted.** Same control as the GPT deck: OUR JOKE, “Four vendors, one alibi →”, locator `:8, 25, 40, 63, 82`, and the note that `:8` is the prompt. The drawer quotes the prompt excerpt and four exact answer sentences, including Gemini’s em dash. The prompt row is tagged “PROMPT EXCERPT · NOT AN AGENT”. [checked: `slidesMerge-v3.html` `#shared-alibi` and `#alibi-body`] The phrase “coding seat talking” is in the drawer, not on the button face. That is the same shape as R2, and it is enough.
+
+**Slide 10 headline — the switch reads right.** Claude’s line was “MBTI is wrong about them. It still helps me delegate.” (`slidesClaude-v3.html:655`). On a slide whose only “I” is Tony, that “me” sounds like him. His confirmed words are the Grok Bot sentence in `design/piece-design.md:20`: easier to think of what to hand to AI, compared with one all-purpose AI and nowhere to start. They do not say that MBTI is wrong, and they do not say “it still helps me delegate.” The merge headline is GPT’s, third person, unstamped: “The name tag still gave Tony a place to start.” (`slidesMerge-v3.html` slide 10). It follows the confirmed experience and keeps the costume joke. The quote under it is the translation, labeled “Tony’s own experience. English translation.”, locator `design/piece-design.md:19-20`. Leave this headline.
+
+The heading “Left out, or changed by me” is not in this file. Searched the deck text. The judgment above is on the wording that is on slide 10.
+
+One chip on that same slide still sounds like his voice. The chain ends “Oh, that could go to it”, with no quotes and no stamp (`slidesMerge-v3.html` slide 10). Claude had that beat in quotation marks (`slidesClaude-v3.html:659`). Dropping the quotes helps. The “Oh” still plays as a line he said. The notes already call the chain “our proposed chain.” Make the last chip a label, “That could go to it”, or stamp the whole chain OUR JOKE. Do not put it back in quotes.
+
+Optional, if the softer headline feels thin: a dashed OUR JOKE sticker, “MBTI is wrong about them.”, beside the third-person headline. That keeps Claude’s bite off Tony’s mouth. Not required. The four gold lines and the alibi button already carry the joke.

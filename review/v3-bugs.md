@@ -140,3 +140,43 @@
 
 ### 4. Final Bug-Hunter Verdict
 Both **`review/slidesClaude-v3.html`** and **`review/slidesGPT-v3.html`** are **bug-free and verified `PASS`** for final selection (0 blocks, 0 open regressions, 0 overflow at measured `1440×900` closed/open and `360×740`, 100% verbatim fidelity, strict CSP).
+
+---
+
+## R3 — Final Merged Deck Check (`review/slidesMerge-v3.html`, Round 3 of 3, 2026-12-02)
+
+### 1. Frozen Hash & Size Check — **Verdict: `CLOSED`**
+
+| File | Expected | Measured | Status |
+| --- | --- | --- | --- |
+| `review/slidesMerge-v3.html` | `7ab133fdd473fe38...`, `103,143` B | `7ab133fdd473fe383b041622adda80b999b5416471b4a3a70725024a5f620a8c`, `103,143` B | **MATCH (0 drift)** |
+
+### 2. Alibi Drawer `TR:8` Stamp — **Verdict: `CLOSED`**
+- Checked both static source (`slidesMerge-v3.html:302`, `#alibi-body`) and live rendered `<dialog>` DOM after clicking `#shared-alibi` on Slide 7.
+- `"Where it starts: our round 3 prompt"` (`TR:8`) renders `<span class="tag">PROMPT EXCERPT · NOT AN AGENT</span>`, with **zero** `SELF-REPORT` stamp before `"Then the four answers"` (`tr8Tag = true`).
+- The four agent echoes below (`TR:25, 40, 63, 82`) each carry `SELF-REPORT` (`selfReportCountInAnswers = 4`).
+
+### 3. Verbatim Fidelity (`27/27` Quotes + `15/15` Drawers) & Channel Stamps — **Verdict: `CLOSED`**
+- **`data-tr` quotes:** **`27 / 27`** exact verbatim substrings verified against their exact cited line in `sources/three-round-transcripts-2026-12-02.md`.
+- **`data-full` drawers:** **`15 / 15`** (3 full prompts `TR:6, 7, 8` + 12 full agent answers) verified byte-for-byte identical to `TR`.
+- **Supporting locators & channel hygiene:** Slide 8 tally locators (`TR:25,44,65,81`, `25,41,65-66,81`, `25,43,64,82`, `25,42,63,66,82-83`, `90`, `91`) and Slide 9 Claude reflection locator (`review/slidesClaude-v2.html:670`) verified exact; Slide 10 Tony quote carries `SELF-REPORT` + `TONY QUOTE · CONFIRMED` (no `SOURCED` swap); Slide 11 process cards carry `PROCESS BRIEF` tags; `CJK = 0`, `EXT_REFS = 0`.
+
+### 4. Viewport Sweeps (`1440×900` & `360×740`, Both Notes States) — **Verdict: `CLOSED`**
+- **Measured `1440×900` (`innerWidth=1440, innerHeight=900`, 14 slides):**
+  - Notes closed: **`0 / 14`** vertical/horizontal overflow (`closedOvs: []`), `footer.bottom = 900`.
+  - Notes OPEN (`N`): **`0 / 14`** vertical/horizontal overflow (`openOvs: []`), `#notes` at `798..835` cleanly above footer (`835..900`).
+- **Measured `360×740` (`innerWidth=360, innerHeight=740`, 14 slides):**
+  - Notes closed: **`0 / 14`** horizontal overflow (`closedOvs: []`).
+  - Notes OPEN (`#notes-toggle`): **`0 / 14`** horizontal overflow (`openOvs: []`); `#notes.open` pins `position: fixed` at `top=484..bottom=628` directly above the fixed footer (`636..740`, `onScreenAboveFooter = true`).
+- *(Bonus check at measured `1280×720`: **`0 / 14`** overflow both notes closed and notes open.)*
+
+### 5. Keyboard, Shortcuts & Interactive Controls — **Verdict: `CLOSED`**
+- **Navigation & hash:** `Home` (`01/14`), `End` (`14/14`), `ArrowLeft` (`13/14`), `PageUp` (`12/14`), `PageDown` (`13/14`), `Space` (`02/14`), and live `hashchange` (`01/14` → `05/14`) all pass.
+- **Guards & modal ergonomics:** Modifier keys (`Alt+ArrowRight`, `Meta+N`, `Ctrl+E`, `Meta+O`) ignored (`modifierLeak.leaked = false`); `Space` on focused `#evidence` button opens the drawer without advancing (`01/14`); `N` opens notes and `Escape` closes them; `O` overview renders 14 jump buttons and jumps cleanly to `07/14`; `E` on S3 renders all 5 receipts (prompt + 4 answers); `window.open` stays native (`true`); HTML validity clean (`0` nested interactive, `0` duplicate IDs).
+- **Animations & controls:** S5 split-flaps land on `["INTP","INFP","ENTP","?NT?"]` on load and after double-`R` mid-flip; S6 flaps land immediately under `prefers-reduced-motion: reduce` (`0` running anims); S11/S12 typing supports `S` skip (`18→390`), `R` replay (`→16`), and immediate completion under reduced motion (`436/436`, `0` anims); S13 4/4 hybrid tabs highlight 2 layers each with `ovY = 0`.
+
+### 6. CSP Probe, Offline Network & Console Errors — **Verdict: `CLOSED`**
+- CSP `<meta>` (`default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'`) actively blocked both `fetch('http://127.0.0.1:9/p')` (`connect-src`) and `new Image().src` (`img-src`) with `securitypolicyviolation` events firing.
+- Full walks across all viewports logged **`1`** network request (`file://` self), **`0`** console errors, and **`0`** runtime exceptions.
+
+### Overall R3 Verdict: **ALL SECTIONS `CLOSED` — `review/slidesMerge-v3.html` PASSES (0 BLOCKS)**
