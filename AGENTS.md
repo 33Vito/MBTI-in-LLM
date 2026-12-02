@@ -49,6 +49,26 @@ F. Verify — verify the synthesized artifact like any new output; then at most
 - MBTI labels: distinguish "community says" (screenshot/post link + date) from "our joke".
   Humor is allowed to be wrong only when the factual baseline beside it is right.
 
+## Delivery rules (v2026-12-03)
+
+From the four-bot consultation on items 17, 41 and 44; Tony approved all five on item 44
+(e475). They apply to any deliverable handed over in this project.
+
+1. An acceptance binds a committed snapshot. A review or an acceptance names the file's
+   path, the commit that holds it, its sha256, the review scope, and any unresolved
+   exclusions. Any later byte change voids it; an earlier PASS stays scoped to the bytes
+   it actually saw. A hash typed into a note is not an acceptance, and a PASS on bytes
+   absent from git is void, not stale.
+2. Commit before review. Bytes that cannot be reopened from git get no PASS, because
+   nobody can re-check them later.
+3. Finished work lives at a stable top-level path. `review/` holds records only, and
+   readers are never routed into it by redirect.
+4. A sourced quote's visible version is copied from that quote's own source, or says the
+   source stated none. Our own model and harness names appear only on a line marked as
+   ours. An owner's editorial choice does not turn editorial metadata into source fact.
+5. Nothing promotes to a reader path while it carries mismatched source labels,
+   unlicensed third-party material, or unfilled owner placeholders.
+
 ## Repo conventions
 
 - Branches: `feat/<slug>`, `draft/<slug>`, `docs/<slug>`. Pushing a branch is fine;
