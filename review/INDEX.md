@@ -1,6 +1,6 @@
 # Index of review/
 
-The accepted v3 deck (items 17 and 32) is [slidesMerge-v3.html](3-reviews/v3/slidesMerge-v3.html). The presentation entry point at `slides/index.html` redirects there.
+The v3 deck (items 17 and 32) is a draft: [slidesMerge-v3.html](3-reviews/v3/slidesMerge-v3.html), 141,730 B, sha256 `15056f430a1d94e122c3979306ba6f625ebebd5ede025ea8927d80040014badc`, with five [OPEN SLOT]s unfilled. It is not accepted under the 2026-12-03 delivery rules in `AGENTS.md`: later byte changes voided its earlier acceptance, and these are not the bytes that round 3 graded. The presentation entry point at `slides/index.html` redirects there.
 It changed after Tony accepted it: commit `81e8176` added slide 2 community quotes with credits and the architect avatar on slide 3.
 It is now 141,730 B, sha256 `15056f430a1d94e122c3979306ba6f625ebebd5ede025ea8927d80040014badc`. It used to be `review/slidesMerge-v3.html`.
 Its 5 [OPEN SLOT]s (3 reflections, 2 timeline lines) are still for Tony to fill.

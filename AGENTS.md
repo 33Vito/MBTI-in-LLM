@@ -62,7 +62,9 @@ From the four-bot consultation on items 17, 41 and 44; Tony approved all five on
 2. Commit before review. Bytes that cannot be reopened from git get no PASS, because
    nobody can re-check them later.
 3. Finished work lives at a stable top-level path. `review/` holds records only, and
-   readers are never routed into it by redirect.
+   readers are never routed into it by redirect. Exception: `slides/index.html` may
+   redirect into `review/` until the deck is promoted, because Tony chose to keep that
+   redirect for now (item 44, e475).
 4. A sourced quote's visible version is copied from that quote's own source, or says the
    source stated none. Our own model and harness names appear only on a line marked as
    ours. An owner's editorial choice does not turn editorial metadata into source fact.
