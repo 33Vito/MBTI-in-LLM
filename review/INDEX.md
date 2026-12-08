@@ -22,6 +22,8 @@ Every file below was once at `review/<file>`. The five room tour pages and `room
 | `v3-instructions-2026-12-02.md` | ITEM17-V3 — Tony's blueprint + builder brief (Chief -> claude & gpt/codex panes) | `review/1-briefs/v3-instructions-2026-12-02.md` |
 | `v3-r1-fixsheet.md` | ITEM17-V3 r1 merged fix sheet (Chief) | `review/1-briefs/v3-r1-fixsheet.md` |
 | `xrev-instructions-2026-12-02.md` | ITEM17-XREV — Cross peer-review brief (Chief -> MBTI main panes) | `review/1-briefs/xrev-instructions-2026-12-02.md` |
+| `BRIEF-four-next-versions.md` | BRIEF — four next versions of the English talk (one per agent). Round 1 of the 2026-12-09 arena; the repo paths it names are from `1dbdbcb`, before the regrouping. | `review/1-briefs/BRIEF-four-next-versions.md` |
+| `BRIEF-reimagine-v2.md` | BRIEF — re-imagine the presentation from zero (round 2, four independent entries) | `review/1-briefs/BRIEF-reimagine-v2.md` |
 | `slidesClaude.html` | Page titled "四个工位，三轮问话 · MBTI-in-LLM slides (claude pane)" | `review/2-decks/v1/slidesClaude.html` |
 | `slidesGPT.html` | Page titled "四个工位，三轮追问 · GPT 版" | `review/2-decks/v1/slidesGPT.html` |
 | `slidesGemini.html` | Page titled "给 AI 贴 MBTI 之后 — Orca/Herdr 四分屏演示 Deck (Gemini 版)" | `review/2-decks/v1/slidesGemini.html` |
@@ -32,6 +34,14 @@ Every file below was once at `review/<file>`. The five room tour pages and `room
 | `slidesGrok-v2.html` | Page titled "Four seats, three rounds — slidesGrok-v2" | `review/2-decks/v2/slidesGrok-v2.html` |
 | `slidesClaude-v3.html` | Page titled "Four Agents, Three Rounds, One Suit - slidesClaude v3" | `review/2-decks/v3/slidesClaude-v3.html` |
 | `slidesGPT-v3.html` | Page titled "Four masterminds walk into a prompt — GPT v3" | `review/2-decks/v3/slidesGPT-v3.html` |
+| `next-claude.html` | Page titled "The Dress Code Is INTJ · next-claude". 2026-12-09 arena round 1 candidate, not judged. | `review/2-decks/next/next-claude.html` |
+| `next-codex.html` | Page titled "Four masterminds / Codex room cut". 2026-12-09 arena round 1 candidate, not judged. | `review/2-decks/next/next-codex.html` |
+| `next-grok.html` | Page titled "Sit down. Four agents, three rounds · MBTI-in-LLM". 2026-12-09 arena round 1 candidate, not judged. | `review/2-decks/next/next-grok.html` |
+| `next-antigravity.html` | Page titled "Four Masterminds, One Cozy Room · MBTI-in-LLM (antigravity)". 2026-12-09 arena round 1 candidate, not judged. | `review/2-decks/next/next-antigravity.html` |
+| `reimagine-claude.html` | Page titled "Low Resolution: four agents, one pixel, and how to delegate anyway". 2026-12-09 arena round 2 candidate, not judged. | `review/2-decks/reimagine/reimagine-claude.html` |
+| `reimagine-codex.html` | Page titled "The Rough Compass — a talk about useful uncertainty". 2026-12-09 arena round 2 candidate, not judged. | `review/2-decks/reimagine/reimagine-codex.html` |
+| `reimagine-grok.html` | Page titled "Coarse enough". 2026-12-09 arena round 2 candidate, not judged. | `review/2-decks/reimagine/reimagine-grok.html` |
+| `reimagine-antigravity.html` | Page titled "The Coarse Gauge · Calibration, Delegation & Orchestration". 2026-12-09 arena round 2 candidate, not judged. | `review/2-decks/reimagine/reimagine-antigravity.html` |
 | `botrev-coding-r3.md` | ITEM17-BOTREV round 3 (final): Coding seat | `review/3-reviews/bot/botrev-coding-r3.md` |
 | `botrev-coding.md` | ITEM17-BOTREV round 1: Coding seat | `review/3-reviews/bot/botrev-coding.md` |
 | `botrev-critic-r3.md` | ITEM17-BOTREV r3 FINAL — Critic | `review/3-reviews/bot/botrev-critic-r3.md` |
@@ -55,3 +65,7 @@ Every file below was once at `review/<file>`. The five room tour pages and `room
 | `repo-layout-proposal-2026-12-02.md` | Repo layout proposal: site, slides, room tour | `review/5-misc/repo-layout-proposal-2026-12-02.md` |
 
 Two files share one title: `roomTourPi.html` and `roomTourClaude.html`. Both open with the comment "Pi cut of roomTourClaude.html". They differ by one line: `roomTourPi.html` also has a CSP (a browser rule that blocks outside loading).
+
+## 2026-12-09 arena
+
+Branch `draft/reimagine-arena-2026-12-09` (commit `e351827`) added ten files at `review/<file>`. They were moved here unchanged, so their bytes and sha256 are as committed. Round 1 (`next-*`) kept the room tour and the v3 deck. Round 2 (`reimagine-*`) started from zero, because `BRIEF-reimagine-v2.md` records that Tony threw round 1 away. No candidate in either round has been judged or accepted.
