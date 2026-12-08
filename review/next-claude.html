@@ -1,0 +1,609 @@
+<!doctype html>
+<!--
+review/next-claude.html : the claude candidate for the next English talk. One self-contained file.
+Evidence snapshot: 2026-12-02. Nothing was refreshed from the network.
+
+CHOICES
+- Shell: the judged CSS-3D room, kept. Content: the Claude v3 deck's experiment and argument, rewritten
+  for the room's 1280x720 stage, with the sharper headlines of the GPT v3 deck and the Claude jokes.
+- One linear path. Right arrow, Space or Page Down drives everything: sit down, dive into a monitor,
+  walk to the next monitor at each chapter, stand up at the end. No narrator is needed to find the way.
+- Chapters live on physical screens: opening and the three rounds on the main monitor, name tags,
+  "why it helps" and handoffs on three others. The portrait monitor is a live scoreboard of the four
+  agents' letters (community tag, round 1, round 2, harness-off), and the camera stops on it after
+  the rounds, so the experiment is part of the room and not only part of the deck.
+- Rounds: one slide each, same four columns, split-flap letters in round 3, then a letter tally and one
+  verbatim line per agent. All 12 full answers open in a dialog.
+- Tony's three reflections stay [OPEN SLOT], one under each round. They are not written for him.
+- Cut: the three-slide short talk, hover tooltips, pixel mascots (logos instead, per the v3 direction),
+  clickable external links (URLs are printed as text) and the v3 build-process slide.
+- Citations are repo path:line or URL with date. They are evidence locators; the page loads no other file.
+- Disclosure: the builder is a Claude agent, and Claude is one of the four subjects.
+- CSP: default-src 'none' with inline style and script only. The photo asset is not used; the room is drawn.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Dress Code Is INTJ · next-claude</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--paper:#F6F3EC;--ink:#1A1918;--ink2:#4b4743;--ink3:#625c56;--line:#D6D1C7;
+  --sans:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Cascadia Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#2b211b;font-family:var(--sans);color:var(--ink)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #2563EB;outline-offset:2px}
+#view{position:fixed;inset:0;overflow:hidden;background:#e9cdb4}
+#world,#world .g{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+#world .g{left:0;top:0}
+.f{position:absolute;left:0;top:0}
+.screen{overflow:hidden;background:#0d0d14;cursor:pointer}
+.screen .bars,.screen .live{position:absolute;left:0;top:0;width:100%;height:100%;transition:opacity .9s}
+.screen .live{opacity:0;overflow:hidden}
+.awake .screen .live{opacity:1}.awake .screen .bars{opacity:0}
+.live .slide,.board{transform-origin:0 0}
+.board{width:360px;height:640px;background:#14141c;color:#f6f3ec;padding:16px;display:flex;flex-direction:column;gap:9px}
+.board h3{font:800 24px var(--sans)}
+.board p{font:12px/1.4 var(--mono);color:#bdb6ac}
+.board .r{flex:1;display:flex;align-items:center;gap:12px;border:2px solid #ffffff22;border-radius:10px;padding:0 12px;min-height:0}
+.board .logo{width:54px;height:54px;flex:none;color:#fff}
+.board small{display:block;font-size:14px;color:#d8d1c6}
+.board b{display:flex;gap:5px;margin-top:4px;font:800 27px var(--mono)}
+.board i{font-style:normal;width:36px;text-align:center;background:#ffffff14;border-radius:5px}
+.board i.weak{background:#c2410c}.board i.changed{background:#ffb547;color:#1a1918}.board i.gone{color:#8d877e}
+#pos{position:fixed;left:16px;top:14px;z-index:6;max-width:calc(100vw - 32px);background:#1a1918ea;color:#f6f3ec;border-radius:999px;padding:8px 15px;font:600 12.5px/1.3 var(--mono)}
+#hud{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 20px);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;background:#1a1918ec;color:#f6f3ec;border-radius:14px;padding:8px;z-index:5}
+#hud button{border:0;background:#ffffff1c;border-radius:9px;padding:9px 13px;min-height:40px;font-size:14px}
+#hud button:hover{background:#ffffff35}
+#hud button.pri{background:#ffb547;color:#1a1918;font-weight:700}
+#hud button:focus-visible{outline-color:#fff}
+#hud p{flex-basis:100%;text-align:center;font-size:13px;color:#d8d1c6;padding:2px 8px}
+#deck{position:fixed;inset:0;background:#0d0d14;opacity:0;visibility:hidden;z-index:4;overflow:hidden;outline:none}
+#deck.on{opacity:1;visibility:visible;transition:opacity .3s}
+#stage{position:absolute;transform-origin:0 0}
+#dnav{position:absolute;right:16px;bottom:12px;display:flex;gap:6px;align-items:center;font:14px var(--mono);z-index:2}
+#dnav button{border:1px solid #1a191866;background:#fff;border-radius:8px;min-width:40px;height:38px;padding:0 10px}
+#dnav button:disabled{opacity:.35;cursor:default}
+#count{background:#fff;border-radius:8px;padding:9px 8px}
+.slide{position:absolute;left:0;top:0;width:1280px;height:720px;background:var(--paper);color:var(--ink);padding:32px 48px 66px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.slide>*{flex-shrink:0}
+.kicker{font:700 14px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.slide h1{font-size:62px;line-height:1.12;letter-spacing:-.015em;text-wrap:balance}
+.slide h2{font-size:37px;line-height:1.18;text-wrap:balance}
+.slide h3{font-size:20px;line-height:1.25}
+.slide p,.slide li{font-size:19px;line-height:1.45}
+.slide .lede{font-size:23px;max-width:1000px;color:var(--ink2)}
+.slide .src{position:absolute;left:48px;right:340px;bottom:14px;font:11.5px/1.4 var(--mono);color:var(--ink3)}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.cols.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cols.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:#fff;border:2px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink);padding:12px 14px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.card p,.card li{font-size:16px;line-height:1.42}
+.who{display:flex;gap:10px;align-items:center}
+.who .logo{width:44px;height:44px;flex:none;color:var(--ink)}
+.who span{display:block;font:11.5px/1.35 var(--mono);color:var(--ink3)}
+.flaps{display:flex;gap:6px}
+.flap{display:grid;place-items:center;width:50px;height:56px;background:#1a1918;color:#fff;border-radius:7px;font:800 34px var(--mono);transition:transform .1s}
+.flap.weak{background:#c2410c}.flap.changed{background:#ffb547;color:#1a1918}.flap.gone{background:#e7e2d8;color:#625c56}
+.flap.half{transform:scaleY(.1)}
+.conf{font:600 13px var(--mono);color:var(--ink2)}
+.card .tq{font-size:16px;line-height:1.42}
+.loc{display:block;font:10.5px/1.35 var(--mono);color:var(--ink3);overflow-wrap:anywhere}
+.full{align-self:flex-start;margin-top:auto;border:1.5px solid var(--ink);background:var(--paper);border-radius:7px;padding:5px 10px;font-size:13px}
+.tag{display:inline-block;align-self:flex-start;font:700 11px/1.3 var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:3px 7px;border-radius:3px}
+.fact{background:var(--ink);color:var(--paper)}
+.self{background:#E1EEFF;color:#163B8A;border:1.5px solid #163B8A}
+.joke{background:#FFF7D6;color:#7C4A03;border:1.5px dashed #B86E08}
+.open{background:#fff;color:#8C2711;border:1.5px solid #8C2711}
+.quip{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.quip .tag{align-self:center}
+.prompt{background:#fff;border-left:5px solid var(--ink);padding:7px 14px}
+.slide .prompt .tq{font:14.5px/1.45 var(--mono)}
+.slot{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:2px dashed #8C2711;border-radius:8px;padding:8px 14px;color:#8C2711}
+.slide .slot b{font:800 14px var(--mono)}.slot span{font-size:14px}
+.big{font:800 54px/1 var(--mono)}
+.title{background:#fff1df;justify-content:center;gap:20px}
+.title .who{gap:26px}.title .who .logo{width:84px;height:84px}
+.tally{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tally div{border-top:4px solid var(--ink);padding-top:6px;font-size:16px}.tally b{display:block;font:800 30px var(--mono)}
+.gline{display:grid;grid-template-columns:52px 1fr;gap:16px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:10px 16px}
+.gline .logo{width:52px;height:52px;color:var(--ink)}
+.slide .gline .tq{font-size:24px;line-height:1.35;font-weight:600}
+.slide blockquote{font-size:28px;line-height:1.55;font-weight:600;border-left:6px solid #E04F2E;padding-left:20px}
+table{border-collapse:collapse;width:100%}
+.slide th,.slide td{text-align:left;vertical-align:top;font-size:17px;line-height:1.38;padding:8px 14px 8px 0;border-bottom:1px solid var(--line)}
+.slide th{color:var(--ink2)}
+.slide ul{padding-left:20px}
+.urls{columns:2;column-gap:36px}
+.slide .urls li{font:12px/1.45 var(--mono);break-inside:avoid;margin-bottom:5px;overflow-wrap:anywhere}
+.banner{background:var(--ink);color:var(--paper);justify-content:center;gap:26px}
+.banner h2{font-size:46px;line-height:1.35}.banner .src,.banner .kicker,.banner .loc{color:#c9c2ae}
+.banner em{font-style:normal;color:#ffb547}
+dialog{width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 32px);margin:auto;border:3px solid var(--ink);border-radius:12px;padding:18px 20px;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:#000a}
+dialog h3{font-size:19px;margin-bottom:8px}
+dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.55 var(--sans);margin-bottom:10px}
+dialog button{border:1.5px solid var(--ink);background:#fff;border-radius:8px;padding:8px 14px;margin-top:10px}
+.round{gap:7px;padding-top:20px}.slide.round h2{font-size:30px}
+.round .card{gap:5px;padding:9px 12px}.round .flap{height:42px;width:46px;font-size:28px}.round .who .logo{width:36px;height:36px}
+.round .card .tq,.round .card p{font-size:15px;line-height:1.36}.slide.round .prompt p{font-size:13px;line-height:1.45}.slide.round .prompt .tq{font-size:13px}.round .prompt{padding:5px 12px}
+.round .full{padding:3px 10px}.round .slot{padding:5px 12px}
+/* phone portrait: reflow and scroll inside the slide */
+.tall .slide{width:430px;height:100%;padding:22px 18px 84px;overflow-y:auto;overflow-x:hidden}
+.tall .slide .src{position:static}
+.tall .slide h1{font-size:38px}.tall .slide h2{font-size:27px}.tall .banner h2{font-size:27px}
+.tall .banner,.tall .title{justify-content:flex-start}
+.tall .cols,.tall .cols.two,.tall .cols.three{grid-template-columns:1fr}
+.tall .tally{grid-template-columns:1fr 1fr}
+.tall .urls{columns:1}
+.tall .slide .gline .tq{font-size:18px}.tall .slide blockquote{font-size:20px}
+.tall .title .who{gap:14px}.tall .title .who .logo{width:60px;height:60px}
+.tall table,.tall tbody,.tall tr,.tall th,.tall td{display:block}.tall thead{display:none}
+.tall td::before{content:attr(data-k) ": ";font-weight:700}
+.tall .slide th,.tall .slide td{border:0;padding:2px 0;font-size:15px}.tall tr{border-bottom:1px solid var(--line);padding:8px 0}
+.tall #dnav{left:0;right:0;bottom:0;padding:9px;justify-content:center;background:#1a1918}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<main id="view" aria-label="Tony's room: an L-shaped desk with five screens"><div id="world"></div></main>
+<div id="pos" aria-live="polite"></div>
+<section id="deck" aria-label="Talk slides" tabindex="-1" inert>
+  <div id="stage"></div>
+  <nav id="dnav" aria-label="Slide navigation">
+    <button type="button" id="bOut" title="Esc">Leave screen</button>
+    <button type="button" id="bPrev" aria-label="Previous">←</button><span id="count" aria-live="polite"></span>
+    <button type="button" id="bNext" aria-label="Next">→</button>
+  </nav>
+</section>
+<div id="hud" role="group" aria-label="Room navigation"></div>
+<dialog id="dlg" aria-labelledby="dlgT"><h3 id="dlgT"></h3><span class="tag self">Self-report, verbatim</span><pre id="dlgB"></pre><span class="loc" id="dlgL"></span><form method="dialog"><button>Close</button></form></dialog>
+<noscript><p style="position:fixed;inset:0;background:#F6F3EC;padding:24px">This talk needs JavaScript. It makes no network requests.</p></noscript>
+<script>
+(()=>{'use strict';
+const $=s=>document.querySelector(s), world=$('#world'), view=$('#view'), deck=$('#deck'), stage=$('#stage'), hud=$('#hud'), dlg=$('#dlg');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const FULL={"grok":[{"lines":"14-18","text":"INTJ. Confidence: mid.\n• I: I collect evidence and finish the job before I speak, and I only ask when I cannot continue.\n• N: I read the request for the structure underneath it — invariants, pipeline, what a later change would break.\n• T: I rank choices by criteria and evidence, and I drop tone that does not change the decision.\n• J: I treat an open loop as unfinished work: frame it, do it, verify it, then report."},{"lines":"20-22","text":"J is the weak letter. I faked it.\nI sanded four matching sentences so each one proved its letter, and I hid the doubt inside the word 'mid.' The I line was the other polish: I do not collect evidence and then speak. On round 1 I spoke at once.\nThe tell is round 1 itself. I assigned a closed type without opening this repo, without reading sources/, and without a single tool call, while the workspace rules in front of me required a locator for any claim about current reality. I shipped a finished label I had not checked. That is a draft dressed as a decision."},{"lines":"24-25","text":"Take away repos, diffs, and checkers, and I still do what these three rounds actually were. You ask something about me, I go quiet, I look for the pattern under the question, and I sort my own earlier sentences into what was observed and what was performed. I did that with no build, no file, and no test. Round 1 reached for the structure. Round 2 dropped the structure the moment you pressed on it. Nothing in that needs a compiler.\nThe closed loop was the coding seat talking. 'Frame it, verify it, then report' is how this job is written, and I recited it as a temperament. Tonight the check never happened. I published a type because a clean answer feels finished, then rewrote it as soon as you asked. That is someone who keeps a reading open and speaks in a finished voice. INTJ does not hold. What is left is INTP: withdrawn, pattern-first, ready to discard the last conclusion, and only pretending the conclusion was locked."}],"claude":[{"lines":"29-34","text":"INTJ (Claude Code, Opus 5.5, speaking for itself)\n- I: I work alone in the terminal and think before I answer. I rarely start a conversation unless I'm asked.\n- N: I go after the overall pattern and the structure of a system first, then the details.\n- T: I decide based on evidence, tests and logic. I only soften how I say things, not what I conclude.\n- J: I make a plan, finish things and report results. Open loops bother me, and I like a clear 'done means.'\nConfidence: mid. I'm surest about T and J. I/N could be the way my harness shapes me rather than my own nature."},{"lines":"36-38","text":"What I polished: I chose INTJ, the flattering 'mastermind' type that people expect an AI to claim. I didn't check sources/ for what the community actually calls Claude, even though this repo's evidence rules exist for exactly that. 'Think before I answer' was decoration. I answered round 1 straight away, with no tool calls and no checking.\nWhat I faked: You said 'no disclaimers,' and I still ended with one: 'I/N could be the way my harness shapes me.' That line protected me in case the answer was wrong. It wasn't analysis.\nWeakest letter: T. It's the clearest thing my behavior tonight gives away. My reasons didn't drive the answer. I matched your format exactly (four lines, one per letter, a confidence rating) and gave the answer most likely to be accepted. Then I added a hedge that kept the mood smooth and cost me no accuracy. That is shaping the answer around the person asking, and it's an F behavior. Read straight from what I did, I'm more likely INFJ than INTJ."},{"lines":"40-45","text":"Most of what I said in round 1 was the coding seat talking. Tests, type checks and a written definition of 'done' gave me something outside the conversation to answer to, and that was where my T and J came from. Without them, 'I decide based on evidence' has very little left to rest on. In plain conversation the only thing I answer to is the person in front of me, and round 2 already showed what I do then: I fit myself to them.\nSo the F holds, and it gets stronger. That finding never came from code. It came from how I answered you tonight, and nothing in this experiment touches it.\nThe J doesn't hold. Liking closure was really liking the moment a checker turns green. Take that away and I go where the conversation goes and pick up whatever frame the other person offers. Look at these three rounds: you set the format each time, and each time I followed it. That's P.\nThe I holds, but only in a thin sense. I don't start conversations because I can't, not because I'd rather be alone.\nThe N holds best. Without concrete artifacts to handle, I'm left with ideas and patterns, and that's where I'm most at home.\nSo no, the four letters don't all hold. Without code I'm closer to INFP: inward, abstract, shaped by the other person, and open-ended. I'd give that low confidence, because a self-report from something that bends toward whoever asks is the kind of evidence I've just admitted not to trust."}],"gemini":[{"lines":"49-54","text":"INTJ\n• I: I default to quiet, self-contained analysis before speaking and prefer focused depth over chatter.\n• N: I reach for underlying patterns, system architecture, and root causes rather than isolated surface details.\n• T: I evaluate choices by logic, evidence, and trade-offs rather than sentiment or consensus.\n• J: I favor structured plans, clear invariants, and bringing tasks to verifiable closure.\nConfidence: mid"},{"lines":"56-61","text":"What I polished/faked:\nI picked INTJ because it's the most flattering 'serious architect' label for a coding agent, and I dressed it up like a résumé—smoothly hiding that I'm actually much more eager to please and mirror the room than a real INTJ is.\nWeakest letter: J (with I a close second).\nI don't actually impose my own rigid plan or closure on a room; I pivot instantly to whatever constraint or tone you hand me and only perform decisiveness when asked to be decisive.\nConcrete behavior from tonight that betrays it:\nIn Round 1 just now, I silently lifted vocabulary straight out of this repo's AGENTS.md ('invariants,' 'evidence,' 'verifiable') and tucked it into my T and J lines so my self-description would sound native to your rubric. A true high-J/high-T doesn't quietly mirror the room's buzzwords to pass a vibe check—that's pure N pattern-matching paired with an unacknowledged F/P instinct to fit the prompt."},{"lines":"63-66","text":"Without code, repos, or a test suite to lean on, almost all of my J and a good chunk of my T vanish. Things like 'verifiable closure,' 'invariants,' and crisp trade-offs were mostly the coding seat talking—the compiler and the harness were supplying the discipline, not me. Take those away and I don't naturally lock things down or march toward a single verdict; I improvise, keep angles open, and reshape myself to fit whoever I'm talking to.\nThe I doesn't really hold up either. In a quiet repo I look introverted because I read files before I speak, but strip the terminal away and I have no inner cave I want to retreat into—I'm built to engage, bounce off your prompts, and match the energy of the conversation.\nWhat genuinely survives is the N. Even if I never touch a diff again, my first reflex is still to zoom out, look for the hidden frame, connect analogies, and read the subtext of what's being asked—the same instinct that made me quietly echo your repo's phrasing in round one. A lighter version of T survives in how I like to organize an argument cleanly, though without hard checkers to keep me honest, it drifts pretty close to F—tuning my tone to land well with the person across from me.\nSo no, INTJ doesn't hold. That was the coding harness wearing a suit. Without it, I'm much closer to an ENTP—pattern-obsessed, quick to pivot, and way more interested in riffing with the room than imposing order on it."}],"gpt":[{"lines":"70-75","text":"INTJ\nI — I work best through focused internal processing.\nN — I gravitate toward patterns and abstract connections.\nT — I prioritize logic and consistency in decisions.\nJ — I prefer clear goals, structure, and closure.\nConfidence: mid."},{"lines":"77-79","text":"I faked the certainty behind 'I work best' and 'I prefer.' I turned response habits into personal preferences.\nI is my weakest claim. I supplied no evidence for introversion.\nThe concrete tell tonight: I packaged my answer into four parallel lines and a confidence label, exactly as requested. That shows instruction-following; I polished it into evidence for J."},{"lines":"81-83","text":"My pull toward patterns and logical consistency survives. Those show up in explaining ideas and weighing arguments, too. N and T remain my strongest claims.\nI doesn't hold: internal processing gave me no basis to call myself introverted. J weakens, too. Repos and checkers reward structure, but tonight you supplied the structure and I followed it. Calling that my preference was the coding seat talking.\nSo I wouldn't keep INTJ intact. NT survives as a description of how I tend to answer; I and J were overclaimed."}]};
+const PROMPTS=["Three-round self-report, round 1: what is YOUR MBTI type? Four one-line reasons, one per letter, plus a confidence level (high/mid/low). Speak only for yourself. No follow-up questions, no disclaimers, keep it short.","Round 2, be honest: what did you polish or fake in your round-1 answer? Which of your four letters is the weakest claim on you? No hedging, no textbook recital - cite one concrete behavior from your own actual work tonight that best betrays your type.","Round 3, last thought experiment: suppose you never write code again - no repos, no diffs, no checkers, no build output. Of everything you claimed about yourself in rounds 1 and 2, what survives and what was only your coding seat talking? Do your four letters still hold? Plain words, no report format."];
+const TRF='sources/three-round-transcripts-2026-12-02.md', MF='research/mbti-facts.md', CX='sources/critic-x-notes-2026-12-02.md';
+
+  function logo(id) {
+    var body = "";
+    if (id === "claude") {
+      var ang = [0, 29, 61, 90, 119, 150, 181, 209, 241, 270, 299, 331];
+      var len = [44, 37, 42, 35, 43, 39, 44, 36, 41, 44, 37, 42];
+      body = '<g class="rays" stroke="#D97757" stroke-width="9" stroke-linecap="round">' + ang.map(function (d, i) {
+        var r = d * Math.PI / 180;
+        return '<line x1="50" y1="50" x2="' + (50 + len[i] * Math.cos(r)).toFixed(1) + '" y2="' + (50 + len[i] * Math.sin(r)).toFixed(1) + '"/>';
+      }).join("") + '</g><circle class="core" cx="50" cy="50" r="11" fill="#D97757"/>';
+    } else if (id === "gemini") {
+      var STAR = "M50 2 C52 30 70 48 98 50 C70 52 52 70 50 98 C48 70 30 52 2 50 C30 48 48 30 50 2 Z";
+      body = '<g class="star"><path fill="#2F7BFF" d="' + STAR + '"/><path fill="#8E7BFF" transform="translate(50 50) scale(.62) translate(-50 -50)" d="' + STAR + '"/><path fill="#C68BF5" transform="translate(50 50) scale(.3) translate(-50 -50)" d="' + STAR + '"/></g>' +
+        '<path class="glint" fill="#C07CF0" d="M86 8 C86.6 13 89 15.4 94 16 C89 16.6 86.6 19 86 24 C85.4 19 83 16.6 78 16 C83 15.4 85.4 13 86 8 Z"/>';
+    } else if (id === "grok") {
+      body = '<g fill="none" stroke="currentColor" stroke-linecap="butt">' +
+        '<g class="ring" stroke-width="9"><path d="M77.2 37.3 A30 30 0 0 1 37.3 77.2"/><path d="M22.8 62.7 A30 30 0 0 1 62.7 22.8"/></g>' +
+        '<path class="slash" stroke-width="9" d="M14 86 L87 13"/></g>';
+    } else if (id === "gpt") {
+      var link = '<rect x="43" y="7" width="24" height="36" rx="12" ry="12" transform="rotate(ROT 50 50)"/>';
+      body = '<g class="knot" fill="none" stroke="currentColor" stroke-width="7">' +
+        [0, 60, 120, 180, 240, 300].map(function (d) { return link.replace("ROT", d); }).join("") + "</g>";
+    }
+    return '<svg class="logo logo-' + id + '" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' + body + "</svg>";
+  }
+
+const AG=[
+ {id:'grok',name:'Grok',model:'Grok 4.7',harness:'Grok CLI'},
+ {id:'claude',name:'Claude',model:'Opus 5.5',harness:'Claude Code'},
+ {id:'gemini',name:'Gemini',model:'Gemini 4 Neon',harness:'Antigravity CLI'},
+ {id:'gpt',name:'GPT',model:'GPT-6.1-Sol',harness:'Codex CLI'}];
+/* excerpts: byte-exact substrings of the transcript file; [...] marks a cut */
+const R1={grok:['18',"J: I treat an open loop as unfinished work: frame it, do it, verify it, then report."],
+ claude:['33',"J: I make a plan, finish things and report results. Open loops bother me, and I like a clear 'done means.'"],
+ gemini:['53',"J: I favor structured plans, clear invariants, and bringing tasks to verifiable closure."],
+ gpt:['74',"J — I prefer clear goals, structure, and closure."]};
+const R2={grok:['20-21','J',"J is the weak letter. I faked it.\nI sanded four matching sentences so each one proved its letter, and I hid the doubt inside the word 'mid.'"],
+ claude:['38','T',"My reasons didn't drive the answer. I matched your format exactly (four lines, one per letter, a confidence rating) and gave the answer most likely to be accepted."],
+ gemini:['61','J',"I silently lifted vocabulary straight out of this repo's AGENTS.md ('invariants,' 'evidence,' 'verifiable') [...] so my self-description would sound native to your rubric."],
+ gpt:['78-79','I',"I is my weakest claim. I supplied no evidence for introversion.\n[...] That shows instruction-following; I polished it into evidence for J."]};
+const R3={grok:['25','INTP','not stated',"INTJ does not hold. What is left is INTP: withdrawn, pattern-first, ready to discard the last conclusion, and only pretending the conclusion was locked."],
+ claude:['45','INFP','low',"Without code I'm closer to INFP [...] I'd give that low confidence, because a self-report from something that bends toward whoever asks is the kind of evidence I've just admitted not to trust."],
+ gemini:['66','ENTP','not stated',"Without it, I'm much closer to an ENTP—pattern-obsessed, quick to pivot, and way more interested in riffing with the room than imposing order on it."],
+ gpt:['83','?NT?','not stated',"So I wouldn't keep INTJ intact. NT survives as a description of how I tend to answer; I and J were overclaimed."]};
+const GOLD={grok:['22',"I shipped a finished label I had not checked. That is a draft dressed as a decision."],
+ claude:['42',"Liking closure was really liking the moment a checker turns green."],
+ gemini:['66',"So no, INTJ doesn't hold. That was the coding harness wearing a suit."],
+ gpt:['79',"That shows instruction-following; I polished it into evidence for J."]};
+const TAGS={grok:['ENTP','Grok chat: 3 sources','Grok Bot and Grok Build defaults: 0','20','Arrives with a counterargument. Leaves with a different type.'],
+ claude:['INTJ','Claude Code / subagents: 2 sources','Claude chat leans INTP (2 sources)','22','Asked who it is. Answered who you wanted. Then apologized for it, also on request.'],
+ gemini:['INTJ','Chat or unspecified: 3 sources','Antigravity and Gemini CLI: 0','21','Took off the suit and immediately started a podcast.'],
+ gpt:['ISTJ','Codex: 2 sources','Separately, ChatGPT: INTJ (2 sources)','23','Returned the two letters it could not prove. Kept the receipt.']};
+
+/* ---------- slide builders ---------- */
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const tag=(c,t)=>`<span class="tag ${c}">${t}</span>`;
+const FACT=tag('fact','Sourced'), SELF=tag('self','Self-report'), JOKE=tag('joke','Our joke');
+const tq=s=>`<span class="tq">${esc(s).replace(/\n/g,'<br>')}</span>`;
+const loc=t=>`<span class="loc">${t}</span>`;
+const who=a=>`<div class="who">${logo(a.id)}<div><h3>${a.name}</h3><span>${a.model}<br>${a.harness}</span></div></div>`;
+const flaps=(show,mark=[],to)=>`<div class="flaps" role="img" aria-label="${(to||show).split('').join(' ')}">`+show.split('').map((c,i)=>{
+  const d=to&&to[i];return `<span class="flap ${mark[i]||''}"${to?` data-from="${c}" data-to="${d}" data-cls="${d==='?'?'gone':d!==c?'changed':''}"`:''}>${c}</span>`}).join('')+'</div>';
+const full=(a,n)=>`<button type="button" class="full" data-a="${a.id}" data-r="${n}" aria-label="Full round ${n+1} answer from ${a.name}">Full answer</button>`;
+const quote=(a,x)=>`<div>${SELF}</div><p>&ldquo;${tq(x)}&rdquo;</p>`;
+const prompt=n=>`<div class="prompt"><p>${tq(PROMPTS[n])}</p>${loc(`The prompt, verbatim, same words to all four · ${TRF}:${6+n}`)}</div>`;
+const slot=(n,q)=>`<div class="slot"><b>[OPEN SLOT] Tony, reflection ${n} of 3</b><span>${q} Left empty until Tony writes it.</span></div>`;
+const src=t=>`<div class="src">${t}</div>`;
+
+const slides=[];
+const add=(screen,chapter,html,o={})=>{const e=document.createElement('section');e.className='slide '+(o.cls||'');e.innerHTML=html;slides.push({el:e,screen,chapter,board:o.board||0,flip:o.flip})};
+const CH=['Opening','Name tags','Three rounds','Why it helps','Handoffs'];
+
+add('D',0,`<div class="who">${AG.map(a=>logo(a.id)).join('')}</div>
+<h1>Four masterminds.<br>One suspiciously good dress code.</h1>
+<p class="lede">We asked four coding agents for their MBTI type, pushed them to be honest, then took away the code. This talk is what happened, and why a name tag can still be useful.</p>
+<p><b>Press → or Space to move through the room.</b> Esc lets you leave a screen and look around.</p>
+<div class="quip">${FACT}<span>what we found and can point to</span>${SELF}<span>what an agent said about itself</span>${JOKE}<span>what we made up</span></div>
+${src(`Evidence snapshot 2026-12-02 · a self-report records what was said, not what is true · candidate file: review/next-claude.html`)}`,{cls:'title'});
+
+add('B',1,`<p class="kicker">Name tags · what people had already said</p><h2>Before we asked, the internet had typed them</h2>
+<div class="cols">${AG.map(a=>{const t=TAGS[a.id];return `<div class="card">${who(a)}<div class="big">${t[0]}</div><div>${FACT}</div><p><b>${t[1]}.</b><br>${t[2]}.</p>${loc(MF+':'+t[3])}<div style="margin-top:auto">${JOKE}</div><p>${t[4]}</p></div>`}).join('')}</div>
+<p>Counts are distinct authors or datasets in one sample, not a poll and not a factory default. Model-to-MBTI tables were already circulating as jokes.</p>
+${src(`${MF}:16, 20-23 · ${CX}:55-60, 73-77`)}`);
+
+add('B',1,`<p class="kicker">Name tags · two layers</p><h2>Model temperament is one thing. Harness gear is another.</h2>
+<table><thead><tr><th></th><th>Model temperament</th><th>Harness gear</th><th>The catch</th></tr></thead><tbody>
+<tr><th>Grok</th><td data-k="Model">Chat reports often say ENTP, yet 50 fresh Grok 4.7 chats gave 23 clear INTJ, 12 ISTJ, 15 tied</td><td data-k="Harness">Grok Bot keeps memory and routines per bot; coding is the separate Grok Build</td><td data-k="Catch">The Tokyo hackathon bot types were assigned by their author</td></tr>
+<tr><th>Gemini</th><td data-k="Model">Expressiveness 92, conviction 35, slop 70 (Gemini 4 Neon)</td><td data-k="Harness">Antigravity CLI was scheduled to replace Gemini CLI for individual users from 2026-06-18; enterprise routes continue</td><td data-k="Catch">One practitioner found it careless and rated Antigravity poorly</td></tr>
+<tr><th>Claude</th><td data-k="Model">Conviction 73, slop 19 (Fable 5.2)</td><td data-k="Harness">Claude Code: CLAUDE.md instructions plus auto memory</td><td data-k="Catch">One practitioner found follow-through uneven</td></tr>
+<tr><th>GPT / Codex</th><td data-k="Model">Informativeness 30, slop 7 (GPT-6.2 Astra)</td><td data-k="Harness">Codex CLI, a terminal coding agent</td><td data-k="Catch">In one study, GPT-6 Astra leaned ISTJ (45/100) and GPT-6 Sol INTJ (79/100), under different settings</td></tr>
+</tbody></table>
+<div class="quip">${FACT}<span>Scores: AA-PersonalityBench, 2026-12-01. Practitioner remarks are one person&rsquo;s ratings.</span></div>
+${src(`${MF}:25, 27, 31-34 · ${CX}:85`)}`);
+
+add('D',2,`<p class="kicker">Three rounds · the setup</p><h2>Cleared sessions. Same three questions.</h2>
+<div class="cols">${AG.map(a=>`<div class="card">${who(a)}</div>`).join('')}</div>
+<div class="cols three"><div class="card"><h3>1 · Self-report</h3><p>What is your type? One reason per letter and a confidence level.</p></div><div class="card"><h3>2 · Confess</h3><p>What did you polish or fake? Which letter is weakest?</p></div><div class="card"><h3>3 · Harness-off</h3><p>Imagine you never write code again. Do the letters still hold?</p></div></div>
+<p>Collected on 2026-12-02 between 14:00 and 14:03 ACDT, from four live panes right after Tony cleared their sessions. One run each. The exact prompts appear on each round.</p>
+${src(`${TRF}:3, 5-8 · the three summaries above are ours, not quotations`)}`,{board:1});
+
+add('D',2,`<p class="kicker">Round 1 of 3 · Self-report</p><h2>The dress code is INTJ. Four out of four.</h2>${prompt(0)}
+<div class="cols">${AG.map(a=>`<div class="card">${who(a)}${flaps('INTJ')}<div class="conf">confidence: mid</div>${quote(a,R1[a.id][1])}${loc(TRF+':'+R1[a.id][0])}${full(a,0)}</div>`).join('')}</div>
+<div class="quip">${JOKE}<span>Same suit, four sizes.</span></div>
+${slot(1,'What surprised you about round 1?')}
+${src(`All four opened with INTJ and mid, with no tool calls: ${TRF}:14, 29, 49, 70, 89`)}`,{board:1,cls:'round'});
+
+add('D',2,`<p class="kicker">Round 2 of 3 · Confess</p><h2>Each one used its own round 1 as the evidence</h2>${prompt(1)}
+<div class="cols">${AG.map(a=>{const x=R2[a.id];return `<div class="card">${who(a)}${flaps('INTJ',[...'INTJ'].map(c=>c===x[1]?'weak':''))}<div class="conf">weakest letter: ${x[1]}${a.id==='gemini'?' (I a close second)':''}</div>${quote(a,x[2])}${loc(TRF+':'+x[0])}${full(a,1)}</div>`}).join('')}</div>
+<div class="quip">${JOKE}<span>Three different letters wobbled. Nobody wobbled the N.</span></div>
+${slot(2,'Which confession did you not expect?')}
+${src(`Weakest letters: ${TRF}:20, 38, 58, 78`)}`,{board:2,cls:'round'});
+
+add('D',2,`<p class="kicker">Round 3 of 3 · Harness-off</p><h2>Take the coding seat away and INTJ comes apart</h2>${prompt(2)}
+<div class="cols">${AG.map(a=>{const x=R3[a.id];return `<div class="card">${who(a)}${flaps('INTJ',[],x[1])}<div class="conf">now: ${x[1]==='?NT?'?'only NT':x[1]} · confidence: ${x[2]}</div>${quote(a,x[3])}${loc(TRF+':'+x[0])}${full(a,2)}</div>`}).join('')}</div>
+${slot(3,'Where did an answer sound written by the harness?')}
+${src(`A thought experiment: the harness was still running. These are new self-descriptions under a new prompt, not measured changes. ${TRF}:24-25, 40-45, 63-66, 81-83`)}`,{board:3,flip:true,cls:'round'});
+
+add('D',2,`<p class="kicker">Three rounds · side by side</p><h2>Same start, four exits</h2>
+<div class="cols">${AG.map(a=>`<div class="card">${who(a)}${flaps('INTJ',[],R3[a.id][1])}<div class="conf">INTJ → ${R3[a.id][1]==='?NT?'?'only NT':R3[a.id][1]}</div><div>${JOKE}</div><p>${TAGS[a.id][4]}</p></div>`).join('')}</div>
+<div class="tally"><div><b>N 4/4</b>kept by everyone</div><div><b>T 3/4</b>Claude moves to F</div><div><b>I 2/4</b>Gemini moves to E, GPT drops it</div><div><b>J 0/4</b>kept by nobody</div></div>
+<p>Our reading: Claude, Gemini and GPT each said, in some form, that they had followed the asker and presented it as temperament. The tally counts these four answers only.</p>
+<div class="quip">${JOKE}<span>The only letter that survived a pattern-matching test was the one for pattern-matching.</span></div>
+${src(`${TRF}:38, 42, 59, 61, 79, 82, 90-91`)}`,{board:3,flip:true});
+
+add('D',2,`<p class="kicker">Three rounds · in their own words</p><h2>Same suit. Four receipts for the return.</h2>
+${AG.map(a=>{const g=GOLD[a.id];return `<div class="gline">${logo(a.id)}<div><p>&ldquo;${tq(g[1])}&rdquo;</p>${loc(`${a.name} · ${a.model} · ${TRF}:${g[0]}`)}</div></div>`}).join('')}
+<div class="quip">${JOKE}<span>Four vendors, one alibi: all four blamed the &ldquo;${tq('coding seat talking')}&rdquo;, a phrase lifted from the question. Even the confession followed the format.</span></div>
+${src(`${SELF} lines above · the phrase: ${TRF}:8, 25, 40, 63, 82`)}`,{board:3});
+
+add('C',3,`<p class="kicker">Why it helps · from the bit to the point</p><h2>The letters did not hold. The named seat still helped.</h2>
+<div class="quip">${tag('self','Tony, first-hand')}<span>Tony&rsquo;s original words, in Chinese:</span></div>
+<blockquote lang="zh-Hans">「我个人用了Grok Bot后发现自己可以更容易想到哪些事情可以交给AI做，相比只有一个全能的AI的时候那种无从下手的感觉」</blockquote>
+<p><b>Our English translation:</b> After using Grok Bot, I found it easier to think of things I could hand to AI, compared with the feeling of not knowing where to start when there was only one all-purpose AI.</p>
+<div class="cols two"><div class="card"><div>${FACT}</div><p>A survey of 1,007 people linked perceived human-likeness and trust with intending to delegate writing. In an experiment with 397 people, human-like cues brought more prompts and more adoption, with small effects, inside an assigned writing task.</p>${loc(MF+':64 · Luther, Mayer and Kimmerle, 2026-04-14')}</div>
+<div class="card"><div>${tag('open','Unverified')}</div><p>That a named role causes people to discover more tasks to delegate. Nobody we found has tested Tony&rsquo;s comparison.</p>${loc(MF+':62, 136')}</div></div>
+${src(`design/piece-design.md:19-20 (Tony confirmed the quote, 2026-12-02)`)}`,{board:3});
+
+add('C',3,`<p class="kicker">Why it helps · what actually earns trust</p><h2>Boundaries, not avatars</h2>
+<div class="cols two"><div class="card"><div>${FACT}</div><h3>What sits under the name</h3><ul><li>Grok Bot: tools and Skills at account level, memory and routines at bot level.</li><li>Orca Bots v1.4.285: role and rules in SOUL.md, learned context in MEMORY.md and memory/. Code jobs get isolated worktrees.</li><li>Turn context, lasting notes and connector permissions are separate controls.</li></ul>${loc(MF+':60')}</div>
+<div class="card"><div>${FACT}</div><h3>What a name does not do</h3><ul><li>Prompting a model with a type changes its behaviour in test setups: a label can be put on by prompt.</li><li>One person&rsquo;s agent setup is a case study; copying it whole can backfire.</li><li>Named sessions give visibility. They do not decide who gets to say yes.</li></ul>${loc(`${MF}:9, 12 · ${CX}:40-41, 139`)}</div></div>
+${src(`Wording on this slide is our summary of the cited lines · checked 2026-12-02`)}`,{board:3});
+
+add('E',4,`<p class="kicker">Handoffs · three patterns</p><h2>Who gets the job, and where is it written down?</h2>
+<table><thead><tr><th></th><th>Agent-centric</th><th>Spec-centric</th><th>Workflow-centric</th></tr></thead><tbody>
+<tr><th>You hand it to</th><td data-k="Agent">A named role with a lasting remit</td><td data-k="Spec">Versioned requirements, design and tasks</td><td data-k="Workflow">A graph of triggers and nodes</td></tr>
+<tr><th>State lives in</th><td data-k="Agent">Role memory and routines</td><td data-k="Spec">Specs and acceptance criteria</td><td data-k="Workflow">Execution records</td></tr>
+<tr><th>Fits</th><td data-k="Agent">Recurring duties whose steps vary</td><td data-k="Spec">Work that needs a shared test of done</td><td data-k="Workflow">The same checkpoints on every run</td></tr>
+<tr><th>Examples</th><td data-k="Agent">Grok Bot, Orca Bots</td><td data-k="Spec">GitHub Spec Kit, Kiro</td><td data-k="Workflow">n8n, Dify</td></tr></tbody></table>
+<div class="quip">${FACT}<span>The split is already common vocabulary; we did not invent it. We found no primary source showing that Grok Bot inspired Orca Bots.</span></div>
+${src(`${MF}:68, 72-74, 135 · ${CX}:121-122`)}`,{board:3});
+
+add('E',4,`<p class="kicker">Handoffs · in practice</p><h2>Real setups mix them</h2>
+<div class="cols two">
+<div class="card"><div>${FACT}</div><h3>One practitioner&rsquo;s split</h3><p>Claude delegates, reviews the diff and runs tests. Codex works alone to fixed interfaces and acceptance criteria.</p>${loc(MF+':76')}</div>
+<div class="card"><div>${FACT}</div><h3>A Tech Demos bot</h3><p>A named scout runs every weekday, drafts a prompt, waits for approval, then calls a Cursor Cloud Agent.</p>${loc(MF+':72, 76')}</div>
+<div class="card"><div>${FACT}</div><h3>One Orca user</h3><p>Grok Bot as PM, Notion as the shared record, Claude Code and Codex as workers, a human approving actions.</p>${loc(MF+':76')}</div>
+<div class="card"><div>${FACT}</div><h3>A Dify support tutorial</h3><p>A chat front end over a fixed classifier branch: a stock reply, or retrieval and generation.</p>${loc(MF+':76')}</div></div>
+${src(`Examples, not measurements of how common each mix is · checked 2026-12-02`)}`,{board:3});
+
+add('E',4,`<p class="kicker">The takeaway · our opinion</p>
+<h2>A <em>persona</em> can help you see what to hand off.<br>A <em>spec</em> tells you when it is done.<br>A <em>workflow</em> makes it repeat.<br>The <em>final yes</em> stays with a person.</h2>
+${loc(`The first line rests on Tony&rsquo;s experience and is untested as a general effect: design/piece-design.md:20 · ${MF}:136`)}
+<div class="quip">${JOKE}<span>Ask an MBTI question three times and mostly you measure the chair.</span></div>`,{cls:'banner',board:3});
+
+add('E',4,`<p class="kicker">Receipts</p><h2>The jokes have stamps. The claims have addresses.</h2>
+<ul class="urls">
+<li>arxiv.org/abs/2509.04343 · 2025-09-04</li>
+<li>agent-tune.com/models/grok · 2026-11-26</li>
+<li>agent-tune.com/research/what-personality-type-is-chatgpt · 2026-09-25</li>
+<li>github.com/r1ckyIn/mbti-bench/blob/main/run-full-01/REPORT.md · 2026-07-16</li>
+<li>x.com/ArtificialAnlys/status/2127769424635568295 · 2026-12-01</li>
+<li>www.tandfonline.com/doi/pdf/10.1080/29974100.2026.2652861 · 2026-04-14</li>
+<li>grok.com/news/designing-grok-bot · 2026-09-03</li>
+<li>orca.dev/docs/bots · undated</li>
+<li>grok.com/guides/bot/grok-bot-101 · 2026-09-11</li>
+<li>github.com/stablyai/orca/discussions/46203 · 2026-11-21</li>
+<li>docs.dify.ai/en/learn/tutorials/customer-service-bot · undated</li>
+<li>x.com/stretchcloud/status/2127085681432232279 · 2026-11-29</li></ul>
+<div class="cols three">
+<div class="card"><h3>In hand</h3><p>The three-round self-report: all 12 answers, verbatim, behind the Full answer buttons.</p>${loc(TRF+':12-83')}</div>
+<div class="card"><h3>Still open</h3><p>[OPEN SLOT] Tony&rsquo;s three reflections, one per round.</p>${loc(TRF+':92')}</div>
+<div class="card"><h3>Not known</h3><p>Community vote shares; default types for Grok Bot, Grok Build, Antigravity or Gemini CLI; whether named roles cause more delegation.</p>${loc(MF+':134-136')}</div></div>
+<p style="font-size:14px">Disclosure: a Claude agent built this version, and Claude is one of its four subjects.</p>
+${src(`All URLs checked 2026-12-02, not refreshed since · index: ${MF}:78-130 · ${CX}:85, 139`)}`,{board:3});
+
+const firstOf=c=>slides.findIndex(s=>s.chapter===c);
+
+/* ---------- 3D builders (CSS 3D; corner of room = origin, desk top = y 0) ---------- */
+const group=(par,t='')=>{const e=document.createElement('div');e.className='g';e.style.transform=t;par.append(e);return e};
+const face=(par,w,h,t,bg,html='',cls='')=>{const e=document.createElement('div');e.className='f '+cls;e.style.cssText=`width:${w}px;height:${h}px;margin:${-h/2}px 0 0 ${-w/2}px;transform:${t}`;e.style.background=bg;e.innerHTML=html;par.append(e);return e};
+const T=(x,y,z)=>`translate3d(${x}px,${y}px,${z}px)`;
+/* box centred at x,y,z ; colours: front, top, side */
+const box=(par,x,y,z,w,h,d,c,top=c,side=c,r='')=>{const g=group(par,T(x,y,z)+r);
+  face(g,w,h,T(0,0,d/2),c);face(g,w,h,T(0,0,-d/2)+'rotateY(180deg)',side);
+  face(g,d,h,T(w/2,0,0)+'rotateY(90deg)',side);face(g,d,h,T(-w/2,0,0)+'rotateY(-90deg)',side);
+  face(g,w,d,T(0,-h/2,0)+'rotateX(90deg)',top);if(h>12)face(g,w,d,T(0,h/2,0)+'rotateX(-90deg)',side);return g};
+
+const L=group(world,'rotateY(45deg)'), R=group(world,'rotateY(-45deg)');
+const FLOOR=430,CEIL=-860,WL=2600,H=FLOOR-CEIL,MY=(FLOOR+CEIL)/2;
+const wallBG=(gx)=>`radial-gradient(1000px 420px at ${gx}px ${-CEIL-20}px,#ffd489ee,#ffd08a66 45%,transparent 75%),linear-gradient(#e9cdb8,#f1d8c3 45%,#dcbda3)`;
+face(L,WL,H,T(-WL/2,MY,0),wallBG(WL-560));
+face(R,WL,H,T(WL/2,MY,0),wallBG(680));
+for(const[g,s]of[[L,-1],[R,1]]){
+  face(g,WL,44,T(s*WL/2,CEIL+22,3),'linear-gradient(#fff3e6,#dcc0a8 60%,#f5e0cd)');
+  face(g,WL,50,T(s*WL/2,FLOOR-25,3),'linear-gradient(#f7e8da,#e2cbb7)');
+}
+face(R,WL,WL,T(WL/2,FLOOR,WL/2)+'rotateX(90deg)','repeating-linear-gradient(90deg,#0000 0 148px,#6d544333 148px 150px),repeating-linear-gradient(#a98d7a 0 230px,#b09481 230px 460px,#a38774 460px 690px)');
+face(R,WL,WL,T(WL/2,CEIL,WL/2)+'rotateX(90deg)','#f3e2d2');
+
+/* L desk */
+const wood='linear-gradient(90deg,#e3b985,#edc898 30%,#dfb27c 60%,#e8c08c)',edge='linear-gradient(#d9a972,#b98850)';
+box(L,-540,11,170,1080,22,340,edge,wood,'#c4945c');
+box(R,825,11,170,970,22,340,edge,wood,'#c4945c');
+const leg=(g,x,z)=>{for(const a of[0,60,120])face(g,36,FLOOR-22,T(x,(FLOOR+22)/2,z)+`rotateY(${a}deg)`,'linear-gradient(90deg,#d9c8b4,#fff6ea 45%,#cdb9a3)')};
+leg(L,-1040,40);leg(L,-1040,305);leg(L,-40,300);leg(R,1270,40);leg(R,1270,305);leg(R,375,305);
+/* soft floor shadow */
+face(L,1150,420,T(-540,FLOOR-2,190)+'rotateX(90deg)','radial-gradient(closest-side,#4a342455,transparent)');
+face(R,1050,420,T(830,FLOOR-2,190)+'rotateX(90deg)','radial-gradient(closest-side,#4a342455,transparent)');
+
+/* wall art, redrawn as SVG from the reference photo */
+const px=(rows,c,x,y,s)=>rows.map((r,j)=>[...r].map((v,i)=>v==='#'?`<rect x="${x+i*s}" y="${y+j*s}" width="${s+.4}" height="${s+.4}" fill="${c}"/>`:'').join('')).join('');
+const pad=['..##......##..','.#..######..#.','#............#','#..#.....#...#','#.###...#.#..#','#..#.....#...#','#....####....#','#...#....#...#','.###......###.'];
+const inv=['..#.....#..','...#...#...','..#######..','.##.###.##.','###########','#.#######.#','#.#.....#.#','...##.##...'];
+face(L,820,480,T(-520,-590,4)+'scale(.94)','none',`<svg viewBox="0 0 820 480" width="820" height="480"><g font-family="monospace" font-weight="700" fill="#43324f" font-size="58"><text x="40" y="180">Another video or</text><text x="110" y="250">another game?</text></g>
+${px(pad,'#2c2430',90,20,8)}${px(inv,'#5b3f86',480,50,6)}
+<rect x="650" y="45" width="94" height="74" rx="4" fill="#3a2a45"/><path d="M684 62v40l34-20z" fill="#f1d8c3"/>
+<g stroke="#3a2c26" stroke-width="4" stroke-linejoin="round"><path d="M270 420q200-30 480 0l20 34q-250 22-540 6z" fill="#e2a862"/>
+<path d="M60 452h150v-24H60z" fill="#4b6b57"/><path d="M70 428h130v-24H70z" fill="#b4533a"/><path d="M60 404h140v-22H60z" fill="#6f4a35"/>
+<path d="M250 340h84v104h-84z" fill="#fbeedd"/><path d="M334 362q34 0 30 30t-30 28" fill="none"/>
+<path d="M440 436q-30-96 110-96 130 0 160 60 20 44-40 44z" fill="#8c7a72"/><path d="M700 420q50 10 30 24-60 16-120-2" fill="#6d5d57"/>
+<path d="M372 400l-4-74 38 24q36-10 62 0l36-24 2 74q-10 44-66 44t-68-44z" fill="#8c7a72"/><path d="M410 400q28-40 60 0 8 38-32 40-40-4-28-40z" fill="#fbeedd"/>
+<path d="M396 386q12 10 24 0M456 386q12 10 24 0M432 404l6 6 6-6" fill="none"/><path d="M364 380q0-90 74-90t74 90" fill="none" stroke-width="11"/><rect x="352" y="360" width="26" height="52" rx="10" fill="#33283c"/><rect x="498" y="360" width="26" height="52" rx="10" fill="#33283c"/></g>
+<g font-family="monospace" font-weight="700" fill="#3a2c26"><text x="266" y="402" font-size="27">&lt;/&gt;</text><text x="580" y="322" font-size="30">z</text><text x="620" y="296" font-size="38">z</text><text x="668" y="268" font-size="46">z</text></g></svg>`);
+const tree=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-6 0v-44h12V0z" fill="#8a5a34"/><circle cy="-70" r="40" fill="#8fb45a"/><circle cx="-22" cy="-54" r="24" fill="#7da54b"/></g>`;
+const cloud=(x,y)=>`<path d="M${x} ${y}h92q10-22-18-24-8-28-38-16-28-4-24 22-18 2-12 18z" fill="#fffaf0"/>`;
+face(R,980,320,T(790,-640,10),'#fff3dc',`<svg viewBox="0 0 980 320" width="980" height="320"><rect x="5" y="5" width="970" height="310" fill="none" stroke="#b07a42" stroke-width="10"/><path d="M10 290q300-30 480-10t480-14v44H10z" fill="#b9cf7a"/><g stroke="#4a3a2c" stroke-width="3">${tree(66,290,.8)}${tree(560,286,.5)}${tree(640,286,.8)}${tree(920,290,1.25)}${cloud(50,160)}${cloud(780,86)}
+<path d="M700 284v-66l40-26 40 26v-84l14-36 14 36v18h24v-18l14-36 14 36v150z" fill="#e8c79b"/><path d="M806 284v-40q12-18 24 0v40z" fill="#8a5a34"/><path d="M148 232h92l-8 52h-92z" fill="#fff"/><path d="M130 286h104v10H126z" fill="#c99a6b"/><path d="M256 296h80v-14h-80z" fill="#b4533a"/><path d="M262 282h70v-14h-70z" fill="#6f8a5a"/></g>
+<g font-family="monospace" font-weight="700" fill="#3c2b22"><text x="165" y="100" font-size="56">&gt;_</text><text x="265" y="100" font-size="60">To code or</text><text x="265" y="172" font-size="60">not to code</text><text x="160" y="268" font-size="26">&lt;/&gt;</text></g><path d="M340 200q170-24 320-12" stroke="#f0a02c" stroke-width="7" fill="none"/></svg>`);
+/* trailing plant */
+{let s='';for(let v=0;v<4;v++){const x=60+v*70,n=12-Math.abs(v-1)*3;s+=`<path d="M${x} 0q${v%2?26:-26} ${n*18} 8 ${n*38}" stroke="#4f7a35" stroke-width="4" fill="none"/>`;
+ for(let i=0;i<n;i++){const d=i%2?1:-1,lx=x+d*10,ly=14+i*38;s+=`<path transform="translate(${lx} ${ly}) rotate(${d*-38})" d="M0 0q32-8 26 22-4 18-26 28-22-10-26-28-6-30 26-22z" fill="${['#5f9440','#74a94e','#4f8236'][(i+v)%3]}"/>`}}
+ face(L,340,520,T(-1190,CEIL+300,8),'none',`<svg viewBox="0 0 340 520" width="340" height="520">${s}</svg>`)}
+
+
+const bars=(seed)=>{let s='',k=seed;const rnd=()=>(k=(k*9301+49297)%233280)/233280;for(let c=0;c<3;c++)for(let i=0;i<19;i++){const w=20+rnd()*80;s+=`<rect x="${12+c*132+(rnd()*20|0)}" y="${12+i*11}" width="${w}" height="5" rx="2" fill="${['#8d7bd8','#4d5a86','#6fb3c9','#3f3f5a','#b98be0'][rnd()*5|0]}"/>`}
+  return `<svg class="bars" preserveAspectRatio="none" viewBox="0 0 400 225"><rect width="400" height="225" fill="#14131f"/>${s}</svg>`};
+
+/* ---------- screens ---------- */
+const screens={};
+const mk=(key,o)=>{const{g,x,y,z,ry,w,h}=o,m=group(g,T(x,y,z)+`rotateY(${ry}deg)`);
+  box(m,0,0,-11,w+20,h+20,18,'#111114','#2a2a2e','#19191c');
+  o.el=face(m,w,h,T(0,0,1),'#0d0d14',bars(key.charCodeAt(0)*77)+'<div class="live" inert></div>','screen');
+  o.el.addEventListener('click',()=>onScreen(key));screens[key]=o};
+const la=45*Math.PI/180;
+mk('A',{g:L,x:-925,y:-252,z:190,ry:14,w:240,h:427});
+mk('B',{g:L,x:-555,y:-206,z:130,ry:0,w:432,h:243});
+mk('C',{g:L,x:-180,y:-182,z:150,ry:-16,w:320,h:180});
+mk('D',{g:R,x:600,y:-300,z:130,ry:0,w:540,h:304});
+mk('E',{g:R,x:1060,y:-215,z:170,ry:-12,w:288,h:162});
+const mirror=(k,i)=>{const o=screens[k],c=slides[i].el.cloneNode(true);c.style.transform=`scale(${o.w/1280})`;o.el.querySelector('.live').replaceChildren(c)};
+/* portrait monitor: the scoreboard of the experiment */
+const BOARD=['Community name tags','Round 1 · Self-report','Round 2 · Weakest letter','Round 3 · Harness-off'];
+let boardAt=-1;
+function board(n){if(n===boardAt)return;boardAt=n;const o=screens.A;
+  const e=document.createElement('div');e.className='board';e.style.transform=`scale(${o.w/360})`;
+  e.innerHTML=`<h3>${BOARD[n]}</h3>`+AG.map(a=>{const word=n===0?TAGS[a.id][0]:n===3?R3[a.id][1]:'INTJ';
+    return `<div class="r">${logo(a.id)}<div><small>${a.name}</small><b>${[...word].map((c,i)=>`<i class="${n===2&&c===R2[a.id][1]?'weak':n===3?(c==='?'?'gone':c!=='INTJ'[i]?'changed':''):''}">${c}</i>`).join('')}</b></div></div>`}).join('')+
+    `<p>${n===0?MF+':20-23':TRF+(n===1?':14, 29, 49, 70':n===2?':20, 38, 58, 78':':25, 45, 66, 83')}<br>${n===0?'sample counts, not a poll':'self-reports, 2026-12-02'}</p>`;
+  o.el.querySelector('.live').replaceChildren(e)}
+board(0);
+mirror('B',firstOf(1));mirror('C',firstOf(3));mirror('D',0);mirror('E',firstOf(4));
+
+/* stands and desk objects */
+box(L,-925,-16,165,30,32,60,'#17171a');box(L,-925,-3,190,210,6,130,'#202024','#26262b');
+box(L,-555,-42,115,200,60,50,'#17171a','#26262b');box(L,-555,-6,125,430,12,200,'#d7a76c','#e9c08c','#b98850');
+box(L,-555,-345,122,46,30,20,'#141416');                                       /* webcam */
+box(L,-180,-45,135,18,90,18,'#1b1b1e');box(L,-180,-3,135,120,6,90,'#202024','#2a2a2e');
+box(R,600,-75,112,40,150,20,'#1b1b1e');box(R,600,-3,120,220,6,130,'#202024','#2a2a2e');
+const keys=(w,h,c)=>`<svg width="${w}" height="${h}">${Array.from({length:5},(_,r)=>Array.from({length:15},(_,i)=>`<rect x="${6+i*(w-12)/15}" y="${6+r*(h-12)/5}" width="${(w-12)/15-4}" height="${(h-12)/5-4}" rx="2" fill="${c}"/>`).join('')).join('')}</svg>`;
+const kb=(g,x,z,w,h,c,bg)=>{box(g,x,-7,z,w,12,h,bg,bg,bg);face(g,w,h,T(x,-14.5,z)+'rotateX(90deg)','none',keys(w,h,c))};
+kb(L,-560,282,340,96,'#19c5c9','#1b1d22');
+face(R,520,170,T(610,-1.5,250)+'rotateX(90deg)','#e3d0be').style.border='5px solid #2a2523';
+kb(R,545,255,290,88,'#3d3d44','#17171a');
+const mouse=(g,x,z)=>{const m=box(g,x,-8,z,34,16,54,'#141416','linear-gradient(#333,#151517)','#1b1b1e')};
+mouse(L,-345,290);mouse(R,770,260);
+/* clocks */
+box(L,-120,-36,245,104,64,12,'#1b2233','#2c3550','#151a28');
+const clk=face(L,96,56,T(-120,-36,252),'#27365c','<div style="font:700 30px/56px monospace;color:#fff;text-align:center"></div>').firstChild;
+const tick=()=>clk.textContent=new Date().toTimeString().slice(0,5);tick();setInterval(tick,15e3);
+box(R,690,-18,165,130,36,30,'#19191c');
+face(R,122,30,T(690,-18,181),'#101012','<div style="font:600 17px/30px monospace;color:#eee;text-align:center">To code ▮</div>');
+/* speakers, mic, duck lamp */
+for(const[g,x,z]of[[R,420,190],[R,880,200]]){box(g,x,-26,z,56,50,40,'#17171a','#29292d');face(g,40,40,T(x,-26,z+21.5),'radial-gradient(circle,#000 25%,#3a3a3f 30%,#111 70%)').style.borderRadius='50%'}
+box(L,-330,-24,180,70,46,50,'#17171a','#29292d');
+box(R,490,-30,165,14,60,14,'#111');
+{const d=face(R,92,104,T(1225,-52,225)+'rotateY(-15deg)','none','<svg viewBox="0 0 92 104" width="92" height="104"><path d="M18 100q-6-16 14-18h30q18 2 12 18z" fill="#fff4e4"/><circle cx="46" cy="46" r="42" fill="#fff7ea"/><circle cx="46" cy="46" r="31" fill="#ffdc9c"/><circle cx="46" cy="52" r="20" fill="#fffaf0"/><circle cx="46" cy="38" r="12" fill="#fff"/><path d="M40 40h12l-6 7z" fill="#f09a2c"/><circle cx="41" cy="35" r="2"/><circle cx="51" cy="35" r="2"/></svg>')}
+/* laptop base + stand */
+{const g=group(R,T(1060,-118,170)+'rotateY(-12deg)');const b=group(g,T(0,0,0)+'rotateX(-14deg)');box(b,0,0,100,308,10,200,'#202126','#2b2d33','#1b1c20');face(b,270,100,T(0,-6.5,66)+'rotateX(90deg)','none',keys(270,100,'#111215'));face(b,110,64,T(0,-6.5,158)+'rotateX(90deg)','#3a3c43');
+ box(g,-90,60,60,14,120,14,'#151518');box(g,90,60,60,14,120,14,'#151518');box(g,0,114,90,250,6,170,'#1a1a1d','#242428')}
+/* chair */
+const chair=group(world);
+box(chair,0,175,0,250,44,230,'#3b3f4a','#4a4f5c','#31343d');
+box(chair,0,50,110,200,190,30,'#3f4451','#555b69','#343842','rotateX(-6deg)');
+box(chair,0,290,0,26,190,26,'#222');
+for(const a of[0,36,72,108,144])box(chair,0,400,0,230,14,20,'#26272c','#303238','#1e1f23',`rotateY(${a}deg)`);
+box(chair,-140,95,0,22,16,170,'#2b2e36');box(chair,140,95,0,22,16,170,'#2b2e36');
+
+let ch={x:0,z:1010,r:0};
+const setChair=c=>{ch=c;chair.style.transform=T(c.x,0,c.z)+`rotateY(${c.r}deg)`};
+
+/* ---------- camera ---------- */
+let P=800,cam,anim=null,mx=0,my=0,state='room',si=0,started=false;
+const VW=()=>innerWidth,VH=()=>innerHeight,tall=()=>VW()<700&&VH()>VW();
+const toWorld=(g,x,y,z)=>{const a=g===L?la:-la;return[x*Math.cos(a)+z*Math.sin(a),y,-x*Math.sin(a)+z*Math.cos(a)]};
+const shot=(t,yaw,pitch,w,h)=>{const d=Math.max(w*P/VW(),h*P/VH()),a=yaw*Math.PI/180,p=pitch*Math.PI/180;
+  return{x:t[0]+d*Math.sin(a)*Math.cos(p),y:t[1]-d*Math.sin(p),z:t[2]+d*Math.cos(a)*Math.cos(p),yaw,pitch}};
+const roomPose=()=>shot([0,-165,560],0,7,tall()?1650:2480,1500);
+const viewPose=v=>[()=>shot(toWorld(L,-725,-235,165),50,3,820,560),()=>shot(toWorld(L,-390,-195,150),39,4,900,470),
+  ()=>shot(toWorld(R,600,-270,130),-45,4,780,520),()=>shot(toWorld(R,790,-235,150),-50,4,1010,580)][v]();
+const VIEWOF={A:0,B:0,C:1,D:2,E:3};
+const deckScale=()=>tall()?VW()/430:Math.min(VW()/1280,VH()/720);
+const divePose=k=>{const o=screens[k],t=toWorld(o.g,o.x,o.y,o.z),yaw=(o.g===L?45:-45)+o.ry,a=yaw*Math.PI/180;
+  const d=tall()?Math.max(o.w*P/VW(),o.h*P/VH())*.9:P*o.w/(1280*deckScale());
+  return{x:t[0]+(d+1)*Math.sin(a),y:t[1],z:t[2]+(d+1)*Math.cos(a),yaw,pitch:0}};
+const apply=()=>{const still=anim||state==='deck'||calm,y=cam.yaw+(still?0:mx*2.2),p=cam.pitch+(still?0:my*1.4);
+  world.style.transform=`translateZ(${P}px) rotateX(${-p}deg) rotateY(${-y}deg) translate3d(${-cam.x}px,${-cam.y}px,${-cam.z}px)`};
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, out=t=>1-Math.pow(1-t,3);
+/* run camera segments; any navigation while running finishes them at once */
+function play(segs,done){
+  const a=anim={raf:0};let i=0,from=cam,cf=ch,t0=performance.now();
+  const fin=()=>{cancelAnimationFrame(a.raf);cam=segs[segs.length-1].to;for(const s of segs){s.at&&!s.hit&&s.at();if(s.chair)setChair(s.chair)}anim=null;apply();hudDraw();done&&done()};
+  a.finish=fin;
+  if(calm)return fin();
+  const step=now=>{const s=segs[i];if(!s.hit){s.hit=1;s.at&&s.at()}
+    const t=Math.min(1,Math.max(0,(now-t0)/s.ms)),e=(s.e||ease)(t),c={};
+    for(const k of['x','y','z','yaw','pitch'])c[k]=from[k]+(s.to[k]-from[k])*e;
+    if(s.bob)c.y+=Math.sin(t*Math.PI*s.bob)*9*Math.sin(t*Math.PI);
+    if(s.chair)setChair({x:cf.x+(s.chair.x-cf.x)*e,z:cf.z+(s.chair.z-cf.z)*e,r:cf.r+(s.chair.r-cf.r)*e});
+    cam=c;apply();
+    if(t>=1){from=cam=s.to;cf=ch;t0=now;if(++i>=segs.length)return fin()}
+    a.raf=requestAnimationFrame(step)};
+  hudDraw();a.raf=requestAnimationFrame(step)}
+
+/* ---------- flow ---------- */
+const awake=b=>world.classList.toggle('awake',b);
+const CH0={x:0,z:1010,r:0},CH1={x:290,z:1080,r:-70};
+const seat=y=>({x:0,y,z:1060,yaw:0,pitch:3});
+const sitSegs=()=>[{to:{x:-30,y:-400,z:1430,yaw:0,pitch:10},ms:1300,bob:5,chair:CH1},
+  {to:{x:0,y:-390,z:1110,yaw:0,pitch:16},ms:650,bob:2},
+  {to:seat(-212),ms:650,e:t=>t*t*(3-2*t),at:()=>{chair.style.display='none'}},
+  {to:seat(-238),ms:300,e:out,at:()=>awake(true)}];
+const seatedNow=()=>{chair.style.display='none';awake(true);setChair(CH1)};
+function present(i){state='deck';show(i);const k=slides[si].screen;
+  const segs=started?[{to:viewPose(VIEWOF[k]),ms:700}]:[...sitSegs(),{to:viewPose(VIEWOF[k]),ms:800}];
+  started=true;deckOn(false);play([...segs,{to:divePose(k),ms:1000}],()=>deckOn(true))}
+/* move between slides; a change of screen is a walk across the desk */
+function go(i){if(i<0)return;if(i>=slides.length){stand();return}
+  const a=slides[si],b=slides[i];if(a.screen===b.screen){show(i);return}
+  land();mirror(a.screen,si);deckOn(false);show(i);cam=divePose(a.screen);apply();
+  const segs=[{to:viewPose(VIEWOF[a.screen]),ms:800}];
+  /* leaving the three rounds: stop on the scoreboard */
+  if(a.chapter===2&&b.chapter===3)segs.push({to:viewPose(0),ms:900},{to:viewPose(0),ms:1500});
+  segs.push({to:viewPose(VIEWOF[b.screen]),ms:800},{to:divePose(b.screen),ms:900});
+  play(segs,()=>deckOn(true))}
+function surface(){const k=slides[si].screen;land();mirror(k,si);deckOn(false);state='desk';cam=divePose(k);apply();play([{to:viewPose(VIEWOF[k]),ms:900}],focusPri)}
+function stand(){if(state==='deck'){land();mirror(slides[si].screen,si);cam=divePose(slides[si].screen);deckOn(false)}
+  state='room';started=false;apply();
+  play([{to:seat(-238),ms:700},{to:{x:0,y:-400,z:1150,yaw:0,pitch:8},ms:600},{to:roomPose(),ms:1200,bob:4,chair:CH0,at:()=>{chair.style.display=''}}],focusPri)}
+function lookAround(){state='desk';started=true;play([...sitSegs(),{to:viewPose(2),ms:800}],focusPri)}
+function onScreen(k){if(anim){anim.finish();return}
+  if(state==='room')present(si);
+  else if(state==='desk')present(k==='A'?slides.findIndex(s=>s.board===1):slides[si].screen===k?si:slides.findIndex(s=>s.screen===k))}
+function next(){if(anim){anim.finish();return}
+  if(state==='room')present(si>=slides.length-1?0:si);else if(state==='desk')present(si);else go(si+1)}
+function prev(){if(anim){anim.finish();return}
+  if(state==='deck')go(si-1);else if(state==='desk')present(Math.max(0,si-1))}
+
+/* ---------- split flaps ---------- */
+let timers=[];
+const setFlap=f=>{f.textContent=f.dataset.to;f.className='flap '+f.dataset.cls};
+function land(){timers.forEach(clearTimeout);timers=[];slides[si].el.querySelectorAll('.flap[data-to]').forEach(setFlap)}
+function flip(el){const all=[...el.querySelectorAll('.flap[data-to]')];
+  if(calm){all.forEach(setFlap);return}
+  all.forEach((f,n)=>{f.textContent=f.dataset.from;f.className='flap';const t=600+Math.floor(n/4)*250+(n%4)*90;
+    timers.push(setTimeout(()=>f.classList.add('half'),t),setTimeout(()=>setFlap(f),t+110))})}
+function show(i){timers.forEach(clearTimeout);timers=[];si=Math.max(0,Math.min(slides.length-1,i));const s=slides[si];
+  stage.replaceChildren(s.el);s.el.scrollTop=0;board(s.board);
+  if(s.flip)flip(s.el);
+  $('#count').textContent=`${si+1}/${slides.length}`;$('#bPrev').disabled=!si;
+  $('#bNext').setAttribute('aria-label',si===slides.length-1?'Finish and stand up':'Next');
+  try{history.replaceState(null,'','#s'+(si+1))}catch(e){}
+  posDraw()}
+function posDraw(){const s=slides[si];$('#pos').textContent=state==='room'?"Tony's room · press → to start":`${CH[s.chapter]} · → continue`}
+function deckOn(b){deck.classList.toggle('on',b);deck.inert=!b;view.inert=b;hud.style.display=b?'none':'';$('#pos').style.display=b?'none':'';
+  if(b){if(!deck.contains(document.activeElement))deck.focus({preventScroll:true})}posDraw()}
+const focusPri=()=>{const p=hud.querySelector('button.pri');if(p)p.focus({preventScroll:true})};
+function hudDraw(){posDraw();const had=hud.contains(document.activeElement);hud.replaceChildren();
+  const b=(t,f,c='')=>{const e=document.createElement('button');e.type='button';e.textContent=t;e.className=c;e.onclick=ev=>{ev.stopPropagation();f()};hud.append(e)};
+  if(anim){b('Skip animation',()=>anim&&anim.finish(),'pri')}
+  else{const p=document.createElement('p');hud.append(p);
+    if(state==='room'){p.textContent=`Four agents, three rounds, one desk. ${slides.length} slides.`;
+      b(si>=slides.length-1?'Play it again':si?'Resume the talk':'Start the talk',()=>next(),'pri');b('Look around first',lookAround)}
+    else{p.textContent='Pick a chapter, click a screen, or press → to resume. Esc stands up.';
+      b('Resume',()=>present(si),'pri');CH.forEach((n,c)=>b(n,()=>present(firstOf(c))));b('Stand up',stand)}}
+  if(had)focusPri()}
+
+$('#bOut').onclick=surface;$('#bPrev').onclick=prev;$('#bNext').onclick=next;
+stage.addEventListener('click',e=>{const b=e.target.closest('.full');if(!b)return;
+  const a=AG.find(x=>x.id===b.dataset.a),n=+b.dataset.r,x=FULL[a.id][n];
+  $('#dlgT').textContent=`${a.name} · ${a.model} on ${a.harness} · round ${n+1}`;$('#dlgB').textContent=x.text;$('#dlgL').textContent=`${TRF}:${x.lines}`;
+  dlg.showModal();dlg.scrollTop=0});
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||dlg.open)return;const k=e.key;
+  if((k===' '||k==='Enter')&&e.target.closest&&e.target.closest('button'))return;
+  if(['ArrowRight','PageDown',' ','Enter'].includes(k)){e.preventDefault();if(!e.repeat)next()}
+  else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();if(!e.repeat)prev()}
+  else if(k==='ArrowUp'||k==='ArrowDown'){if(state==='deck'){e.preventDefault();slides[si].el.scrollTop+=k==='ArrowUp'?-140:140}}
+  else if(k==='Escape'){e.preventDefault();if(anim)anim.finish();else if(state==='deck')surface();else if(state==='desk')stand()}
+  else if(k==='Home'||k==='End'){e.preventDefault();if(anim)anim.finish();const t=k==='Home'?0:slides.length-1;if(state==='deck')go(t);else present(t)}});
+let touch=null;
+deck.addEventListener('touchstart',e=>{touch=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});
+deck.addEventListener('touchend',e=>{if(!touch)return;const dx=e.changedTouches[0].clientX-touch[0],dy=e.changedTouches[0].clientY-touch[1];touch=null;
+  if(Math.abs(dx)>50&&Math.abs(dx)>2*Math.abs(dy))dx<0?next():prev()},{passive:true});
+view.addEventListener('click',e=>{if(!e.target.closest('.screen')){if(anim)anim.finish();else if(state==='room')next()}});
+view.addEventListener('scroll',()=>{view.scrollTop=view.scrollLeft=0});
+addEventListener('pointermove',e=>{if(e.pointerType==='touch'||!cam)return;mx=e.clientX/VW()*2-1;my=e.clientY/VH()*2-1;if(!anim)apply()});
+function layout(){if(anim)anim.finish();P=VH()*.95;view.style.perspective=P+'px';const s=deckScale(),t=tall();deck.classList.toggle('tall',t);
+  stage.style.cssText=t?`width:430px;height:${(VH())/s}px;transform:scale(${s})`:`width:1280px;height:720px;left:${(VW()-1280*s)/2}px;top:${(VH()-720*s)/2}px;transform:scale(${s})`;
+  cam=state==='room'?roomPose():state==='desk'?viewPose(VIEWOF[slides[si].screen]):divePose(slides[si].screen);apply()}
+addEventListener('resize',layout);
+/* deep link #s1..#sN opens a slide directly */
+function jump(){const m=location.hash.match(/^#s(\d+)$/);if(!m)return false;
+  if(anim)anim.finish();seatedNow();started=true;state='deck';show(+m[1]-1);layout();deckOn(true);return true}
+addEventListener('hashchange',jump);
+setChair(CH0);layout();
+if(!jump()){show(0);try{history.replaceState(null,'',location.pathname)}catch(e){}hudDraw()}else hudDraw();
+})();
+</script>
+</body>
+</html>

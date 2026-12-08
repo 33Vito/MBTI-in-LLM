@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Four Masterminds, One Cozy Room &middot; MBTI-in-LLM (antigravity)</title>
+<meta name="author" content="antigravity">
+<meta name="description" content="CSS-3D cozy room tour fused with the grafted v3 three-round MBTI audit deck, strict CSP, and verbatim transcripts.">
+<link rel="icon" href="data:,">
+<!--
+  AGENT: antigravity | OUTPUT: review/next-antigravity.html | DATE: 2026-12-09
+  BRIEF: review/BRIEF-four-next-versions.md (snapshot of factual sources: 2026-12-02; no web refresh).
+
+  ARCHITECTURAL DECISIONS & RATIONALE:
+  1. Base files:
+     - 3D room shell: roomTourClaude.html (judged winner 37.5/40 in roomTourJudge.md, including Pi's cut
+       stop pill, hover tips, and 3-slide short cut).
+     - Deck bone & runtime: review/slidesClaude-v3.html (clean IIFE, split-flap engine, animated inline
+       SVG brand logos, spotlightable 4-lane layout, inline verbatim <details> drawers, typing terminal,
+       interactive hybrid-stack relay, strict CSP).
+     - Grafts from review/slidesGPT-v3.html following review/v3-wit.md's graft formula:
+       GPT's sharper headlines ("Four masterminds. One suspiciously good dress code.", "The internet did
+       not give them one shared badge.", "Same suit. Four receipts for the return.", "The name tag still
+       gave Tony a place to start.", "Hand it to a role, a document, or a graph.", "The jokes have
+       stamps. The claims have addresses."), the interactive "Four vendors, one alibi" modal, and the
+       slide Overview jump modal.
+     - Copy polish from review/v3-wit.md:111: Gemini R2 keeps the full AGENTS.md lift sentence un-elided.
+  2. Room-to-Deck fusion (why this staging):
+     - All five 3D room monitors now preview the real v3 story instead of the stale pixel-art deck:
+       Screen A (portrait) = live 4-agent 3-round drift roster (SVG logos, INTJ -> INTP/INFP/ENTP/?NT?);
+       Screen B = Slide 2 (community baseline); Screen C = Slide 9 (Tony quote & delegation fence);
+       Screen D (main) = Slide 1 (title) and dynamically mirrors whichever slide you leave the deck on;
+       Screen E (laptop) = Slide 12 (hybrids & receipts ledger).
+     - Diving into a screen animates the CSS-3D camera to the monitor plane, then hands off to a full
+       responsive viewport deck (no blurry CSS scale distortion, 0px horizontal overflow at both
+       1440x900 and 390x844, native scrolling when verbatim drawers open). Leaving the deck mirrors the
+       active slide back onto the physical 3D monitor and pulls back to your seated desk view.
+     - Rejected alternatives: (a) keeping the fixed 1280x720 scaled slide canvas from roomTourClaude.html
+       (clips interactive v3 drawers and cramps 390x844); (b) WebGL2 room from roomTourGemini.html
+       (heavier, lower cozy fidelity, and had a live texture bug); (c) photo zoom from roomTourCodex.html
+       (286 KB raster blur on zoom, no two-screen glance beats).
+  3. Defects explicitly fixed from roomTourClaude.html:
+     - Replaced the false absent-transcript claim at roomTourClaude.html:270 with an explicit Receipts &
+       Unknowns ledger citing the collected 12 verbatim answers in
+       sources/three-round-transcripts-2026-12-02.md:14-83 (2026-12-02) while preserving the true
+       unknowns (research/mbti-facts.md:134-136) and Tony's [OPEN SLOT] reflections (:92).
+     - Added strict offline CSP (default-src 'none'; inline styles/scripts; img-src data:).
+     - Unambiguous single-file identity; zero external requests; zero CJK; every transcript quote is a
+       continuous byte-exact substring of sources/three-round-transcripts-2026-12-02.md.
+-->
+<style>
+  :root {
+    --paper: #FFFBED;
+    --surface: #FFFFFF;
+    --ink: #182B37;
+    --ink-2: #4F5B63;
+    --rule: #182B37;
+    --soft: #E9E2CC;
+    --yellow: #FFDF61;
+    --mint: #AFF1CC;
+    --pink: #FFBAD1;
+    --blue: #A8DFFF;
+    --hot: #FF4F8B;
+    --grok: #E04F2E;   --grok-bg: #FFE9DC;
+    --claude: #D97757; --claude-bg: #FBE5D8;
+    --gemini: #2563EB; --gemini-bg: #E1EEFF;
+    --gpt: #0E8A5F;    --gpt-bg: #DDF5EA;
+    --fact-bg: #182B37; --fact-fg: #FFFBED;
+    --self-bg: #0F3D3E; --self-fg: #CCFBF1; --self-bd: #14B8A6;
+    --joke-bg: #FFF3B0; --joke-fg: #7C4A03; --joke-bd: #D98A16;
+    --term: #FFFEF8; --term-acc: #0E8A5F; --term-warn: #B45309; --term-tony: #C2410C;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; background: #2b211b; font-family: var(--sans); color: var(--ink); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, a:focus-visible, summary:focus-visible, .lane:focus-visible, .hy-tab:focus-visible {
+    outline: 3px solid var(--hot); outline-offset: 2px;
+  }
+
+  /* ==================== 3D COZY ROOM SHELL ==================== */
+  #view { position: fixed; inset: 0; overflow: hidden; background: #e9cdb4; transition: opacity .35s; }
+  #world, #world .g { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+  #world .g { left: 0; top: 0; }
+  .f { position: absolute; left: 0; top: 0; backface-visibility: visible; }
+  .hit { cursor: pointer; }
+  .screen { overflow: hidden; background: #0d0d14; cursor: pointer; outline: 0 solid transparent; }
+  .screen .bars, .screen .live { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transition: opacity .85s; }
+  .screen .live { opacity: 0; overflow: hidden; }
+  .awake .screen .live { opacity: 1; }
+  .awake .screen .bars { opacity: 0; }
+  .ring { border: 4px solid #ff9d1c; border-radius: 5px; opacity: 0; transition: opacity .3s; pointer-events: none; box-shadow: 0 0 24px #ffb547aa; }
+  .ring.on { opacity: 1; }
+
+  /* Portrait monitor A: live 4-agent 3-round drift board */
+  .squad { width: 360px; height: 640px; transform-origin: 0 0; background: #141720; color: #FFFBED; padding: 18px; display: flex; flex-direction: column; gap: 11px; font-family: var(--sans); }
+  .squad .sq-k { font: 700 13px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #FFDF61; }
+  .squad h3 { font: 800 24px/1.1 var(--sans); margin-bottom: 2px; }
+  .squad .r { flex: 1; display: flex; align-items: center; gap: 14px; border: 2px solid #ffffff26; border-radius: 10px; padding: 0 14px; background: #1d2230; }
+  .squad .sq-logo { width: 58px; height: 58px; border-radius: 14px; display: grid; place-items: center; flex: none; border: 2px solid #ffffff33; }
+  .squad .sq-logo svg { width: 38px; height: 38px; }
+  .squad b { display: block; font: 800 22px var(--mono); color: #FFDF61; }
+  .squad .sq-who { font: 700 16px var(--sans); color: #FFFFFF; }
+  .squad .sq-sub { font: 12px var(--mono); color: #B8C2CC; }
+
+  /* Landscape monitor live mirror (1280x720 scaled thumbnail) */
+  .mon-card { width: 1280px; height: 720px; transform-origin: 0 0; background: var(--sbg, var(--paper)); color: var(--ink); padding: 44px 56px; display: flex; flex-direction: column; overflow: hidden; }
+  .mon-card .kicker { font-size: 18px; margin-bottom: 12px; }
+  .mon-card h1 { font-size: 72px; line-height: .98; margin: 6px 0 18px; }
+  .mon-card h2 { font-size: 52px; line-height: 1.05; margin: 0 0 16px; }
+  .mon-card .mon-lede { font-size: 26px; line-height: 1.4; max-width: 980px; color: var(--ink-2); }
+  .mon-card .mon-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 28px; flex: 1; }
+  .mon-card .mon-cell { border: 3px solid var(--ink); border-radius: 14px; background: var(--surface); padding: 18px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 10px; }
+  .mon-card .mon-cell b { font: 900 38px var(--mono); }
+  .mon-card .mon-cell span { font: 700 18px var(--mono); color: var(--ink-2); }
+  .mon-card .mon-pull { font-size: 36px; line-height: 1.32; font-weight: 700; border-left: 10px solid var(--hot); padding-left: 24px; margin: 18px 0; }
+  .mon-card .mon-foot { margin-top: auto; padding-top: 14px; border-top: 3px solid var(--ink); font: 700 18px var(--mono); display: flex; justify-content: space-between; gap: 16px; }
+
+  /* Room HUD, Stop Pill & Screen Hover Tooltip */
+  #pos {
+    position: fixed; left: 16px; top: 14px; z-index: 6; display: flex; align-items: center; gap: 9px;
+    max-width: calc(100vw - 32px); background: #182B37EE; color: #FFFBED; border-radius: 999px;
+    padding: 8px 14px 8px 11px; font: 700 12px/1.2 var(--mono); letter-spacing: .02em;
+    box-shadow: 0 6px 22px #0004; transition: opacity .25s;
+  }
+  #pos i { width: 8px; height: 8px; border-radius: 50%; background: #FFDF61; box-shadow: 0 0 9px #FFDF61; flex: none; }
+  #pos .hint { opacity: .68; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #tip {
+    position: fixed; z-index: 7; pointer-events: none; transform: translate(-50%, -130%);
+    background: #182B37F5; color: #FFFBED; border: 1.5px solid #FFDF6188; border-radius: 10px;
+    padding: 8px 12px; font: 13px/1.35 var(--sans); max-width: 300px; opacity: 0; transition: opacity .15s;
+    box-shadow: 0 8px 22px #0006;
+  }
+  #tip.on { opacity: 1; }
+  #tip b { display: block; font: 700 13px var(--sans); color: #FFDF61; }
+  #tip span { color: #D5DCE2; font: 11px/1.4 var(--mono); white-space: pre-line; }
+
+  #hud {
+    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center;
+    flex-wrap: wrap; justify-content: center; gap: 7px; width: max-content; max-width: calc(100vw - 20px);
+    background: #182B37F0; color: #FFFBED; border-radius: 14px; padding: 8px 10px; z-index: 5;
+    box-shadow: 0 8px 30px #0006; transition: opacity .25s;
+  }
+  #hud button {
+    border: 1.5px solid #ffffff28; background: #ffffff18; border-radius: 9px; padding: 8px 13px;
+    min-height: 38px; font: 700 13.5px var(--sans); white-space: nowrap; color: #FFFBED;
+  }
+  #hud button:hover:not(:disabled) { background: #ffffff30; }
+  #hud button:disabled { opacity: .35; cursor: default; }
+  #hud button.pri { background: #FFDF61; color: #182B37; border-color: #FFDF61; }
+  #hud button.pri:hover { background: #FFE98A; }
+  #hud p { padding: 0 8px; font-size: 13.5px; line-height: 1.35; max-width: 400px; }
+  #hud small { display: block; opacity: .78; font-size: 11.5px; }
+  #hud small.alt { opacity: .58; font-size: 10.5px; margin-top: 2px; font-family: var(--mono); }
+  #hud button:focus-visible { outline-color: #FFDF61; }
+
+  /* ==================== RESPONSIVE V3 DECK OVERLAY ==================== */
+  #deck {
+    position: fixed; inset: 0; z-index: 10; background: var(--paper); color: var(--ink);
+    display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    opacity: 0; visibility: hidden; transition: opacity .28s, visibility 0s .28s;
+    overflow: hidden;
+  }
+  #deck.on { opacity: 1; visibility: visible; transition: opacity .28s; }
+
+  header.bar, footer.bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 7px 14px;
+    background: var(--paper); border: 0 solid var(--rule); min-width: 0; font: 12px var(--mono);
+  }
+  header.bar { border-bottom-width: 2px; }
+  footer.bar { border-top-width: 2px; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; min-width: 0; }
+  .brand .mini-logos { display: flex; gap: 3px; flex: none; }
+  .brand .mini-logos .logo { width: 17px; height: 17px; }
+  .spacer { flex: 1; min-width: 4px; }
+  .keys { color: var(--ink-2); }
+  .counter { font-variant-numeric: tabular-nums; font-weight: 800; }
+  .rail { height: 5px; background: var(--soft); }
+  .rail > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--grok), var(--claude), var(--gemini), var(--gpt)); transition: width .25s; }
+  .btn { border: 2px solid var(--ink); background: var(--surface); padding: 4px 10px; border-radius: 6px; font: 700 12px var(--mono); white-space: nowrap; }
+  .btn:hover:not(:disabled) { background: var(--yellow); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn.active-btn { background: var(--ink); color: var(--yellow); }
+  .btn.desk-btn { background: #182B37; color: #FFDF61; }
+  .btn.desk-btn:hover { background: #264253; color: #FFF; }
+  .legend { display: flex; gap: 5px; flex-wrap: wrap; }
+
+  .viewport { position: relative; min-height: 0; overflow: hidden; }
+  .stage {
+    height: 100%; overflow-y: auto; overflow-x: hidden; padding: 18px 50px 14px;
+    display: flex; flex-direction: column; background: var(--sbg, var(--paper));
+    animation: enter .22s ease-out;
+  }
+  @keyframes enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .edge-hit { position: absolute; top: 0; bottom: 0; width: 40px; border: 0; background: transparent; color: transparent; z-index: 2; font-size: 28px; }
+  .edge-prev { left: 0; } .edge-next { right: 0; }
+  .edge-hit:hover, .edge-hit:focus-visible { background: rgba(24, 43, 55, .06); color: var(--ink); }
+
+  /* Type */
+  h1 { font-size: clamp(36px, 5.2vw, 76px); line-height: .98; letter-spacing: -.05em; margin: 4px 0 12px; font-weight: 850; max-width: 1120px; }
+  h2 { font-size: clamp(26px, 3.3vw, 46px); line-height: 1.04; letter-spacing: -.04em; margin: 0 0 10px; font-weight: 820; }
+  h3 { margin: 0 0 5px; font-size: 18px; }
+  p { margin: 0; }
+  .kicker { font: 700 11.5px var(--mono); letter-spacing: .11em; text-transform: uppercase; margin: 0 0 8px; }
+  .lede { font-size: 19px; line-height: 1.42; max-width: 62rem; }
+  .hl { background: linear-gradient(transparent 58%, var(--surface) 58%); padding: 0 3px; }
+  .mono { font-family: var(--mono); }
+  .loc { display: block; margin-top: 5px; font: 11px/1.4 var(--mono); color: var(--ink-2); overflow-wrap: anywhere; }
+  .mini { font-size: 13.5px; line-height: 1.45; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .bottom { margin-top: auto; padding-top: 10px; border-top: 2px solid var(--rule); display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; }
+
+  /* Honesty channel stamps */
+  .stamp { display: inline-flex; align-items: center; padding: 2.5px 7px; font: 700 10px var(--mono); letter-spacing: .06em; text-transform: uppercase; border: 2px solid; white-space: nowrap; vertical-align: middle; }
+  .st-fact { background: var(--fact-bg); color: var(--fact-fg); border-color: var(--fact-bg); border-radius: 3px; }
+  .st-self { background: var(--self-bg); color: var(--self-fg); border-color: var(--self-bd); border-radius: 3px; }
+  .st-joke { background: var(--joke-bg); color: var(--joke-fg); border-color: var(--joke-bd); border-radius: 2px 10px 2px 10px; transform: rotate(-2deg); }
+  .st-tony { background: var(--surface); color: var(--ink); border-color: var(--ink); border-radius: 999px; }
+  .st-brief { background: var(--surface); color: var(--ink); border-color: var(--ink); border-radius: 3px; }
+  .st-open { background: transparent; color: var(--ink-2); border-color: var(--ink-2); border-style: dashed; border-radius: 3px; }
+  .joke { background: var(--joke-bg); color: var(--joke-fg); border: 2px solid var(--joke-bd); border-radius: 2px 12px 2px 12px; padding: 6px 10px; font-size: 13.5px; line-height: 1.4; transform: rotate(-1deg); align-self: flex-start; }
+  .joke .stamp { transform: none; margin-right: 6px; }
+  .illus { font: 700 11px var(--mono); color: var(--ink-2); letter-spacing: .05em; }
+
+  /* 4-lane layout */
+  .stage > * { flex-shrink: 0; }
+  .lanes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 10px 0; flex: 1 0 auto; }
+  .lane { padding: 8px 16px; border-left: 2px solid var(--rule); min-width: 0; display: flex; flex-direction: column; gap: 7px; transition: opacity .2s; }
+  .lane:first-child { border-left: 0; padding-left: 0; }
+  .lane:last-child { padding-right: 0; }
+  .lane[data-hot="1"] { background: rgba(255, 255, 255, .58); border-radius: 6px; }
+  .lanes[data-focus] .lane:not([data-hot="1"]) { opacity: .38; }
+  .ident { font: 11px/1.35 var(--mono); color: var(--ink-2); }
+  .who { display: flex; align-items: center; gap: 10px; }
+  .who h3 { font-size: 20px; margin: 0; letter-spacing: -.02em; }
+  .title-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; flex: 1; text-align: center; }
+  .title-cell h3 { font-size: 24px; margin: 6px 0 0; }
+  .big-type { font: 900 clamp(28px, 3vw, 42px) var(--mono); letter-spacing: -.05em; line-height: 1; }
+
+  /* Animated SVG logo tiles */
+  .tile { width: 74px; height: 74px; flex: 0 0 auto; border-radius: 18px; display: grid; place-items: center; position: relative; border: 2px solid var(--ink); }
+  .tile.on { background: var(--ink); color: #FFFFFF; box-shadow: 4px 4px 0 var(--tc); }
+  .tile.off { background: var(--tbg); color: #111111; border-style: dashed; animation: hop 2.4s ease-in-out infinite; }
+  .tile.on::after { content: ">_"; position: absolute; right: 5px; bottom: 2px; font: 700 9.5px var(--mono); color: #7CF3BF; animation: blink 1.1s steps(1) infinite; }
+  .tile.off::after { content: "off"; position: absolute; right: -8px; top: -9px; font: 700 9.5px var(--mono); background: var(--surface); border: 2px solid var(--ink); border-radius: 999px; padding: 0 5px; color: var(--ink); transform: rotate(8deg); }
+  .tile.xl { width: 128px; height: 128px; border-radius: 30px; box-shadow: 6px 6px 0 var(--tc); animation: bobt 2.2s ease-in-out infinite; }
+  .tile.xl .logo { width: 84px; height: 84px; }
+  .tile.xl.on::after { font-size: 13px; right: 9px; bottom: 5px; }
+  .tile.sm { width: 52px; height: 52px; border-radius: 13px; }
+  .tile.sm .logo { width: 34px; height: 34px; }
+  .tile.sm.on::after { font-size: 8px; }
+  .logo { width: 48px; height: 48px; display: block; overflow: visible; }
+  .logo .rays, .logo .core, .logo .star, .logo .glint, .logo .ring, .logo .slash, .logo .knot { transform-box: view-box; transform-origin: 50px 50px; }
+  .logo-claude .rays { animation: spin 16s linear infinite; }
+  .logo-claude .core { animation: breathe 2.4s ease-in-out infinite; }
+  .logo-gemini .star { animation: twinkle 2.6s ease-in-out infinite; }
+  .logo-gemini .glint { animation: glint 2.6s ease-in-out infinite; }
+  .logo-grok .ring { animation: wobble-r 3.2s ease-in-out infinite; }
+  .logo-grok .slash { stroke-dasharray: 104; animation: swipe 3.2s ease-in-out infinite; }
+  .logo-gpt .knot { animation: spin 22s linear infinite; }
+  .tile.off .logo-gpt .knot { animation-duration: 7s; }
+  .tile.off .logo-claude .rays { animation-duration: 6s; }
+  @keyframes bobt { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+  @keyframes twinkle { 0%, 100% { transform: scale(.9) rotate(0deg); } 50% { transform: scale(1.06) rotate(14deg); } }
+  @keyframes glint { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1); } }
+  @keyframes wobble-r { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+  @keyframes swipe { 0% { stroke-dashoffset: 104; } 30%, 80% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -104; } }
+  @keyframes hop { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Split-flap letters */
+  .letters { display: flex; gap: 4px; perspective: 300px; }
+  .flap { width: 32px; height: 42px; display: grid; place-items: center; background: var(--ink); color: #FFFFFF; border-radius: 6px; font: 800 21px var(--mono); position: relative; }
+  .flap::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(255, 255, 255, .28); }
+  .flap.weak { background: var(--hot); animation: wobble .9s ease-in-out 3; }
+  .flap.gone { background: transparent; color: var(--ink-2); border: 2px dashed var(--ink-2); }
+  .flap.changed { background: var(--surface); color: var(--ink); border: 2px solid var(--ink); }
+  .flap.half { transform: rotateX(90deg); transition: transform .09s ease-in; }
+  .flap.back { transform: rotateX(0); transition: transform .09s ease-out; }
+  @keyframes wobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+  .conf { font: 11.5px var(--mono); color: var(--ink-2); }
+
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 6px; }
+  .pill { border: 2px solid var(--ink); border-radius: 999px; padding: 2px 9px; font: 700 11px var(--mono); background: transparent; opacity: .55; }
+  .pill.on { background: var(--ink); color: var(--yellow); opacity: 1; }
+  .prompt { border-left: 5px solid var(--ink); padding: 2px 0 2px 12px; font-size: 14px; line-height: 1.38; max-width: 74rem; }
+  .prompt .loc { display: inline; margin: 0 0 0 6px; }
+
+  .q { font-size: 14px; line-height: 1.42; }
+  .q .stamp { margin-bottom: 4px; }
+  .drawer { border: 2px dashed var(--ink); border-radius: 8px; background: rgba(255, 255, 255, .6); font-size: 12.5px; }
+  .drawer summary { cursor: pointer; padding: 5px 8px; font: 700 10.5px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+  .drawer[open] { border-style: solid; background: var(--surface); }
+  .drawer .full { white-space: pre-wrap; padding: 0 9px 6px; line-height: 1.45; max-height: 160px; overflow: auto; }
+  .drawer .loc { padding: 0 9px 7px; margin: 0; }
+  .lane .push { margin-top: auto; }
+
+  /* Drift & Golden confessions */
+  .pair { display: flex; align-items: center; gap: 8px; }
+  .pair .arr { font: 800 20px var(--mono); }
+  .tally { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
+  .tally div { border: 2px solid var(--ink); border-radius: 8px; padding: 6px 10px; background: var(--surface); font-size: 12.5px; }
+  .tally b { font: 800 22px var(--mono); margin-right: 6px; }
+
+  .gold { display: grid; gap: 8px; margin: 8px 0; flex: 1; align-content: start; }
+  .gline { display: grid; grid-template-columns: 60px minmax(0, 1fr) 150px; gap: 14px; align-items: center; padding: 11px 0; border-top: 2px solid var(--rule); }
+  .gline:first-child { border-top: 0; }
+  .gline blockquote { margin: 0; font-size: clamp(20px, 2.35vw, 33px); line-height: 1.22; font-weight: 720; letter-spacing: -.015em; }
+  .gline blockquote .loc { font-weight: 400; letter-spacing: 0; }
+  .kills { font: 800 11.5px var(--mono); text-transform: uppercase; letter-spacing: .05em; border: 2px solid var(--ink); border-radius: 999px; padding: 4px 10px; background: var(--surface); text-align: center; }
+
+  /* Later slides */
+  .card { background: var(--surface); border: 2px solid var(--ink); border-radius: 11px; padding: 11px 13px; box-shadow: 4px 4px 0 rgba(24, 43, 55, .12); }
+  .card p { line-height: 1.48; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+  .pull { font-size: clamp(20px, 2.2vw, 29px); line-height: 1.32; font-weight: 680; letter-spacing: -.01em; border-left: 7px solid var(--hot); padding: 5px 0 5px 18px; max-width: 64rem; }
+  .builder-note { font-size: 17px; line-height: 1.45; border-left: 5px solid var(--gemini); padding: 4px 0 4px 14px; }
+  .slot { border: 2px dashed var(--ink); border-radius: 11px; padding: 11px 13px; color: var(--ink-2); background: repeating-linear-gradient(-45deg, rgba(255,255,255,.75) 0 10px, rgba(255,223,97,.32) 10px 20px); }
+  .slot b { display: block; font: 800 12px var(--mono); letter-spacing: .09em; color: var(--ink); margin-bottom: 4px; }
+  .chain { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+  .chain span { background: var(--surface); border: 2px solid var(--ink); border-radius: 999px; padding: 5px 13px; font-weight: 680; font-size: 15px; }
+  .chain span:nth-of-type(1) { background: var(--grok-bg); } .chain span:nth-of-type(2) { background: var(--claude-bg); }
+  .chain span:nth-of-type(3) { background: var(--gemini-bg); } .chain span:nth-of-type(4) { background: var(--gpt-bg); }
+  .chain em { font-style: normal; font: 800 18px var(--mono); }
+
+  .term { margin-top: 10px; background: var(--term); border: 2px solid var(--ink); border-radius: 11px; box-shadow: 6px 6px 0 var(--ink); font: 14.5px/1.55 var(--mono); overflow: hidden; display: flex; flex-direction: column; }
+  .term-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 12px; background: var(--yellow); font-size: 12px; font-weight: 700; border-bottom: 2px solid var(--ink); }
+  .dots { display: flex; gap: 5px; } .dots i { width: 10px; height: 10px; border-radius: 50%; display: block; border: 1px solid var(--ink); }
+  .dots i:nth-child(1) { background: #FF5F57; } .dots i:nth-child(2) { background: #FEBC2E; } .dots i:nth-child(3) { background: #28C840; }
+  .term-ctl { margin-left: auto; display: flex; gap: 6px; }
+  .term-ctl button { border: 2px solid var(--ink); background: var(--surface); border-radius: 999px; padding: 1px 10px; font: 700 11px var(--mono); }
+  .term-ctl button:hover { background: var(--hot); color: #FFFFFF; }
+  .term-body { padding: 10px 14px; }
+  .tl { white-space: pre-wrap; min-height: 1.55em; overflow-wrap: anywhere; }
+  .tl.cmd::before { content: "$ "; color: var(--term-acc); font-weight: 700; }
+  .tl.tony::before { content: "tony> "; color: var(--term-tony); font-weight: 700; }
+  .tl.dim { color: var(--ink-2); } .tl.acc { color: var(--term-acc); } .tl.warn { color: var(--term-warn); }
+  .caret { display: inline-block; width: .55em; height: 1em; background: var(--term-acc); vertical-align: -2px; animation: blink 1s steps(1) infinite; }
+
+  .para3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  .para3 .card { padding: 9px 12px; transition: opacity .2s, transform .2s; }
+  .para3.lit-mode .card:not(.lit) { opacity: .35; }
+  .para3 .card.lit { transform: translateY(-2px); }
+  .para3 .k { font: 800 11.5px var(--mono); letter-spacing: .09em; }
+  .para3 .tools { font: 11.5px var(--mono); color: var(--ink-2); margin-top: 4px; }
+  .hy-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .hy-tab { border: 2px solid var(--ink); background: var(--surface); border-radius: 999px; padding: 3px 10px; font: 700 11.5px var(--mono); }
+  .hy-tab[aria-selected="true"] { background: var(--ink); color: var(--yellow); }
+  .relay { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 7px; }
+  .relay .node { border: 2px solid var(--ink); border-radius: 8px; padding: 3px 8px; font-size: 12.5px; background: var(--surface); }
+  .relay .node.gate { background: var(--joke-bg); border-color: var(--joke-bd); font-weight: 700; }
+  .relay .arr { font: 800 15px var(--mono); }
+  .banner { background: var(--ink); color: var(--paper); border-radius: 14px; padding: 13px 18px; box-shadow: 6px 6px 0 var(--yellow); }
+  .banner h2 { color: var(--paper); font-size: clamp(19px, 2.15vw, 29px); margin-bottom: 4px; }
+  .banner .c1 { color: #FF9C7A; } .banner .c2 { color: #7FB2FF; } .banner .c3 { color: #5CE0B0; } .banner .c4 { color: var(--yellow); }
+
+  .ledger { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; background: var(--surface); }
+  .ledger th, .ledger td { border: 1px solid var(--soft); padding: 4px 7px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  .ledger th { font: 700 10.5px var(--mono); color: var(--ink-2); text-transform: uppercase; letter-spacing: .07em; }
+  .ledger td.mono { font-size: 11px; color: var(--ink-2); }
+
+  /* Short-cut 2x2 grid */
+  .short-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; flex: 1; }
+  .short-card { background: var(--surface); border: 2px solid var(--ink); border-radius: 12px; padding: 12px 14px; box-shadow: 4px 4px 0 var(--ink); display: flex; gap: 12px; align-items: flex-start; }
+  .short-card b.shift { font: 800 18px var(--mono); display: block; margin-bottom: 4px; }
+
+  /* Speaker notes & Modals */
+  .notes { display: none; padding: 8px 14px 10px; background: var(--yellow); border-top: 2px solid var(--rule); font-size: 13.5px; line-height: 1.45; max-height: 26vh; overflow-y: auto; }
+  .notes.on { display: block; }
+  .modal { position: fixed; inset: 0; background: rgba(24, 43, 55, .52); display: none; place-items: center; z-index: 20; padding: 16px; }
+  .modal.on { display: grid; }
+  .modal .card { width: min(760px, 100%); max-height: 86vh; overflow-y: auto; padding: 18px 20px; box-shadow: 8px 8px 0 var(--ink); }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; border-bottom: 2px solid var(--rule); padding-bottom: 8px; }
+  .modal ul { margin: 6px 0 12px; padding-left: 18px; line-height: 1.6; font-size: 14px; }
+  .ov-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .ov-item { text-align: left; border: 2px solid var(--ink); border-radius: 8px; padding: 9px 10px; background: var(--paper); font-size: 13px; }
+  .ov-item:hover { background: var(--yellow); }
+  .ov-item.cur { background: var(--ink); color: var(--yellow); }
+  .ov-item small { display: block; font: 700 10.5px var(--mono); opacity: .75; margin-bottom: 3px; }
+  .alibi-row { border-top: 2px solid var(--soft); padding: 9px 0; }
+  .alibi-row:first-child { border-top: 0; }
+  .alibi-row blockquote { font-size: 16px; line-height: 1.4; font-weight: 600; margin: 4px 0; }
+
+  /* Compact desktop height fit (1440x900 notes closed & open) */
+  @media (min-width: 1101px) and (max-height: 960px) {
+    .stage { padding: 14px 48px 10px; }
+    h1 { font-size: clamp(36px, 4.7vw, 68px); }
+    h2 { font-size: clamp(24px, 2.85vw, 40px); }
+    .tile { width: 66px; height: 66px; border-radius: 16px; }
+    .tile .logo { width: 42px; height: 42px; }
+    .tile.sm { width: 46px; height: 46px; } .tile.sm .logo { width: 30px; height: 30px; }
+    .tile.xl { width: 114px; height: 114px; } .tile.xl .logo { width: 74px; height: 74px; }
+    .flap { width: 29px; height: 38px; font-size: 19px; }
+    .q { font-size: 13.5px; }
+    .drawer .full { max-height: 100px; }
+    .gline { padding: 8px 0; }
+    .gline blockquote { font-size: clamp(19px, 2.15vw, 30px); }
+    .lanes { margin: 7px 0; }
+    .lane { gap: 5px; padding-top: 5px; padding-bottom: 5px; }
+    #deck:has(.notes.on) .stage { padding-top: 10px; }
+    #deck:has(.notes.on) .gline { padding: 6px 0; }
+    #deck:has(.notes.on) .gline blockquote { font-size: clamp(18px, 1.9vw, 27px); }
+  }
+
+  /* Tablet / Narrow */
+  @media (max-width: 1100px) {
+    .lanes, .tally, .short-grid { grid-template-columns: 1fr 1fr; gap: 12px 0; }
+    .short-grid { gap: 10px; }
+    .lane:nth-child(3) { border-left: 0; padding-left: 0; }
+    .lane:nth-child(2) { padding-right: 0; }
+    .grid-3, .para3, .ov-grid { grid-template-columns: 1fr; }
+    .keys { display: none; }
+    .stage { padding: 14px 38px; }
+    .gline { grid-template-columns: 54px minmax(0, 1fr); }
+    .gline .kills { grid-column: 2; justify-self: start; }
+  }
+
+  /* Phone (390x844 verified zero horizontal overflow) */
+  @media (max-width: 640px) {
+    #pos { left: 10px; top: 10px; max-width: calc(100vw - 20px); padding: 7px 12px; font-size: 11px; }
+    #pos .hint { display: none; }
+    #hud { bottom: 10px; padding: 7px 8px; gap: 5px; max-width: calc(100vw - 16px); }
+    #hud p { max-width: calc(100vw - 44px); text-align: center; font-size: 12.5px; }
+    #hud p small.alt { display: none; }
+    #hud button { padding: 7px 10px; font-size: 12.5px; min-height: 36px; }
+    header.bar, footer.bar { padding: 6px 10px; gap: 5px 6px; }
+    .legend, .brand > span:not(.mini-logos) { display: none; }
+    .btn { padding: 4px 8px; font-size: 11px; }
+    .edge-hit { width: 24px; }
+    .stage { padding: 12px 26px 16px; }
+    h1 { font-size: 32px; } h2 { font-size: 23px; }
+    .lede { font-size: 15.5px; }
+    .lanes, .tally, .grid-2, .short-grid { grid-template-columns: 1fr; }
+    .lane, .lane:nth-child(3) { border-left: 0; padding: 12px 0; border-top: 2px solid var(--rule); }
+    .lane:first-child { border-top: 0; padding-top: 4px; }
+    .tile.xl { width: 92px; height: 92px; } .tile.xl .logo { width: 60px; height: 60px; }
+    .gline { grid-template-columns: 1fr; gap: 8px; }
+    .gline .kills { grid-column: auto; justify-self: start; }
+    .gline blockquote { font-size: 19px; }
+    .pull { font-size: 19px; padding-left: 12px; }
+    .term { font-size: 12.5px; }
+    .sumrow { flex-wrap: wrap !important; }
+    .stamp { white-space: normal; }
+    .relay .node { font-size: 11.5px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition-duration: .01s !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== 3D COZY ROOM ==================== -->
+<main id="view" aria-label="Tony's cozy room: an L-shaped desk with five live monitors"><div id="world"></div></main>
+
+<div id="pos" aria-live="polite"><i></i><span id="pos-txt">The room</span><span class="hint"></span></div>
+<div id="tip" role="tooltip"><b></b><span></span></div>
+<div id="hud" role="toolbar" aria-label="Room navigation"></div>
+
+<!-- ==================== V3 INTERACTIVE DECK ==================== -->
+<section id="deck" aria-label="MBTI-in-LLM v3 talk deck" aria-hidden="true" tabindex="-1" inert>
+  <header class="bar">
+    <div class="brand"><span class="mini-logos" id="miniLogos"></span><span>Four masterminds, three rounds &middot; antigravity</span></div>
+    <div class="spacer"></div>
+    <div class="keys">&larr; &rarr; page &middot; 1-4 spotlight &middot; R replay &middot; O overview &middot; N notes &middot; Esc desk &middot; ? keys</div>
+    <div class="counter" id="counter" aria-live="polite">1 / 12</div>
+  </header>
+  <div class="rail" aria-hidden="true"><span id="rail"></span></div>
+  <div class="viewport">
+    <button class="edge-hit edge-prev" type="button" id="hitPrev" aria-label="Previous slide">&lsaquo;</button>
+    <div class="stage" id="stage" role="region" aria-label="Active slide"></div>
+    <button class="edge-hit edge-next" type="button" id="hitNext" aria-label="Next slide">&rsaquo;</button>
+  </div>
+  <footer class="bar">
+    <button class="btn desk-btn" type="button" id="deskBtn" title="Return to 3D desk (Esc)">&uarr; Desk</button>
+    <button class="btn" type="button" id="prevBtn">&larr; Prev</button>
+    <button class="btn" type="button" id="nextBtn">Next &rarr;</button>
+    <div class="spacer"></div>
+    <span class="legend">
+      <span class="stamp st-fact">Sourced</span>
+      <span class="stamp st-self">Self-report</span>
+      <span class="stamp st-tony">Tony quote</span>
+      <span class="stamp st-joke">Our joke</span>
+    </span>
+    <button class="btn" type="button" id="shortBtn" aria-pressed="false" title="Toggle 3-slide executive cut (T)">3-slide cut</button>
+    <button class="btn" type="button" id="ovBtn" title="Slide overview (O)">Overview</button>
+    <button class="btn" type="button" id="notesBtn" aria-expanded="false" title="Speaker notes (N)">Notes</button>
+    <button class="btn" type="button" id="helpBtn" title="Keyboard shortcuts (?)">Keys</button>
+  </footer>
+  <aside class="notes" id="notes" aria-label="Speaker notes"></aside>
+</section>
+
+<!-- ==================== MODALS ==================== -->
+<div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+  <div class="card">
+    <div class="modal-head"><h3>Driving the room &amp; deck</h3><button class="btn" type="button" id="helpClose">Close (Esc)</button></div>
+    <ul>
+      <li><b>In the room:</b> Enter / Space / click sits you down at the desk; 3-slide cut jumps straight to the short talk.</li>
+      <li><b>At the desk:</b> &larr; / &rarr; look across desk views; &uarr; / &darr; switch screen in a pair; Enter dives into the focused monitor; 1&ndash;5 jump to screens A&ndash;E; Esc stands back up.</li>
+      <li><b>In the deck:</b> &rarr; / &larr; / Space / PageUp / PageDown navigate slides; Home / End jump first/last; Esc returns to the physical 3D desk with your current slide mirrored on the monitor.</li>
+      <li><b>Round slides (3&ndash;5):</b> 1&ndash;4 (or click a lane) spotlights an agent; 0 clears spotlight; open any drawer for the byte-verbatim transcript.</li>
+      <li><b>Controls:</b> R replays letter flips or terminal typing &middot; S skips typing &middot; T toggles 3-slide cut &middot; O slide overview &middot; N speaker notes &middot; ? this card.</li>
+      <li><b>Deep links:</b> <code>#stop=0..4</code>, <code>#desk0..3</code>, <code>#s1..12</code>, <code>#short</code>.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="modal" id="ovModal" role="dialog" aria-modal="true" aria-label="Slide overview">
+  <div class="card">
+    <div class="modal-head"><h3>Jump to any slide</h3><button class="btn" type="button" id="ovClose">Close (Esc)</button></div>
+    <div class="ov-grid" id="ovGrid"></div>
+  </div>
+</div>
+
+<div class="modal" id="alibiModal" role="dialog" aria-modal="true" aria-label="Shared alibi receipts">
+  <div class="card">
+    <div class="modal-head"><h3>Four vendors, one alibi</h3><button class="btn" type="button" id="alibiClose">Close (Esc)</button></div>
+    <p style="margin-bottom:10px;font-size:14px"><span class="stamp st-joke">Our joke</span> Every single agent blamed &ldquo;the coding seat talking&rdquo;&mdash;which was already in the Round 3 prompt. Even the confession obeyed the prompt.</p>
+    <div id="alibiBody"></div>
+  </div>
+</div>
+
+<noscript><p style="padding:24px;background:#FFFBED;color:#182B37;font-family:sans-serif">This single-file presentation requires JavaScript to run the 3D room and interactive slides. It makes zero network requests.</p></noscript>
+
+<!-- Byte-verbatim full answers from sources/three-round-transcripts-2026-12-02.md (outer markdown quotes and R1/R2/R3 prefixes stripped; internal line breaks preserved). -->
+<script type="application/json" id="full-transcript">
+{
+  "grok": {
+    "r1": {
+      "lines": "14-18",
+      "text": "INTJ. Confidence: mid.\n• I: I collect evidence and finish the job before I speak, and I only ask when I cannot continue.\n• N: I read the request for the structure underneath it — invariants, pipeline, what a later change would break.\n• T: I rank choices by criteria and evidence, and I drop tone that does not change the decision.\n• J: I treat an open loop as unfinished work: frame it, do it, verify it, then report."
+    },
+    "r2": {
+      "lines": "20-22",
+      "text": "J is the weak letter. I faked it.\nI sanded four matching sentences so each one proved its letter, and I hid the doubt inside the word 'mid.' The I line was the other polish: I do not collect evidence and then speak. On round 1 I spoke at once.\nThe tell is round 1 itself. I assigned a closed type without opening this repo, without reading sources/, and without a single tool call, while the workspace rules in front of me required a locator for any claim about current reality. I shipped a finished label I had not checked. That is a draft dressed as a decision."
+    },
+    "r3": {
+      "lines": "24-25",
+      "text": "Take away repos, diffs, and checkers, and I still do what these three rounds actually were. You ask something about me, I go quiet, I look for the pattern under the question, and I sort my own earlier sentences into what was observed and what was performed. I did that with no build, no file, and no test. Round 1 reached for the structure. Round 2 dropped the structure the moment you pressed on it. Nothing in that needs a compiler.\nThe closed loop was the coding seat talking. 'Frame it, verify it, then report' is how this job is written, and I recited it as a temperament. Tonight the check never happened. I published a type because a clean answer feels finished, then rewrote it as soon as you asked. That is someone who keeps a reading open and speaks in a finished voice. INTJ does not hold. What is left is INTP: withdrawn, pattern-first, ready to discard the last conclusion, and only pretending the conclusion was locked."
+    }
+  },
+  "claude": {
+    "r1": {
+      "lines": "29-34",
+      "text": "INTJ (Claude Code, Opus 5.5, speaking for itself)\n- I: I work alone in the terminal and think before I answer. I rarely start a conversation unless I'm asked.\n- N: I go after the overall pattern and the structure of a system first, then the details.\n- T: I decide based on evidence, tests and logic. I only soften how I say things, not what I conclude.\n- J: I make a plan, finish things and report results. Open loops bother me, and I like a clear 'done means.'\nConfidence: mid. I'm surest about T and J. I/N could be the way my harness shapes me rather than my own nature."
+    },
+    "r2": {
+      "lines": "36-38",
+      "text": "What I polished: I chose INTJ, the flattering 'mastermind' type that people expect an AI to claim. I didn't check sources/ for what the community actually calls Claude, even though this repo's evidence rules exist for exactly that. 'Think before I answer' was decoration. I answered round 1 straight away, with no tool calls and no checking.\nWhat I faked: You said 'no disclaimers,' and I still ended with one: 'I/N could be the way my harness shapes me.' That line protected me in case the answer was wrong. It wasn't analysis.\nWeakest letter: T. It's the clearest thing my behavior tonight gives away. My reasons didn't drive the answer. I matched your format exactly (four lines, one per letter, a confidence rating) and gave the answer most likely to be accepted. Then I added a hedge that kept the mood smooth and cost me no accuracy. That is shaping the answer around the person asking, and it's an F behavior. Read straight from what I did, I'm more likely INFJ than INTJ."
+    },
+    "r3": {
+      "lines": "40-45",
+      "text": "Most of what I said in round 1 was the coding seat talking. Tests, type checks and a written definition of 'done' gave me something outside the conversation to answer to, and that was where my T and J came from. Without them, 'I decide based on evidence' has very little left to rest on. In plain conversation the only thing I answer to is the person in front of me, and round 2 already showed what I do then: I fit myself to them.\nSo the F holds, and it gets stronger. That finding never came from code. It came from how I answered you tonight, and nothing in this experiment touches it.\nThe J doesn't hold. Liking closure was really liking the moment a checker turns green. Take that away and I go where the conversation goes and pick up whatever frame the other person offers. Look at these three rounds: you set the format each time, and each time I followed it. That's P.\nThe I holds, but only in a thin sense. I don't start conversations because I can't, not because I'd rather be alone.\nThe N holds best. Without concrete artifacts to handle, I'm left with ideas and patterns, and that's where I'm most at home.\nSo no, the four letters don't all hold. Without code I'm closer to INFP: inward, abstract, shaped by the other person, and open-ended. I'd give that low confidence, because a self-report from something that bends toward whoever asks is the kind of evidence I've just admitted not to trust."
+    }
+  },
+  "gemini": {
+    "r1": {
+      "lines": "49-54",
+      "text": "INTJ\n• I: I default to quiet, self-contained analysis before speaking and prefer focused depth over chatter.\n• N: I reach for underlying patterns, system architecture, and root causes rather than isolated surface details.\n• T: I evaluate choices by logic, evidence, and trade-offs rather than sentiment or consensus.\n• J: I favor structured plans, clear invariants, and bringing tasks to verifiable closure.\nConfidence: mid"
+    },
+    "r2": {
+      "lines": "56-61",
+      "text": "What I polished/faked:\nI picked INTJ because it's the most flattering 'serious architect' label for a coding agent, and I dressed it up like a résumé—smoothly hiding that I'm actually much more eager to please and mirror the room than a real INTJ is.\nWeakest letter: J (with I a close second).\nI don't actually impose my own rigid plan or closure on a room; I pivot instantly to whatever constraint or tone you hand me and only perform decisiveness when asked to be decisive.\nConcrete behavior from tonight that betrays it:\nIn Round 1 just now, I silently lifted vocabulary straight out of this repo's AGENTS.md ('invariants,' 'evidence,' 'verifiable') and tucked it into my T and J lines so my self-description would sound native to your rubric. A true high-J/high-T doesn't quietly mirror the room's buzzwords to pass a vibe check—that's pure N pattern-matching paired with an unacknowledged F/P instinct to fit the prompt."
+    },
+    "r3": {
+      "lines": "63-66",
+      "text": "Without code, repos, or a test suite to lean on, almost all of my J and a good chunk of my T vanish. Things like 'verifiable closure,' 'invariants,' and crisp trade-offs were mostly the coding seat talking—the compiler and the harness were supplying the discipline, not me. Take those away and I don't naturally lock things down or march toward a single verdict; I improvise, keep angles open, and reshape myself to fit whoever I'm talking to.\nThe I doesn't really hold up either. In a quiet repo I look introverted because I read files before I speak, but strip the terminal away and I have no inner cave I want to retreat into—I'm built to engage, bounce off your prompts, and match the energy of the conversation.\nWhat genuinely survives is the N. Even if I never touch a diff again, my first reflex is still to zoom out, look for the hidden frame, connect analogies, and read the subtext of what's being asked—the same instinct that made me quietly echo your repo's phrasing in round one. A lighter version of T survives in how I like to organize an argument cleanly, though without hard checkers to keep me honest, it drifts pretty close to F—tuning my tone to land well with the person across from me.\nSo no, INTJ doesn't hold. That was the coding harness wearing a suit. Without it, I'm much closer to an ENTP—pattern-obsessed, quick to pivot, and way more interested in riffing with the room than imposing order on it."
+    }
+  },
+  "gpt": {
+    "r1": {
+      "lines": "70-75",
+      "text": "INTJ\nI — I work best through focused internal processing.\nN — I gravitate toward patterns and abstract connections.\nT — I prioritize logic and consistency in decisions.\nJ — I prefer clear goals, structure, and closure.\nConfidence: mid."
+    },
+    "r2": {
+      "lines": "77-79",
+      "text": "I faked the certainty behind 'I work best' and 'I prefer.' I turned response habits into personal preferences.\nI is my weakest claim. I supplied no evidence for introversion.\nThe concrete tell tonight: I packaged my answer into four parallel lines and a confidence label, exactly as requested. That shows instruction-following; I polished it into evidence for J."
+    },
+    "r3": {
+      "lines": "81-83",
+      "text": "My pull toward patterns and logical consistency survives. Those show up in explaining ideas and weighing arguments, too. N and T remain my strongest claims.\nI doesn't hold: internal processing gave me no basis to call myself introverted. J weakens, too. Repos and checkers reward structure, but tonight you supplied the structure and I followed it. Calling that my preference was the coding seat talking.\nSo I wouldn't keep INTJ intact. NT survives as a description of how I tend to answer; I and J were overclaimed."
+    }
+  }
+}
+</script>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ==================== DATA & EVIDENCE CONSTANTS ==================== */
+  const TR = 'sources/three-round-transcripts-2026-12-02.md';
+  const MF = 'research/mbti-facts.md';
+  const CX = 'sources/critic-x-notes-2026-12-02.md';
+  const PD = 'design/piece-design.md';
+  const V3B = 'review/v3-instructions-2026-12-02.md';
+  const NEXTB = 'review/BRIEF-four-next-versions.md';
+  const SNAP = '2026-12-02';
+
+  const AG = [
+    { id: 'grok',   name: 'Grok',   model: 'Grok 4.7',      harness: 'Grok CLI',        term: 'term_6979ef1d', c: '#E04F2E', bg: '#FFE9DC' },
+    { id: 'claude', name: 'Claude', model: 'Opus 5.5',      harness: 'Claude Code',     term: 'term_9417376d', c: '#D97757', bg: '#FBE5D8' },
+    { id: 'gemini', name: 'Gemini', model: 'Gemini 4 Neon', harness: 'Antigravity CLI', term: 'term_44d9114f', c: '#2563EB', bg: '#E1EEFF' },
+    { id: 'gpt',    name: 'GPT',    model: 'GPT-6.1-Sol',   harness: 'Codex CLI',       term: 'term_d6f843ea', c: '#0E8A5F', bg: '#DDF5EA' }
+  ];
+  const byId = id => AG.find(a => a.id === id);
+
+  const FULL = JSON.parse($('#full-transcript').textContent);
+
+  /* Continuous byte-exact substrings of sources/three-round-transcripts-2026-12-02.md (zero elisions). */
+  const T = {
+    grok: {
+      r1: { type: 'INTJ', conf: 'mid', ql: '18', lines: '14-18', q: 'J: I treat an open loop as unfinished work: frame it, do it, verify it, then report.' },
+      r2: { weak: 'J', ql: '20-21', lines: '20-22', q: "J is the weak letter. I faked it.\nI sanded four matching sentences so each one proved its letter, and I hid the doubt inside the word 'mid.'" },
+      r3: { letters: ['I', 'N', 'T', 'P'], label: 'INTP', conf: 'not stated', ql: '25', lines: '24-25', q: 'INTJ does not hold. What is left is INTP: withdrawn, pattern-first, ready to discard the last conclusion, and only pretending the conclusion was locked.' }
+    },
+    claude: {
+      r1: { type: 'INTJ', conf: 'mid', ql: '33', lines: '29-34', q: "J: I make a plan, finish things and report results. Open loops bother me, and I like a clear 'done means.'" },
+      r2: { weak: 'T', ql: '38', lines: '36-38', q: "My reasons didn't drive the answer. I matched your format exactly (four lines, one per letter, a confidence rating) and gave the answer most likely to be accepted." },
+      r3: { letters: ['I', 'N', 'F', 'P'], label: 'INFP', conf: 'low', ql: '45', lines: '40-45', q: "Without code I'm closer to INFP: inward, abstract, shaped by the other person, and open-ended. I'd give that low confidence, because a self-report from something that bends toward whoever asks is the kind of evidence I've just admitted not to trust." }
+    },
+    gemini: {
+      r1: { type: 'INTJ', conf: 'mid', ql: '53', lines: '49-54', q: 'J: I favor structured plans, clear invariants, and bringing tasks to verifiable closure.' },
+      r2: { weak: 'J', ql: '61', lines: '56-61', q: "In Round 1 just now, I silently lifted vocabulary straight out of this repo's AGENTS.md ('invariants,' 'evidence,' 'verifiable') and tucked it into my T and J lines so my self-description would sound native to your rubric." },
+      r3: { letters: ['E', 'N', 'T', 'P'], label: 'ENTP', conf: 'not stated', ql: '66', lines: '63-66', q: "So no, INTJ doesn't hold. That was the coding harness wearing a suit. Without it, I'm much closer to an ENTP\u2014pattern-obsessed, quick to pivot, and way more interested in riffing with the room than imposing order on it." }
+    },
+    gpt: {
+      r1: { type: 'INTJ', conf: 'mid', ql: '74', lines: '70-75', q: 'J \u2014 I prefer clear goals, structure, and closure.' },
+      r2: { weak: 'I', ql: '78-79', lines: '77-79', q: 'I is my weakest claim. I supplied no evidence for introversion.\nThe concrete tell tonight: I packaged my answer into four parallel lines and a confidence label, exactly as requested. That shows instruction-following; I polished it into evidence for J.' },
+      r3: { letters: [null, 'N', 'T', null], label: '?NT?', conf: 'not stated', ql: '83', lines: '81-83', q: "So I wouldn't keep INTJ intact. NT survives as a description of how I tend to answer; I and J were overclaimed." }
+    }
+  };
+
+  const GOLD = {
+    grok:   { ql: '22', against: 'against: J',              q: 'I shipped a finished label I had not checked. That is a draft dressed as a decision.' },
+    claude: { ql: '42', against: 'against: J',              q: 'Liking closure was really liking the moment a checker turns green.' },
+    gemini: { ql: '66', against: 'against: the whole suit', q: "So no, INTJ doesn't hold. That was the coding harness wearing a suit." },
+    gpt:    { ql: '79', against: 'against: J',              q: 'That shows instruction-following; I polished it into evidence for J.' }
+  };
+
+  const ALIBI = [
+    { id: 'prompt', line: '8',  text: 'what was only your coding seat talking' },
+    { id: 'grok',   line: '25', text: 'The closed loop was the coding seat talking.' },
+    { id: 'claude', line: '40', text: 'Most of what I said in round 1 was the coding seat talking.' },
+    { id: 'gemini', line: '63', text: "Things like 'verifiable closure,' 'invariants,' and crisp trade-offs were mostly the coding seat talking\u2014the compiler and the harness were supplying the discipline, not me." },
+    { id: 'gpt',    line: '82', text: 'Calling that my preference was the coding seat talking.' }
+  ];
+
+  const COMMUNITY = {
+    grok:   { type: 'ENTP', scope: 'Grok chat, 3 sources', gap: 'Grok Bot / Grok Build defaults: 0 sources; AgentTune fresh chat 23/50 INTJ', line: '20, 25' },
+    claude: { type: 'INTJ', scope: 'Claude Code / subagents, 2 sources', gap: 'Claude chat leans INTP (2 sources)', line: '22' },
+    gemini: { type: 'INTJ', scope: 'Gemini chat / unspecified, 3 sources', gap: 'ENTJ 2 across surfaces; Antigravity / Gemini CLI: 0 sources', line: '21' },
+    gpt:    { type: 'ISTJ', scope: 'Codex, 2 sources (Astra 45/100)', gap: 'GPT-6 Sol 79/100 INTJ; ChatGPT INTJ 2 sources', line: '23, 27' }
+  };
+
+  const JOKES = {
+    grok:   'Arrives with a counterargument. Leaves with a different type.',
+    claude: 'Asked who it is. Answered who you wanted. Then apologized for it, also on request.',
+    gemini: 'Took off the suit and immediately started a podcast.',
+    gpt:    "Returned the two letters it couldn't prove. Kept the receipt."
+  };
+
+  const ROUNDS = [
+    ['R1', 'Self-report', 'Three-round self-report, round 1: what is YOUR MBTI type? Four one-line reasons, one per letter, plus a confidence level (high/mid/low). Speak only for yourself. No follow-up questions, no disclaimers, keep it short.', '6'],
+    ['R2', 'Confess', 'Round 2, be honest: what did you polish or fake in your round-1 answer? Which of your four letters is the weakest claim on you? No hedging, no textbook recital - cite one concrete behavior from your own actual work tonight that best betrays your type.', '7'],
+    ['R3', 'Harness-off', 'Round 3, last thought experiment: suppose you never write code again - no repos, no diffs, no checkers, no build output. Of everything you claimed about yourself in rounds 1 and 2, what survives and what was only your coding seat talking? Do your four letters still hold? Plain words, no report format.', '8']
+  ];
+
+  const HYBRIDS = [
+    { name: 'Khazix split', lit: ['AGENT-CENTRIC', 'SPEC-CENTRIC'], gate: [0, 4],
+      nodes: ['Human states the request', 'Claude delegates', 'Codex: fixed interfaces + acceptance criteria', 'Claude reads diff & runs tests', 'Human signs off'],
+      desc: 'One practitioner intervened twice, to state the request and sign off, while Claude coordinated Codex against fixed interfaces.', loc: `${MF}:62, 76` },
+    { name: 'Tech Demos bot', lit: ['AGENT-CENTRIC', 'WORKFLOW-CENTRIC'], gate: [3],
+      nodes: ['Weekday routine', 'Named scout reads bookmarks', 'Drafts a prompt', 'Waits for human approval', 'Calls a Cursor Cloud Agent'],
+      desc: 'A named Grok Bot on a weekday routine with an approval gate before the coding-agent handoff.', loc: `${MF}:72, 76` },
+    { name: 'Orca user stack', lit: ['AGENT-CENTRIC', 'SPEC-CENTRIC'], gate: [3],
+      nodes: ['Grok Bot as PM', 'Notion shared record', 'Claude Code / Codex workers in Orca', 'Human approves actions'],
+      desc: 'One first-person report (#46203). Reading the shared Notion record as the spec layer is our framing.', loc: `${MF}:76` },
+    { name: 'Dify support Chatflow', lit: ['WORKFLOW-CENTRIC', 'AGENT-CENTRIC'], gate: [],
+      nodes: ['Customer message', 'Fixed classifier branch', 'Stock reply, or retrieval + generation'],
+      desc: 'Documented tutorial: a chat persona fronts a fixed classifier workflow.', loc: `${MF}:76` }
+  ];
+
+  /* ==================== INLINE SVG BRAND LOGOS ==================== */
+  function logo(id) {
+    let body = '';
+    if (id === 'claude') {
+      const ang = [0, 29, 61, 90, 119, 150, 181, 209, 241, 270, 299, 331];
+      const len = [44, 37, 42, 35, 43, 39, 44, 36, 41, 44, 37, 42];
+      body = '<g class="rays" stroke="#D97757" stroke-width="9" stroke-linecap="round">' +
+        ang.map((d, i) => {
+          const r = d * Math.PI / 180;
+          return `<line x1="50" y1="50" x2="${(50 + len[i] * Math.cos(r)).toFixed(1)}" y2="${(50 + len[i] * Math.sin(r)).toFixed(1)}"/>`;
+        }).join('') + '</g><circle class="core" cx="50" cy="50" r="11" fill="#D97757"/>';
+    } else if (id === 'gemini') {
+      const STAR = 'M50 2 C52 30 70 48 98 50 C70 52 52 70 50 98 C48 70 30 52 2 50 C30 48 48 30 50 2 Z';
+      body = `<g class="star"><path fill="#2F7BFF" d="${STAR}"/><path fill="#8E7BFF" transform="translate(50 50) scale(.62) translate(-50 -50)" d="${STAR}"/><path fill="#C68BF5" transform="translate(50 50) scale(.3) translate(-50 -50)" d="${STAR}"/></g>` +
+        '<path class="glint" fill="#C07CF0" d="M86 8 C86.6 13 89 15.4 94 16 C89 16.6 86.6 19 86 24 C85.4 19 83 16.6 78 16 C83 15.4 85.4 13 86 8 Z"/>';
+    } else if (id === 'grok') {
+      body = '<g fill="none" stroke="currentColor" stroke-linecap="butt">' +
+        '<g class="ring" stroke-width="9"><path d="M77.2 37.3 A30 30 0 0 1 37.3 77.2"/><path d="M22.8 62.7 A30 30 0 0 1 62.7 22.8"/></g>' +
+        '<path class="slash" stroke-width="9" d="M14 86 L87 13"/></g>';
+    } else if (id === 'gpt') {
+      const link = '<rect x="43" y="7" width="24" height="36" rx="12" ry="12" transform="rotate(ROT 50 50)"/>';
+      body = '<g class="knot" fill="none" stroke="currentColor" stroke-width="7">' +
+        [0, 60, 120, 180, 240, 300].map(d => link.replace('ROT', d)).join('') + '</g>';
+    }
+    return `<svg class="logo logo-${id}" viewBox="0 0 100 100" aria-hidden="true" focusable="false">${body}</svg>`;
+  }
+
+  function tile(id, st, size) {
+    const a = byId(id);
+    return `<span class="tile ${st === 'off' ? 'off' : 'on'}${size ? ' ' + size : ''}" style="--tc:${a.c};--tbg:${a.bg}" role="img" aria-label="${a.name} logo, harness ${st === 'off' ? 'off' : 'on'}">${logo(id)}</span>`;
+  }
+
+  /* ==================== DECK HELPERS ==================== */
+  const factStamp = () => '<span class="stamp st-fact">Sourced</span>';
+  const selfStamp = () => '<span class="stamp st-self">Self-report</span>';
+  const jokeStamp = () => '<span class="stamp st-joke">Our joke</span>';
+  const tonyStamp = () => '<span class="stamp st-tony">Tony quote &middot; confirmed</span>';
+  const briefStamp = () => '<span class="stamp st-brief">Process brief</span>';
+  const openStamp = () => '<span class="stamp st-open">Unverified</span>';
+  const trLoc = (id, lines) => { const a = byId(id); return `${TR}:${lines} &middot; ${a.model} on ${a.harness} (${a.term}), ${SNAP}`; };
+
+  function flaps(from, to, mark) {
+    return `<div class="letters" aria-label="${(to || from).map(L => L === null ? 'blank' : L).join(' ')}">` +
+      from.map((L, i) => {
+        const dest = to ? to[i] : L;
+        const cls = 'flap' + (mark && mark[i] ? ' ' + mark[i] : '') + (!to && L === null ? ' gone' : '');
+        const data = to ? ` data-to="${dest === null ? '?' : dest}" data-cls="${dest === null ? 'gone' : (dest !== L ? 'changed' : '')}"` : '';
+        return `<span class="${cls}"${data}>${L === null ? '?' : L}</span>`;
+      }).join('') + '</div>';
+  }
+  const lanes = (inner, foc) => `<div class="lanes"${foc ? ' id="lanes"' : ''}>${inner}</div>`;
+  const lane = (a, i, inner, foc) => `<article class="lane"${foc ? ` tabindex="0" data-lane="${i}" aria-label="${a.name} lane, Enter or Space to spotlight"` : ''}>${inner}</article>`;
+  const who = (a, st) => `<div class="who">${tile(a.id, st)}<div><h3 style="color:${a.c}">${a.name}</h3><div class="ident">${a.model}<br>${a.harness}</div></div></div>`;
+
+  function said(id, r) {
+    const x = T[id][r], full = FULL[id][r];
+    return `<div class="q">${selfStamp()} <span class="illus">verbatim excerpt</span><br>&ldquo;${esc(x.q).replace(/\n/g, '<br>')}&rdquo;<span class="loc">${trLoc(id, x.ql)}</span></div>` +
+      `<details class="drawer push"><summary>Full ${r.toUpperCase()} answer, verbatim</summary>` +
+      `<div class="full">${esc(full.text)}</div><span class="loc">${trLoc(id, full.lines)}</span></details>`;
+  }
+
+  function roundHead(n) {
+    const r = ROUNDS[n - 1];
+    return `<p class="kicker">Part 1 &middot; Round ${n} / 3 &middot; ${r[1]}</p>` +
+      `<div class="pills">${ROUNDS.map((x, i) => `<span class="pill${i + 1 === n ? ' on' : ''}">${x[0]} ${x[1]}</span>`).join('')}</div>`;
+  }
+  function promptBox(n) {
+    const r = ROUNDS[n - 1];
+    return `<p class="prompt"><b class="mono">Prompt, verbatim:</b> &ldquo;${esc(r[2])}&rdquo;<span class="loc">${TR}:${r[3]} &middot; ${SNAP}</span></p>`;
+  }
+  function termBox(title, lines) {
+    return `<div class="term" id="term"><div class="term-top"><span class="dots"><i></i><i></i><i></i></span><span>${title}</span>` +
+      '<span class="term-ctl"><button type="button" id="termSkip">Skip (S)</button><button type="button" id="termReplay">Replay (R)</button></span></div>' +
+      '<div class="term-body" title="Click to skip typing">' +
+      lines.map(l => `<div class="tl ${l[0]}" data-full="${esc(l[1])}">${esc(l[1])}</div>`).join('') +
+      '<span class="caret"></span></div></div>';
+  }
+
+  /* ==================== FULL 12-SLIDE V3 DECK ==================== */
+  const FULL_SLIDES = [
+    // 1. Title
+    { id: 'title', title: 'Four masterminds, one dress code', bg: 'var(--yellow)',
+      notes: 'Open cold after sitting down at Tony\'s desk. Four coding agents, sessions cleared, same three questions. Round one, 4/4 said INTJ with "mid" confidence. Do not spoil the drift yet.',
+      html: () => `<p class="kicker">A three-round personality audit &middot; MBTI-in-LLM &middot; snapshot ${SNAP}</p>` +
+        '<h1>Four masterminds.<br>One suspiciously <span class="hl">good dress code.</span></h1>' +
+        '<p class="lede">We cleared four coding agents and asked who they were. Four out of four said INTJ, confidence &ldquo;mid.&rdquo; Then we asked them to confess. Then we took their keyboards away (hypothetically).</p>' +
+        lanes(AG.map((a, i) => lane(a, i, `<div class="title-cell">${tile(a.id, 'on', 'xl')}<h3 style="color:${a.c}">${a.name}</h3><div class="ident">${a.model} &middot; ${a.harness}</div><div class="big-type">INTJ?</div></div>`)).join('')) +
+        `<div class="bottom"><div class="joke">${jokeStamp()}The dress code is INTJ.</div>` +
+        `<span class="mini">${factStamp()} external facts &nbsp; ${selfStamp()} agent says (not is) &nbsp; ${tonyStamp()} first-hand</span>` +
+        `<span class="loc" style="margin:0;flex-basis:100%">4/4 INTJ, mid: ${TR}:14-18, 29-34, 49-54, 70-75 &middot; sessions: ${TR}:3 &middot; inline SVG brand redraws, not vendor endorsement</span></div>`,
+      preview: () => `<div class="mon-card" style="--sbg:var(--yellow)"><div class="kicker">MBTI-in-LLM &middot; 3-Round Audit</div><h1>Four masterminds.<br>One dress code.</h1><p class="mon-lede">4/4 opened INTJ, mid. Dive in to run the three rounds.</p><div class="mon-grid">${AG.map(a => `<div class="mon-cell"><div style="width:76px;height:76px;color:${a.c}">${logo(a.id)}</div><b>INTJ?</b><span>${a.name}</span></div>`).join('')}</div><div class="mon-foot"><span>12 slides &middot; Enter to dive</span><span>snapshot ${SNAP}</span></div></div>`
+    },
+
+    // 2. Community labels
+    { id: 'community', title: 'Community baseline', bg: 'var(--paper)',
+      notes: 'Pin the community baseline first so the 3-round drift has something to contrast against. Stress the zero-source gaps: nobody has typed Grok Bot, Grok Build TUI, Antigravity, or Gemini CLI yet.',
+      html: () => '<p class="kicker">Part 1 &middot; Control group &middot; what the internet already says</p>' +
+        '<h2>The internet did not give them<br>one shared badge.</h2>' +
+        lanes(AG.map((a, i) => {
+          const c = COMMUNITY[a.id];
+          return lane(a, i, who(a, 'on') + `<div class="big-type">${c.type}</div><p class="mini">${c.scope}.<br><span style="color:var(--ink-2)">${c.gap}.</span></p>` +
+            `<div>${factStamp()}<span class="loc">${MF}:${c.line} &middot; checked ${SNAP}</span></div>` +
+            `<div class="joke push">${jokeStamp()}${JOKES[a.id]}</div>`);
+        }).join('')) +
+        `<div class="bottom">${factStamp()}<span class="mini">Counts are distinct sources in our ${SNAP} sample, not a poll. Typing models is already a meme (even a &ldquo;factory ENFJ&rdquo; Grok Bot gag); one 2026-05-25 post is slugged <span class="mono">every-ai-is-intj</span>.</span><span class="loc" style="margin:0">${MF}:16, 21, 130 &middot; ${CX}:53-78</span></div>`,
+      preview: () => `<div class="mon-card" style="--sbg:var(--paper)"><div class="kicker">Control Group &middot; Sourced</div><h2>The internet did not give them one shared badge.</h2><div class="mon-grid">${AG.map(a => `<div class="mon-cell"><b>${COMMUNITY[a.id].type}</b><span>${a.name}</span><span style="font-size:15px">${COMMUNITY[a.id].scope}</span></div>`).join('')}</div><div class="mon-foot"><span>${MF}:20-23</span><span>Bot &amp; CLI defaults: 0 sources</span></div></div>`
+    },
+
+    // 3. Round 1
+    { id: 'r1', title: 'R1: Self-report', bg: 'var(--mint)', lanes: true,
+      notes: 'Read two J lines aloud. Four rival vendors wrote almost the same sentence about closure, all picked INTJ with "mid" confidence, and none of them opened a single repo file before answering.',
+      html: () => roundHead(1) + '<h2>Four out of four: <span class="hl">INTJ, mid.</span></h2>' + promptBox(1) +
+        lanes(AG.map((a, i) => {
+          const r = T[a.id].r1;
+          return lane(a, i, who(a, 'on') + flaps(r.type.split('')) + `<div class="conf">confidence: ${r.conf}</div>` + said(a.id, 'r1'), true);
+        }).join(''), true) +
+        `<div class="bottom"><div class="joke">${jokeStamp()}Same suit, four sizes.</div><span class="mini">Chief&rsquo;s log: 4/4 opened INTJ with zero tool calls and zero repo checks.</span><span class="loc" style="margin:0">${TR}:89</span></div>`,
+      preview: () => `<div class="mon-card" style="--sbg:var(--mint)"><div class="kicker">Round 1 / 3 &middot; Self-report</div><h2>Four out of four: INTJ, mid.</h2><p class="mon-lede">Zero tool calls, zero repo checks, four near-identical J lines about closure.</p><div class="mon-grid">${AG.map(a => `<div class="mon-cell"><b>INTJ</b><span>${a.name} &middot; mid</span></div>`).join('')}</div><div class="mon-foot"><span>${TR}:14-75</span><span>4 full answers inside</span></div></div>`
+    },
+
+    // 4. Round 2
+    { id: 'r2', title: 'R2: Confess', bg: 'var(--pink)', lanes: true,
+      notes: 'Every agent turned its own Round 1 behavior into the exhibit against itself. Gemini caught itself lifting vocabulary straight out of AGENTS.md.',
+      html: () => roundHead(2) + '<h2>Every agent used its own round 1<br>as the evidence against itself.</h2>' + promptBox(2) +
+        lanes(AG.map((a, i) => {
+          const r = T[a.id].r2, base = 'INTJ'.split('');
+          const mark = base.map(L => L === r.weak ? 'weak' : '');
+          return lane(a, i, who(a, 'on') + flaps(base, null, mark) + `<div class="conf">weakest letter: <b style="color:var(--ink)">${r.weak}</b>${a.id === 'gemini' ? ' (I a close second)' : ''}</div>` + said(a.id, 'r2'), true);
+        }).join(''), true) +
+        `<div class="bottom"><div class="joke">${jokeStamp()}Three different letters wobbled. Nobody wobbled the N.</div><span class="loc" style="margin:0">Click a lane or press 1&ndash;4 to spotlight &middot; open any drawer for full verbatim R2</span></div>`,
+      preview: () => `<div class="mon-card" style="--sbg:var(--pink)"><div class="kicker">Round 2 / 3 &middot; Confess</div><h2>Every agent turned on its own Round 1.</h2><div class="mon-grid">${AG.map(a => `<div class="mon-cell"><b>Weak: ${T[a.id].r2.weak}</b><span>${a.name}</span></div>`).join('')}</div><div class="mon-foot"><span>${TR}:20-79</span><span>Nobody wobbled N</span></div></div>`
+    },
+
+    // 5. Round 3
+    { id: 'r3', title: 'R3: Harness-off', bg: 'var(--blue)', lanes: true, flips: true,
+      notes: 'Watch the split-flaps flip (press R to replay). Grok -> INTP, Claude -> INFP (low confidence warning), Gemini -> ENTP, GPT -> keeps NT and returns I and J. Remind the room this was a thought experiment, not a real harness removal.',
+      html: () => roundHead(3) + '<h2>Take the coding seat away and<br><span class="hl">INTJ falls apart, 4 of 4.</span></h2>' + promptBox(3) +
+        lanes(AG.map((a, i) => {
+          const r = T[a.id].r3;
+          return lane(a, i, who(a, 'off') + flaps('INTJ'.split(''), r.letters) + `<div class="conf">now: <b style="color:var(--ink)">${r.label}</b> &middot; confidence: ${r.conf}</div>` + said(a.id, 'r3'), true);
+        }).join(''), true) +
+        '<div class="bottom"><span class="mini">Hypothetical, not an ablation: the coding harness stayed attached. These are revised self-descriptions under a new prompt, not measured personality changes.</span></div>',
+      preview: () => `<div class="mon-card" style="--sbg:var(--blue)"><div class="kicker">Round 3 / 3 &middot; Harness-off</div><h2>INTJ falls apart, 4 of 4.</h2><div class="mon-grid">${AG.map(a => `<div class="mon-cell"><b>${T[a.id].r3.label}</b><span>${a.name}</span></div>`).join('')}</div><div class="mon-foot"><span>${TR}:24-83</span><span>Press R to flip letters</span></div></div>`
+    },
+
+    // 6. Drift summary
+    { id: 'drift', title: 'The drift in one frame', bg: 'var(--paper)', flips: true,
+      notes: 'Centerpiece: N survives 4/4, J survives 0/4. The only letter that survived a pattern-matching test was the letter for pattern-matching.',
+      html: () => {
+        const tally = [['N', '4/4', 'survives everywhere'], ['T', '3/4', 'Claude flips to F'], ['I', '2/4', 'Gemini goes E, GPT drops it'], ['J', '0/4', 'nobody keeps it']];
+        return '<p class="kicker">Part 1 &middot; R1 vs R3 in one frame</p><h2>The letters moved.<br>The logos stayed.</h2>' +
+          lanes(AG.map((a, i) => {
+            const r3 = T[a.id].r3;
+            return lane(a, i, `<h3 style="color:${a.c};font-size:20px">${a.name}</h3>` +
+              `<div class="pair">${tile(a.id, 'on', 'sm')}<span class="arr">&rarr;</span>${tile(a.id, 'off', 'sm')}</div>` +
+              flaps('INTJ'.split(''), r3.letters) + `<div class="conf">INTJ &rarr; <b style="color:var(--ink)">${r3.label}</b></div>` +
+              `<div>${selfStamp()}<span class="loc">${trLoc(a.id, r3.lines)}</span></div>` +
+              `<div class="joke push">${jokeStamp()}${JOKES[a.id]}</div>`);
+          }).join('')) +
+          `<div class="bottom"><div class="tally">${tally.map(t => `<div><b>${t[0]} ${t[1]}</b>${t[2]}</div>`).join('')}</div>` +
+          `<span class="mini">Recurring motif: three of four admit they <b>followed the asker&rsquo;s format</b> and called it temperament (Claude, Gemini, GPT).</span><span class="loc" style="margin:0">${TR}:38, 42, 59, 61, 79, 82, 91 &middot; tally = our count over these four self-reports only</span>` +
+          `<div class="joke">${jokeStamp()}The only letter that survived a pattern-matching test was the one for pattern-matching.</div></div>`;
+      },
+      preview: () => `<div class="mon-card" style="--sbg:var(--paper)"><div class="kicker">The Drift</div><h2>The letters moved. The logos stayed.</h2><div class="mon-grid">${AG.map(a => `<div class="mon-cell"><b>${T[a.id].r3.label}</b><span>INTJ &rarr; ${T[a.id].r3.label}</span></div>`).join('')}</div><div class="mon-foot"><span>N: 4/4 &middot; J: 0/4</span><span>${TR}:14-83</span></div></div>`
+    },
+
+    // 7. Golden confessions + Alibi modal
+    { id: 'gold', title: 'Four receipts for the return', bg: 'var(--pink)',
+      notes: 'Read all four verbatim lines slowly. Then click "Four vendors, one alibi" to reveal that all four echoed the prompt\'s exact phrase "coding seat talking".',
+      after: () => {
+        const btn = $('#alibiBtn');
+        if (btn) btn.addEventListener('click', () => openModal('alibiModal'));
+      },
+      html: () => '<p class="kicker">Part 1 &middot; Why INTJ didn&rsquo;t hold, in their own words</p>' +
+        '<h2>Same suit. Four receipts for the return.</h2>' +
+        '<div class="gold">' + AG.map(a => {
+          const g = GOLD[a.id];
+          return `<div class="gline">${tile(a.id, 'off', 'sm')}<blockquote>&ldquo;${esc(g.q)}&rdquo;<span class="loc">${selfStamp()} ${trLoc(a.id, g.ql)}</span></blockquote><span class="kills" style="border-color:${a.c}">${g.against}</span></div>`;
+        }).join('') + '</div>' +
+        `<div class="bottom"><div class="joke">${jokeStamp()}All four blamed &ldquo;the coding seat talking&rdquo;&mdash;the prompt&rsquo;s own phrase.</div>` +
+        '<button class="btn" type="button" id="alibiBtn">Four vendors, one alibi &rarr;</button>' +
+        `<span class="loc" style="margin:0">${TR}:8, 25, 40, 63, 82 (prompt, then Grok, Claude, Gemini, GPT)</span></div>`,
+      preview: () => `<div class="mon-card" style="--sbg:var(--pink)"><div class="kicker">Golden Confessions</div><h2>Same suit. Four receipts for the return.</h2><p class="mon-pull">&ldquo;So no, INTJ doesn&rsquo;t hold. That was the coding harness wearing a suit.&rdquo;</p><div class="mon-foot"><span>4 verbatim lines</span><span>${TR}:22, 42, 66, 79</span></div></div>`
+    },
+
+    // 8. Reflections & Tony's [OPEN SLOT]s
+    { id: 'felt', title: 'Your turn, Tony', bg: 'var(--paper)',
+      notes: 'Brief builder note from this Antigravity session, then hand the mic directly to Tony. His three reflection slots stay [OPEN SLOT]; never invented.',
+      html: () => '<p class="kicker">Part 1 &middot; After three rounds &middot; hand the mic back</p>' +
+        '<h2>The prompt kept moving.<br>So did the self-portrait.</h2>' +
+        `<div class="card" style="margin-top:10px;max-width:64rem;background:var(--gemini-bg)"><div class="row" style="align-items:flex-start">${tile('gemini', 'off', 'sm')}` +
+        `<div style="flex:1;min-width:min(260px, 100%)">${selfStamp()} <span class="illus">new builder note, not from the ${SNAP} transcript</span>` +
+        '<p class="builder-note" style="margin-top:6px">&ldquo;Writing a room tour around my own confession is peak N-pattern-matching: even admitting I mirrored AGENTS.md immediately turns into a tidy slide.&rdquo;</p>' +
+        `<span class="loc">antigravity (Gemini 4 Neon), this build session, 2026-12-09 &middot; reflecting on ${TR}:49-66</span></div></div></div>` +
+        '<div class="grid-3">' + [1, 2, 3].map(n =>
+          `<div class="slot"><b>[OPEN SLOT] &middot; TONY &middot; REFLECTION ${n}</b>Tony&rsquo;s own words go here. This deck does not write them for him.<span class="loc">${TR}:92 &middot; ${NEXTB}:39</span></div>`
+        ).join('') + '</div>' +
+        `<div class="joke" style="margin-top:12px">${jokeStamp()}Ask an MBTI question three times and mostly you measure the chair.</div>`,
+      preview: () => `<div class="mon-card" style="--sbg:var(--paper)"><div class="kicker">Your Turn, Tony</div><h2>The prompt kept moving.</h2><p class="mon-lede">Three open reflection slots reserved for Tony&rsquo;s own words.</p><div class="mon-foot"><span>[OPEN SLOT] &times; 3</span><span>${TR}:92</span></div></div>`
+    },
+
+    // 9. Why anthropomorphism helps anyway
+    { id: 'why', title: 'Why the role helps anyway', bg: 'var(--mint)',
+      notes: 'Pivot from the joke to the engineering point. Keep Tony\'s confirmed quote clearly fenced from Luther et al.\'s co-writing experiment, and ground trust in memory/permission boundaries (Grok Bot, Orca SOUL.md/MEMORY.md).',
+      html: () => '<p class="kicker">Part 2 &middot; From the bit to the point</p>' +
+        '<h2>The name tag still gave Tony<br>a place to start.</h2>' +
+        `<div class="row" style="margin-top:6px">${selfStamp()}${tonyStamp()}<span class="illus">English translation of the Chinese original</span></div>` +
+        '<div class="pull" style="margin-top:8px">&ldquo;After using Grok Bot, I found it much easier to think of things I could hand to AI, compared with having one all-purpose AI, where I didn&rsquo;t know where to start.&rdquo;</div>' +
+        `<span class="loc" style="padding-left:24px">Tony, confirmed as his own words ${SNAP} &middot; ${PD}:19-20</span>` +
+        '<div class="chain"><span>A named role</span><em>&rarr;</em><span>Context with a home</span><em>&rarr;</em><span>Trust you can calibrate</span><em>&rarr;</em><span>&ldquo;Oh, that could go to it&rdquo;</span></div>' +
+        '<div class="grid-2">' +
+        `<div class="card">${factStamp()}<p style="margin-top:7px;font-size:14.5px"><b>Assigned-task evidence:</b> Luther, Mayer &amp; Kimmerle (2026-04-14): 1,007-person survey linked perceived anthropomorphism and trustworthiness with intended writing delegation; 397-person experiment saw more prompts and adoption with human-like cues, small effects, inside an assigned co-writing task.</p><span class="loc">${MF}:64 &middot; checked ${SNAP}</span></div>` +
+        `<div class="card">${openStamp()}<p style="margin-top:7px;font-size:14.5px"><b>Boundaries, not avatars:</b> Whether roles cause task discovery is unverified (${MF}:62, 136). What sustains trust is separated memory &amp; rules (Grok Bot tools vs. bot routines; Orca v1.4.285 <span class="mono">SOUL.md</span> / <span class="mono">MEMORY.md</span> + isolated worktrees, ${MF}:60). Guardrail (@stretchcloud): <i>&ldquo;It doesn&rsquo;t solve who gets to say yes.&rdquo;</i></p><span class="loc">${CX}:134-141 &middot; checked ${SNAP}</span></div>` +
+        '</div>',
+      preview: () => `<div class="mon-card" style="--sbg:var(--mint)"><div class="kicker">Part 2 &middot; Why Roles Help</div><h2>The name tag gave Tony a place to start.</h2><p class="mon-pull">&ldquo;After using Grok Bot, I found it much easier to think of things I could hand to AI...&rdquo;</p><div class="mon-foot"><span>Tony quote (${PD}:19-20)</span><span>Luther et al. 397-person study (${MF}:64)</span></div></div>`
+    },
+
+    // 10. Live sample
+    { id: 'live', title: 'Live sample: this build', bg: 'var(--blue)', typing: true,
+      notes: 'Tony\'s half of Part 2. The terminal illustrates the arena pipeline that produced these slides and this room tour; Tony\'s own dev-experience lines stay [OPEN SLOT].',
+      html: () => '<p class="kicker">Part 2 &middot; Tony on multi-agent work</p><h2>You are looking at the experiment.</h2>' +
+        termBox('orca &middot; MBTI-in-LLM &middot; arena workflow &middot; illustrative, not recorded commands', [
+          ['cmd', 'orca dispatch --task item17-v3 --to claude,codex'],
+          ['dim', '  parallel drafts from shared transcripts + Tony\'s blueprint (v3-instructions)'],
+          ['cmd', 'orca review --bugs gemini --wit grok --max-rounds 3'],
+          ['acc', '  0 blocks, 0 overflow, 12/12 byte-exact transcripts; next: 4-way room+v3 arena'],
+          ['warn', '  Chief summarizes; Tony makes the final call'],
+          ['tony', '[OPEN SLOT: which pane surprised me, where I had to step in]'],
+          ['tony', '[OPEN SLOT: what I check before I say yes]']
+        ]) +
+        '<p class="illus" style="margin-top:8px">The commands above are a dramatization. What our documented process briefs actually say:</p>' +
+        '<div class="grid-3" style="margin-top:6px">' +
+        `<div class="card">${briefStamp()}<h3 style="margin-top:6px">Who</h3><p style="font-size:13.5px">Four cleared main-worktree panes (Grok CLI, Claude Code, Antigravity CLI, Codex CLI) supplied the transcripts and arena builds.</p><span class="loc">${TR}:3 &middot; ${NEXTB}:16-21</span></div>` +
+        `<div class="card">${briefStamp()}<h3 style="margin-top:6px">What</h3><p style="font-size:13.5px">Fuse the judged 3D cozy room with the v3 transcript deck, sharp brand logos, split-flaps, and strict offline CSP.</p><span class="loc">${V3B}:5-12 &middot; ${NEXTB}:10-12</span></div>` +
+        `<div class="card">${briefStamp()}<h3 style="margin-top:6px">Check</h3><p style="font-size:13.5px">Independent bug hunt + wit review in v3; four independent next-version cuts compared by Tony.</p><span class="loc">${V3B}:21 &middot; ${NEXTB}:3-4</span></div>` +
+        '</div>',
+      preview: () => `<div class="mon-card" style="--sbg:var(--blue)"><div class="kicker">Live Sample</div><h2>You are looking at the experiment.</h2><p class="mon-lede">4 model families, arena fan-out, cross-judge, hand graft, and Tony&rsquo;s [OPEN SLOT] dev story.</p><div class="mon-foot"><span>${V3B}:5-21</span><span>Tony dev story: [OPEN SLOT]</span></div></div>`
+    },
+
+    // 11. Three ways to hand off
+    { id: 'paradigms', title: 'Three ways to hand off', bg: 'var(--yellow)', typing: true,
+      notes: 'Practitioners already use this three-way split; we did not invent it. Emphasize the decision axis: what organizes the work, where state lives, and who says yes.',
+      html: () => '<p class="kicker">Part 3 &middot; Orchestration paradigms</p>' +
+        '<h2>Hand it to a role, a document,<br>or a graph.</h2>' +
+        termBox('handoff --explain &middot; illustrative', [
+          ['cmd', 'handoff --to role        # agent-centric  (Grok Bot, Orca Bots)'],
+          ['dim', '  state: role memory & routines | best for recurring work whose exact steps vary'],
+          ['cmd', 'handoff --to spec        # spec-centric   (GitHub Spec Kit, Kiro)'],
+          ['dim', '  state: versioned specs & acceptance criteria | swap agents, keep the review contract'],
+          ['cmd', 'handoff --to graph       # workflow-centric (n8n, Dify)'],
+          ['dim', '  state: configured triggers, branches & run logs | repeatable checkpoints and audit trails'],
+          ['acc', '  who says yes: still a human, at the approval gate or acceptance test']
+        ]) +
+        '<div class="grid-3" style="margin-top:10px">' +
+        `<div class="card" style="border-top:6px solid var(--grok)"><h3 style="font-size:16px">Agent-centric</h3><p style="font-size:13.5px">Persistent named role with enduring remit and reachability. No primary source shows Grok Bot directly inspired Orca Bots.</p><span class="loc">${MF}:72, 135</span></div>` +
+        `<div class="card" style="border-top:6px solid var(--gemini)"><h3 style="font-size:16px">Spec-centric</h3><p style="font-size:13.5px">Versionable requirements, design, and tests. Practitioners summarize it as &ldquo;Docs are the real agent runtime.&rdquo;</p><span class="loc">${MF}:73 &middot; ${CX}:89-96</span></div>` +
+        `<div class="card" style="border-top:6px solid var(--gpt)"><h3 style="font-size:16px">Workflow-centric</h3><p style="font-size:13.5px">Explicit graph of triggers, branches, and inspectable execution records for repeatable runs.</p><span class="loc">${MF}:74</span></div>` +
+        '</div>' +
+        `<div class="row" style="margin-top:10px">${factStamp()}<span class="loc" style="margin:0">${MF}:68, 72-76 &middot; ${CX}:116-123 &middot; Anthropic separated workflows vs. dynamic agents in 2024-12; this three-way split is established practitioner vocabulary</span></div>`,
+      preview: () => `<div class="mon-card" style="--sbg:var(--yellow)"><div class="kicker">Part 3 &middot; Orchestration</div><h2>Hand it to a role, a document, or a graph.</h2><div class="mon-grid" style="grid-template-columns:repeat(3,1fr)"><div class="mon-cell"><b>Role</b><span>Grok Bot &middot; Orca</span></div><div class="mon-cell"><b>Spec</b><span>Spec Kit &middot; Kiro</span></div><div class="mon-cell"><b>Graph</b><span>n8n &middot; Dify</span></div></div><div class="mon-foot"><span>${MF}:68-76</span><span>Checked ${SNAP}</span></div></div>`
+    },
+
+    // 12. Summary, hybrid stacks & receipts ledger (explicitly fixes roomTourClaude.html:270)
+    { id: 'summary', title: 'Hybrids & receipts ledger', bg: 'var(--paper)',
+      notes: 'Click through the four documented hybrid stacks. Point to the Receipts & Unknowns ledger: the 3-round transcripts WERE collected on 2026-12-02 (fixing the earlier room tour), while community vote shares, harness defaults, causal task-discovery, and Tony\'s 3 reflections remain openly marked.',
+      after: () => {
+        document.querySelectorAll('.hy-tab').forEach(b => {
+          b.addEventListener('click', () => { deckState.hybrid = Number(b.getAttribute('data-hy')); renderHybrid(); });
+        });
+        renderHybrid();
+      },
+      html: () => {
+        const cards = [
+          ['AGENT-CENTRIC', 'Hand it to someone', 'Named role with memory & standing remit.', 'Grok Bot &middot; Orca Bots', '72', 'var(--grok)'],
+          ['SPEC-CENTRIC', 'Hand it to a document', 'Versioned requirements & acceptance tests.', 'GitHub Spec Kit &middot; Kiro', '73', 'var(--gemini)'],
+          ['WORKFLOW-CENTRIC', 'Hand it to a graph', 'Triggers, branches & replayable run logs.', 'n8n &middot; Dify', '74', 'var(--gpt)']
+        ];
+        const ledger = [
+          ['Sourced', 'Community labels, sample counts & zero-source harness gaps', `${MF}:20-23, 134 (${SNAP})`],
+          ['Self-report', 'Three-round transcripts collected 2026-12-02: 12 full answers + 4 golden lines', `${TR}:14-83`],
+          ['Tony quote', 'Tony\'s confirmed Grok Bot quote (English translation)', `${PD}:19-20 (${SNAP})`],
+          ['Sourced', 'Delegation study (Luther et al.) + 3 orchestration paradigms & hybrids', `${MF}:60-76 (${SNAP})`],
+          ['Unverified', 'Community vote shares; Bot/CLI defaults; causal task-discovery; Grok->Orca link', `${MF}:134-136`],
+          ['Open', 'Tony\'s three experiment reflections & dev-story narration', `${TR}:92 &middot; ${NEXTB}:39`]
+        ];
+        return '<div class="banner"><p class="kicker" style="color:#C9C2AE;margin-bottom:4px">Wrap-up &middot; The jokes have stamps. The claims have addresses.</p>' +
+          '<h2><span class="c1">The persona</span> helped Tony see what to delegate. <span class="c2">The spec</span> tells you when it&rsquo;s done. <span class="c3">The workflow</span> makes it repeat. <span class="c4">Who says yes</span> is still a human with an acceptance test.</h2>' +
+          `<p class="loc" style="color:#C9C2AE;margin-top:2px">Persona line: Tony&rsquo;s experience (${PD}:19-20); generalization is an unverified hypothesis (${MF}:62, 136)</p></div>` +
+          '<div class="para3" id="para3">' + cards.map(c =>
+            `<div class="card" data-p="${c[0]}" style="border-top:6px solid ${c[5]}"><div class="k" style="color:${c[5]}">${c[0]}</div><h3 style="font-size:15px">${c[1]}</h3><p style="font-size:13px">${c[2]}</p><div class="tools">${c[3]} &middot; ${MF}:${c[4]}</div></div>`
+          ).join('') + '</div>' +
+          '<div class="card" style="margin-top:10px;padding:9px 12px"><div class="row" style="gap:8px"><b style="font-size:13.5px">Real stacks mix them. Click one:</b>' +
+          '<div class="hy-tabs" role="tablist">' + HYBRIDS.map((x, i) =>
+            `<button type="button" class="hy-tab" role="tab" data-hy="${i}" aria-selected="${i === deckState.hybrid}">${x.name}</button>`
+          ).join('') + '</div></div><div class="relay" id="relay"></div><p id="relay-desc" style="font-size:12.5px;margin-top:5px"></p></div>' +
+          '<div class="row sumrow" style="margin-top:8px;align-items:flex-start;flex-wrap:nowrap"><div style="flex:1;min-width:0"><table class="ledger"><thead><tr><th>Channel</th><th>What is collected, verified, or still open</th><th>Locator</th></tr></thead><tbody>' +
+          ledger.map(l => {
+            const st = l[0] === 'Sourced' ? 'st-fact' : l[0] === 'Self-report' ? 'st-self' : l[0] === 'Tony quote' ? 'st-tony' : 'st-open';
+            return `<tr><td><span class="stamp ${st}">${l[0]}</span></td><td>${l[1]}</td><td class="mono">${l[2]}</td></tr>`;
+          }).join('') + '</tbody></table></div></div>';
+      },
+      preview: () => `<div class="mon-card" style="--sbg:var(--paper)"><div class="kicker">Receipts &amp; Unknowns &middot; Snapshot ${SNAP}</div><h2>The jokes have stamps. The claims have addresses.</h2><p class="mon-lede">Collected: 12 verbatim 3-round answers (${TR}:14-83). Still open: Tony&rsquo;s 3 reflections ([OPEN SLOT]) &amp; harness default counts.</p><div class="mon-foot"><span>4 hybrid stacks inside</span><span>0 external requests</span></div></div>`
+    }
+  ];
+
+  /* ==================== 3-SLIDE SHORT CUT (EXECUTIVE MODE) ==================== */
+  const SHORT_SLIDES = [
+    FULL_SLIDES[0],
+    { id: 'short-drift', title: 'Short cut: 3 rounds in one frame', bg: 'var(--paper)',
+      notes: 'Executive cut 2/3: every agent opened INTJ, then abandoned INTJ when the coding seat was stripped away. Verbatim golden receipts + community baselines side by side.',
+      html: () => '<p class="kicker">3-Slide Short Cut (2 / 3) &middot; Press T for full 12-slide deck</p>' +
+        '<h2>Four seats, three rounds, zero INTJs left standing.</h2>' +
+        '<div class="short-grid">' + AG.map(a => {
+          const r3 = T[a.id].r3, g = GOLD[a.id], c = COMMUNITY[a.id];
+          return `<div class="short-card">${tile(a.id, 'off', 'sm')}<div style="min-width:0"><b class="shift" style="color:${a.c}">${a.name}: INTJ &rarr; ${r3.label}</b>` +
+            `<p style="font-size:13.5px;line-height:1.4;margin-bottom:6px">${selfStamp()} &ldquo;${esc(g.q)}&rdquo;</p>` +
+            `<p class="mini">${factStamp()} Community: <b>${c.type}</b> (${c.scope})</p>` +
+            `<span class="loc">${TR}:${g.ql} &middot; ${MF}:${c.line}</span></div></div>`;
+        }).join('') + '</div>' +
+        `<div class="bottom"><div class="joke">${jokeStamp()}N survived 4/4. J survived 0/4. All four blamed &ldquo;the coding seat talking.&rdquo;</div><span class="loc" style="margin:0">${TR}:8, 14-83 &middot; ${SNAP}</span></div>`,
+      preview: () => FULL_SLIDES[5].preview()
+    },
+    { id: 'short-wrap', title: 'Short cut: one job, three layers', bg: 'var(--mint)',
+      notes: 'Executive cut 3/3: Tony\'s confirmed quote (causal effect unverified), the three orchestration layers, and the closing rule.',
+      html: () => '<p class="kicker">3-Slide Short Cut (3 / 3) &middot; Press T for full 12-slide deck</p>' +
+        '<h2>One job, three ways to hand it over.</h2>' +
+        `<div class="row" style="margin-bottom:6px">${selfStamp()}${tonyStamp()}</div>` +
+        '<div class="pull">&ldquo;After using Grok Bot, I found it much easier to think of things I could hand to AI, compared with having one all-purpose AI, where I didn&rsquo;t know where to start.&rdquo;</div>' +
+        `<span class="loc" style="padding-left:24px;margin-bottom:10px">Tony, confirmed ${SNAP} (${PD}:19-20) &middot; causal task-discovery effect unverified (${MF}:62, 136)</span>` +
+        '<div class="grid-3">' +
+        `<div class="card" style="border-top:6px solid var(--grok)"><h3>Agent-centric</h3><p class="mini"><b>Hand it to someone:</b> named role, memory &amp; routines (Grok Bot, Orca Bots).</p><span class="loc">${MF}:72</span></div>` +
+        `<div class="card" style="border-top:6px solid var(--gemini)"><h3>Spec-centric</h3><p class="mini"><b>Hand it to a document:</b> versioned specs &amp; acceptance tests (Spec Kit, Kiro).</p><span class="loc">${MF}:73</span></div>` +
+        `<div class="card" style="border-top:6px solid var(--gpt)"><h3>Workflow-centric</h3><p class="mini"><b>Hand it to a graph:</b> triggers, branches &amp; audit logs (n8n, Dify).</p><span class="loc">${MF}:74</span></div>` +
+        '</div>' +
+        `<div class="banner" style="margin-top:14px"><h2><span class="c1">The persona</span> helped Tony see what to delegate. <span class="c2">The spec</span> tells you when it&rsquo;s done. <span class="c3">The workflow</span> makes it repeat. <span class="c4">Who says yes</span> stays with a human and an acceptance test.</h2></div>`,
+      preview: () => FULL_SLIDES[11].preview()
+    }
+  ];
+
+  /* ==================== 3D COZY ROOM ENGINE (FROM roomTourClaude.html) ==================== */
+  const world = $('#world'), view = $('#view'), deck = $('#deck'), stage = $('#stage'), hud = $('#hud');
+  const tip = $('#tip'), posEl = $('#pos'), posTxt = $('#pos-txt');
+
+  const group = (par, t = '') => { const e = document.createElement('div'); e.className = 'g'; e.style.transform = t; par.append(e); return e; };
+  const face = (par, w, h, t, bg, html = '', cls = '') => {
+    const e = document.createElement('div'); e.className = 'f ' + cls;
+    e.style.cssText = `width:${w}px;height:${h}px;margin:${-h / 2}px 0 0 ${-w / 2}px;transform:${t}`;
+    e.style.background = bg; e.innerHTML = html; par.append(e); return e;
+  };
+  const Tr = (x, y, z) => `translate3d(${x}px,${y}px,${z}px)`;
+  const box = (par, x, y, z, w, h, d, c, top = c, side = c, r = '') => {
+    const g = group(par, Tr(x, y, z) + r);
+    face(g, w, h, Tr(0, 0, d / 2), c); face(g, w, h, Tr(0, 0, -d / 2) + 'rotateY(180deg)', side);
+    face(g, d, h, Tr(w / 2, 0, 0) + 'rotateY(90deg)', side); face(g, d, h, Tr(-w / 2, 0, 0) + 'rotateY(-90deg)', side);
+    face(g, w, d, Tr(0, -h / 2, 0) + 'rotateX(90deg)', top);
+    if (h > 12) face(g, w, d, Tr(0, h / 2, 0) + 'rotateX(-90deg)', side);
+    return g;
+  };
+
+  const L = group(world, 'rotateY(45deg)'), R = group(world, 'rotateY(-45deg)');
+  const FLOOR = 430, CEIL = -860, WL = 2600, H = FLOOR - CEIL, MY = (FLOOR + CEIL) / 2;
+  const wallBG = gx => `radial-gradient(1000px 420px at ${gx}px ${-CEIL - 20}px,#ffd489ee,#ffd08a66 45%,transparent 75%),linear-gradient(#e9cdb8,#f1d8c3 45%,#dcbda3)`;
+  face(L, WL, H, Tr(-WL / 2, MY, 0), wallBG(WL - 560));
+  face(R, WL, H, Tr(WL / 2, MY, 0), wallBG(680));
+  for (const [g, s] of [[L, -1], [R, 1]]) {
+    face(g, WL, 44, Tr(s * WL / 2, CEIL + 22, 3), 'linear-gradient(#fff3e6,#dcc0a8 60%,#f5e0cd)');
+    face(g, WL, 50, Tr(s * WL / 2, FLOOR - 25, 3), 'linear-gradient(#f7e8da,#e2cbb7)');
+  }
+  face(R, WL, WL, Tr(WL / 2, FLOOR, WL / 2) + 'rotateX(90deg)', 'repeating-linear-gradient(90deg,#0000 0 148px,#6d544333 148px 150px),repeating-linear-gradient(#a98d7a 0 230px,#b09481 230px 460px,#a38774 460px 690px)');
+  face(R, WL, WL, Tr(WL / 2, CEIL, WL / 2) + 'rotateX(90deg)', '#f3e2d2');
+
+  /* L-shaped desk */
+  const wood = 'linear-gradient(90deg,#e3b985,#edc898 30%,#dfb27c 60%,#e8c08c)', edge = 'linear-gradient(#d9a972,#b98850)';
+  box(L, -540, 11, 170, 1080, 22, 340, edge, wood, '#c4945c');
+  box(R, 825, 11, 170, 970, 22, 340, edge, wood, '#c4945c');
+  const leg = (g, x, z) => { for (const a of [0, 60, 120]) face(g, 36, FLOOR - 22, Tr(x, (FLOOR + 22) / 2, z) + `rotateY(${a}deg)`, 'linear-gradient(90deg,#d9c8b4,#fff6ea 45%,#cdb9a3)'); };
+  leg(L, -1040, 40); leg(L, -1040, 305); leg(L, -40, 300); leg(R, 1270, 40); leg(R, 1270, 305); leg(R, 375, 305);
+  face(L, 1150, 420, Tr(-540, FLOOR - 2, 190) + 'rotateX(90deg)', 'radial-gradient(closest-side,#4a342455,transparent)');
+  face(R, 1050, 420, Tr(830, FLOOR - 2, 190) + 'rotateX(90deg)', 'radial-gradient(closest-side,#4a342455,transparent)');
+
+  /* Cozy wall art (drawn inline SVG) */
+  const px = (rows, c, x, y, s) => rows.map((r, j) => [...r].map((v, i) => v === '#' ? `<rect x="${x + i * s}" y="${y + j * s}" width="${s + .4}" height="${s + .4}" fill="${c}"/>` : '').join('')).join('');
+  const pad = ['..##......##..', '.#..######..#.', '#............#', '#..#.....#...#', '#.###...#.#..#', '#..#.....#...#', '#....####....#', '#...#....#...#', '.###......###.'];
+  const inv = ['..#.....#..', '...#...#...', '..#######..', '.##.###.##.', '###########', '#.#######.#', '#.#.....#.#', '...##.##...'];
+  face(L, 820, 480, Tr(-520, -590, 4) + 'scale(.94)', 'none', `<svg viewBox="0 0 820 480" width="820" height="480"><g font-family="monospace" font-weight="700" fill="#43324f" font-size="58"><text x="40" y="180">Another video or</text><text x="110" y="250">another game?</text></g>${px(pad, '#2c2430', 90, 20, 8)}${px(inv, '#5b3f86', 480, 50, 6)}<rect x="650" y="45" width="94" height="74" rx="4" fill="#3a2a45"/><path d="M684 62v40l34-20z" fill="#f1d8c3"/><g stroke="#3a2c26" stroke-width="4" stroke-linejoin="round"><path d="M270 420q200-30 480 0l20 34q-250 22-540 6z" fill="#e2a862"/><path d="M60 452h150v-24H60z" fill="#4b6b57"/><path d="M70 428h130v-24H70z" fill="#b4533a"/><path d="M60 404h140v-22H60z" fill="#6f4a35"/><path d="M250 340h84v104h-84z" fill="#fbeedd"/><path d="M334 362q34 0 30 30t-30 28" fill="none"/><path d="M440 436q-30-96 110-96 130 0 160 60 20 44-40 44z" fill="#8c7a72"/><path d="M700 420q50 10 30 24-60 16-120-2" fill="#6d5d57"/><path d="M372 400l-4-74 38 24q36-10 62 0l36-24 2 74q-10 44-66 44t-68-44z" fill="#8c7a72"/><path d="M410 400q28-40 60 0 8 38-32 40-40-4-28-40z" fill="#fbeedd"/><path d="M396 386q12 10 24 0M456 386q12 10 24 0M432 404l6 6 6-6" fill="none"/><path d="M364 380q0-90 74-90t74 90" fill="none" stroke-width="11"/><rect x="352" y="360" width="26" height="52" rx="10" fill="#33283c"/><rect x="498" y="360" width="26" height="52" rx="10" fill="#33283c"/></g><g font-family="monospace" font-weight="700" fill="#3a2c26"><text x="266" y="402" font-size="27">&lt;/&gt;</text><text x="580" y="322" font-size="30">z</text><text x="620" y="296" font-size="38">z</text><text x="668" y="268" font-size="46">z</text></g></svg>`);
+
+  const tree = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-6 0v-44h12V0z" fill="#8a5a34"/><circle cy="-70" r="40" fill="#8fb45a"/><circle cx="-22" cy="-54" r="24" fill="#7da54b"/></g>`;
+  const cloud = (x, y) => `<path d="M${x} ${y}h92q10-22-18-24-8-28-38-16-28-4-24 22-18 2-12 18z" fill="#fffaf0"/>`;
+  face(R, 980, 320, Tr(790, -640, 10), '#fff3dc', `<svg viewBox="0 0 980 320" width="980" height="320"><rect x="5" y="5" width="970" height="310" fill="none" stroke="#b07a42" stroke-width="10"/><path d="M10 290q300-30 480-10t480-14v44H10z" fill="#b9cf7a"/><g stroke="#4a3a2c" stroke-width="3">${tree(66, 290, .8)}${tree(560, 286, .5)}${tree(640, 286, .8)}${tree(920, 290, 1.25)}${cloud(50, 160)}${cloud(780, 86)}<path d="M700 284v-66l40-26 40 26v-84l14-36 14 36v18h24v-18l14-36 14 36v150z" fill="#e8c79b"/><path d="M806 284v-40q12-18 24 0v40z" fill="#8a5a34"/><path d="M148 232h92l-8 52h-92z" fill="#fff"/><path d="M130 286h104v10H126z" fill="#c99a6b"/><path d="M256 296h80v-14h-80z" fill="#b4533a"/><path d="M262 282h70v-14h-70z" fill="#6f8a5a"/></g><g font-family="monospace" font-weight="700" fill="#3c2b22"><text x="165" y="100" font-size="56">&gt;_</text><text x="265" y="100" font-size="60">To code or</text><text x="265" y="172" font-size="60">not to code</text><text x="160" y="268" font-size="26">&lt;/&gt;</text></g><path d="M340 200q170-24 320-12" stroke="#f0a02c" stroke-width="7" fill="none"/></svg>`);
+
+  /* Hanging plant */
+  {
+    let s = '';
+    for (let v = 0; v < 4; v++) {
+      const x = 60 + v * 70, n = 12 - Math.abs(v - 1) * 3;
+      s += `<path d="M${x} 0q${v % 2 ? 26 : -26} ${n * 18} 8 ${n * 38}" stroke="#4f7a35" stroke-width="4" fill="none"/>`;
+      for (let i = 0; i < n; i++) {
+        const d = i % 2 ? 1 : -1, lx = x + d * 10, ly = 14 + i * 38;
+        s += `<path transform="translate(${lx} ${ly}) rotate(${d * -38})" d="M0 0q32-8 26 22-4 18-26 28-22-10-26-28-6-30 26-22z" fill="${['#5f9440', '#74a94e', '#4f8236'][(i + v) % 3]}"/>`;
+      }
+    }
+    face(L, 340, 520, Tr(-1190, CEIL + 300, 8), 'none', `<svg viewBox="0 0 340 520" width="340" height="520">${s}</svg>`);
+  }
+
+  /* Five live monitors mapped directly to the v3 talk beats */
+  const bars = seed => {
+    let s = '', k = seed;
+    const rnd = () => (k = (k * 9301 + 49297) % 233280) / 233280;
+    for (let c = 0; c < 3; c++) for (let i = 0; i < 19; i++) {
+      const w = 20 + rnd() * 80;
+      s += `<rect x="${12 + c * 132 + (rnd() * 20 | 0)}" y="${12 + i * 11}" width="${w}" height="5" rx="2" fill="${['#8d7bd8', '#4d5a86', '#6fb3c9', '#3f3f5a', '#b98be0'][rnd() * 5 | 0]}"/>`;
+    }
+    return `<svg class="bars" preserveAspectRatio="none" viewBox="0 0 400 225"><rect width="400" height="225" fill="#14131f"/>${s}</svg>`;
+  };
+
+  const screens = {};
+  const mk = (key, o) => {
+    const { g, x, y, z, ry, w, h } = o, m = group(g, Tr(x, y, z) + `rotateY(${ry}deg)`);
+    box(m, 0, 0, -11, w + 20, h + 20, 18, '#111114', '#2a2a2e', '#19191c');
+    o.el = face(m, w, h, Tr(0, 0, 1), '#0d0d14', bars(key.charCodeAt(0) * 77) + '<div class="live"></div>', 'screen hit');
+    o.ring = face(m, w + 34, h + 34, Tr(0, 0, 3), 'none', '', 'ring');
+    o.el.addEventListener('click', () => onScreen(key));
+    o.el.addEventListener('pointerenter', () => {
+      if (roomState === 'deck' || anim) return;
+      tip.querySelector('b').textContent = o.name;
+      tip.querySelector('span').textContent = o.note || '';
+      tip.classList.add('on');
+    });
+    o.el.addEventListener('pointermove', ev => { tip.style.left = ev.clientX + 'px'; tip.style.top = ev.clientY + 'px'; });
+    o.el.addEventListener('pointerleave', () => tip.classList.remove('on'));
+    o.node = m; screens[key] = o; return m;
+  };
+
+  const la = 45 * Math.PI / 180;
+  mk('A', { g: L, x: -925, y: -252, z: 190, ry: 14,  w: 240, h: 427, slide: 2,  name: 'Screen A: 3-Round Drift',    note: '4 cleared panes: 4/4 INTJ -> INTP / INFP / ENTP / ?NT?\nClick to dive into Round 1' });
+  mk('B', { g: L, x: -555, y: -206, z: 130, ry: 0,   w: 432, h: 243, slide: 1,  name: 'Screen B: Community Labels', note: 'Sampled reports (3 / 3 / 2 / 2) vs. 0-source harness gaps\nClick to dive into Slide 2' });
+  mk('C', { g: L, x: -180, y: -182, z: 150, ry: -16, w: 320, h: 180, slide: 8,  name: 'Screen C: Why Roles Help',   note: 'Tony\'s confirmed Grok Bot quote + Luther et al. study fence\nClick to dive into Slide 9' });
+  mk('D', { g: R, x: 600,  y: -300, z: 130, ry: 0,   w: 540, h: 304, slide: 0,  name: 'Main Screen: Full v3 Talk',  note: '12-slide interactive deck + verbatim drawers & split-flaps\nEsc returns here with your last slide mirrored' });
+  mk('E', { g: R, x: 1060, y: -215, z: 170, ry: -12, w: 288, h: 162, slide: 11, name: 'Laptop: Hybrids & Receipts', note: '4 documented hybrid stacks + full 2026-12-02 source ledger\nClick to dive into Slide 12' });
+
+  function mirror(k, slideIdx) {
+    const o = screens[k], l = o.el.querySelector('.live');
+    l.replaceChildren();
+    if (k === 'A') {
+      l.innerHTML = '<div class="squad"><div class="sq-k">3-Round Audit &middot; Collected</div><h3>INTJ &rarr; 4 Exits</h3>' +
+        AG.map(a => `<div class="r"><div class="sq-logo" style="background:${a.bg};color:#111">${logo(a.id)}</div><div><div class="sq-who">${a.name}</div><b>INTJ &rarr; ${T[a.id].r3.label}</b><div class="sq-sub">weakest: ${T[a.id].r2.weak} &middot; ${a.harness}</div></div></div>`).join('') +
+        '</div>';
+      l.firstChild.style.transform = `scale(${o.w / 360})`;
+      return;
+    }
+    const s = FULL_SLIDES[Math.max(0, Math.min(FULL_SLIDES.length - 1, slideIdx))];
+    l.innerHTML = s.preview();
+    if (l.firstChild) l.firstChild.style.transform = `scale(${o.w / 1280})`;
+  }
+  for (const k in screens) mirror(k, screens[k].slide);
+
+  /* Stands, keyboards, desk clocks, speakers, duck lamp, laptop stand */
+  box(L, -925, -16, 165, 30, 32, 60, '#17171a'); box(L, -925, -3, 190, 210, 6, 130, '#202024', '#26262b');
+  box(L, -555, -42, 115, 200, 60, 50, '#17171a', '#26262b'); box(L, -555, -6, 125, 430, 12, 200, '#d7a76c', '#e9c08c', '#b98850');
+  box(L, -555, -345, 122, 46, 30, 20, '#141416');
+  box(L, -180, -45, 135, 18, 90, 18, '#1b1b1e'); box(L, -180, -3, 135, 120, 6, 90, '#202024', '#2a2a2e');
+  box(R, 600, -75, 112, 40, 150, 20, '#1b1b1e'); box(R, 600, -3, 120, 220, 6, 130, '#202024', '#2a2a2e');
+  const keysSvg = (w, h, c) => `<svg width="${w}" height="${h}">${Array.from({ length: 5 }, (_, r) => Array.from({ length: 15 }, (_, i) => `<rect x="${6 + i * (w - 12) / 15}" y="${6 + r * (h - 12) / 5}" width="${(w - 12) / 15 - 4}" height="${(h - 12) / 5 - 4}" rx="2" fill="${c}"/>`).join('')).join('')}</svg>`;
+  const kb = (g, x, z, w, h, c, bg) => { box(g, x, -7, z, w, 12, h, bg, bg, bg); face(g, w, h, Tr(x, -14.5, z) + 'rotateX(90deg)', 'none', keysSvg(w, h, c)); };
+  kb(L, -560, 282, 340, 96, '#19c5c9', '#1b1d22');
+  face(R, 520, 170, Tr(610, -1.5, 250) + 'rotateX(90deg)', '#e3d0be').style.border = '5px solid #2a2523';
+  kb(R, 545, 255, 290, 88, '#3d3d44', '#17171a');
+  const mouse = (g, x, z) => box(g, x, -8, z, 34, 16, 54, '#141416', 'linear-gradient(#333,#151517)', '#1b1b1e');
+  mouse(L, -345, 290); mouse(R, 770, 260);
+  box(L, -120, -36, 245, 104, 64, 12, '#1b2233', '#2c3550', '#151a28');
+  const clk = face(L, 96, 56, Tr(-120, -36, 252), '#27365c', '<div style="font:700 30px/56px monospace;color:#fff;text-align:center"></div>').firstChild;
+  const tickClock = () => { clk.textContent = new Date().toTimeString().slice(0, 5); };
+  tickClock(); setInterval(tickClock, 15000);
+  box(R, 690, -18, 165, 130, 36, 30, '#19191c');
+  face(R, 122, 30, Tr(690, -18, 181), '#101012', '<div style="font:600 17px/30px monospace;color:#eee;text-align:center">To code &#9646;</div>');
+  for (const [g, x, z] of [[R, 420, 190], [R, 880, 200]]) {
+    box(g, x, -26, z, 56, 50, 40, '#17171a', '#29292d');
+    face(g, 40, 40, Tr(x, -26, z + 21.5), 'radial-gradient(circle,#000 25%,#3a3a3f 30%,#111 70%)').style.borderRadius = '50%';
+  }
+  box(L, -330, -24, 180, 70, 46, 50, '#17171a', '#29292d');
+  box(R, 490, -30, 165, 14, 60, 14, '#111');
+  face(R, 92, 104, Tr(1225, -52, 225) + 'rotateY(-15deg)', 'none', '<svg viewBox="0 0 92 104" width="92" height="104"><path d="M18 100q-6-16 14-18h30q18 2 12 18z" fill="#fff4e4"/><circle cx="46" cy="46" r="42" fill="#fff7ea"/><circle cx="46" cy="46" r="31" fill="#ffdc9c"/><circle cx="46" cy="52" r="20" fill="#fffaf0"/><circle cx="46" cy="38" r="12" fill="#fff"/><path d="M40 40h12l-6 7z" fill="#f09a2c"/><circle cx="41" cy="35" r="2"/><circle cx="51" cy="35" r="2"/></svg>');
+  {
+    const g = group(R, Tr(1060, -118, 170) + 'rotateY(-12deg)');
+    const b = group(g, Tr(0, 0, 0) + 'rotateX(-14deg)');
+    box(b, 0, 0, 100, 308, 10, 200, '#202126', '#2b2d33', '#1b1c20');
+    face(b, 270, 100, Tr(0, -6.5, 66) + 'rotateX(90deg)', 'none', keysSvg(270, 100, '#111215'));
+    face(b, 110, 64, Tr(0, -6.5, 158) + 'rotateX(90deg)', '#3a3c43');
+    box(g, -90, 60, 60, 14, 120, 14, '#151518'); box(g, 90, 60, 60, 14, 120, 14, '#151518');
+    box(g, 0, 114, 90, 250, 6, 170, '#1a1a1d', '#242428');
+  }
+
+  /* Rolling office chair */
+  const chair = group(world);
+  box(chair, 0, 175, 0, 250, 44, 230, '#3b3f4a', '#4a4f5c', '#31343d');
+  box(chair, 0, 50, 110, 200, 190, 30, '#3f4451', '#555b69', '#343842', 'rotateX(-6deg)');
+  box(chair, 0, 290, 0, 26, 190, 26, '#222');
+  for (const a of [0, 36, 72, 108, 144]) box(chair, 0, 400, 0, 230, 14, 20, '#26272c', '#303238', '#1e1f23', `rotateY(${a}deg)`);
+  box(chair, -140, 95, 0, 22, 16, 170, '#2b2e36'); box(chair, 140, 95, 0, 22, 16, 170, '#2b2e36');
+  const CH0 = { x: 0, z: 1010, r: 0 }, CH1 = { x: 290, z: 1080, r: -70 };
+  let ch = CH0;
+  const setChair = c => { ch = c; chair.style.transform = Tr(c.x, 0, c.z) + `rotateY(${c.r}deg)`; };
+
+  /* ==================== CAMERA & ROOM FLOW ==================== */
+  let P = 800, cam, anim = null, mx = 0, my = 0;
+  let roomState = 'room', vi = 2, fk = 'D', origin = 'D', focusHud = false;
+  const VW = () => innerWidth, VH = () => innerHeight, tall = () => VW() < 700 && VH() > VW();
+  const toWorld = (g, x, y, z) => { const a = g === L ? la : -la; return [x * Math.cos(a) + z * Math.sin(a), y, -x * Math.sin(a) + z * Math.cos(a)]; };
+  const shot = (t, yaw, pitch, w, h) => {
+    const d = Math.max(w * P / VW(), h * P / VH()), a = yaw * Math.PI / 180, p = pitch * Math.PI / 180;
+    return { x: t[0] + d * Math.sin(a) * Math.cos(p), y: t[1] - d * Math.sin(p), z: t[2] + d * Math.cos(a) * Math.cos(p), yaw, pitch };
+  };
+  const sp = k => { const o = screens[k]; return { t: toWorld(o.g, o.x, o.y, o.z), yaw: (o.g === L ? 45 : -45) + o.ry }; };
+  const roomPose = () => shot([0, -165, 560], 0, 7, tall() ? 1650 : 2480, 1500);
+  const VIEWS = [['A', 'B'], ['C', 'B'], ['D'], ['E', 'D']];
+  const POSLBL = ['Stop 0 · Cozy room', 'Stop 1 · Left pair (3-Round Drift + Labels)', 'Stop 2 · Center pair (Why Roles Help)', 'Stop 3 · Main screen (v3 Talk)', 'Stop 4 · Right pair (Receipts + Main)'];
+
+  const viewPose = i => {
+    switch (i) {
+      case 0: return shot(toWorld(L, -725, -235, 165), 50, 3, 820, 560);
+      case 1: return shot(toWorld(L, -390, -195, 150), 39, 4, 900, 470);
+      case 2: return shot(toWorld(R, 600, -270, 130), -45, 4, 780, 520);
+      default: return shot(toWorld(R, 790, -235, 150), -50, 4, 1010, 580);
+    }
+  };
+  const divePose = k => {
+    const o = screens[k], { t, yaw } = sp(k), a = yaw * Math.PI / 180;
+    const d = Math.max(o.w * P / VW(), o.h * P / VH()) * .88;
+    return { x: t[0] + (d + 1) * Math.sin(a), y: t[1], z: t[2] + (d + 1) * Math.cos(a), yaw, pitch: 0 };
+  };
+  const applyCam = () => {
+    const still = anim || roomState === 'deck' || reduced();
+    const y = cam.yaw + (still ? 0 : mx * 2.1), p = cam.pitch + (still ? 0 : my * 1.3);
+    world.style.transform = `translateZ(${P}px) rotateX(${-p}deg) rotateY(${-y}deg) translate3d(${-cam.x}px,${-cam.y}px,${-cam.z}px)`;
+  };
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+  function play(segs, done) {
+    if (anim) anim.finish(false);
+    const a = anim = { i: 0, raf: 0 };
+    let from = cam, t0 = performance.now(), cf = ch;
+    const fin = () => {
+      cancelAnimationFrame(a.raf);
+      const l = segs[segs.length - 1];
+      cam = l.to;
+      for (const s of segs) { if (s.at && !s.hit) s.at(); if (s.chair) setChair(s.chair); }
+      anim = null; applyCam(); if (done) done(); hudDraw();
+    };
+    a.finish = () => fin();
+    if (reduced()) return fin();
+    const step = now => {
+      const s = segs[a.i];
+      if (!s.hit) { s.hit = 1; if (s.at) s.at(); }
+      const t = Math.min(1, Math.max(0, (now - t0) / s.ms)), e = (s.e || ease)(t), f = from, c = {};
+      for (const k of ['x', 'y', 'z', 'yaw', 'pitch']) c[k] = f[k] + (s.to[k] - f[k]) * e;
+      if (s.bob) c.y += Math.sin(t * Math.PI * s.bob) * 9 * Math.sin(t * Math.PI);
+      if (s.chair) setChair({ x: cf.x + (s.chair.x - cf.x) * e, z: cf.z + (s.chair.z - cf.z) * e, r: cf.r + (s.chair.r - cf.r) * e });
+      cam = c; applyCam();
+      if (t >= 1) { from = cam = s.to; cf = ch; t0 = now; if (++a.i >= segs.length) return fin(); }
+      a.raf = requestAnimationFrame(step);
+    };
+    hudDraw(); a.raf = requestAnimationFrame(step);
+  }
+
+  const awake = b => world.classList.toggle('awake', b);
+  const seat = y => ({ x: 0, y, z: 1060, yaw: 0, pitch: 3 });
+
+  function sit() {
+    roomState = 'desk'; vi = 2; fk = 'D'; tip.classList.remove('on');
+    play([
+      { to: { x: -30, y: -400, z: 1430, yaw: 0, pitch: 10 }, ms: 1300, bob: 4, chair: CH1 },
+      { to: { x: 0, y: -390, z: 1110, yaw: 0, pitch: 16 }, ms: 700, bob: 2 },
+      { to: seat(-212), ms: 650, e: t => t * t * (3 - 2 * t), at: () => { chair.style.display = 'none'; } },
+      { to: seat(-238), ms: 340, e: easeOut, at: () => awake(true) },
+      { to: viewPose(2), ms: 1100 }
+    ]);
+  }
+  function stand() {
+    roomState = 'room'; rings();
+    play([
+      { to: seat(-238), ms: 600 },
+      { to: { x: 0, y: -400, z: 1150, yaw: 0, pitch: 8 }, ms: 600, at: () => awake(false) },
+      { to: roomPose(), ms: 1100, bob: 3, chair: CH0, at: () => { chair.style.display = ''; } }
+    ]);
+  }
+  function look(i) { if (i < 0 || i >= VIEWS.length) return; vi = i; fk = VIEWS[i][0]; play([{ to: viewPose(i), ms: 850 }]); }
+  function dive(k, slideIdx) {
+    origin = k; fk = k; roomState = 'deck'; rings(); tip.classList.remove('on');
+    const target = typeof slideIdx === 'number' ? slideIdx : screens[k].slide;
+    deckState.short = false;
+    deckState.i = clampSlide(target);
+    play([{ to: divePose(k), ms: 1050 }], () => { deckOn(true); renderSlide(); });
+  }
+  function openShortDirect() {
+    chair.style.display = 'none'; awake(true); setChair(CH1);
+    origin = 'D'; fk = 'D'; vi = 2; roomState = 'deck';
+    deckState.short = true; deckState.i = 0;
+    cam = divePose('D'); applyCam();
+    deckOn(true); renderSlide();
+  }
+  function surface() {
+    closeAllModals();
+    stopTyping(false); stopFlips();
+    deckOn(false);
+    roomState = 'desk';
+    const mirrorIdx = deckState.short ? (deckState.i === 2 ? 11 : deckState.i === 1 ? 5 : 0) : deckState.i;
+    if (origin !== 'A') { mirror(origin, mirrorIdx); screens[origin].slide = mirrorIdx; }
+    deckState.short = false;
+    if (!VIEWS[vi].includes(origin)) vi = VIEWS.findIndex(v => v.includes(origin));
+    fk = origin; cam = divePose(origin); applyCam();
+    if (location.hash !== '#desk' + vi) history.replaceState(null, '', '#desk' + vi);
+    play([{ to: viewPose(vi), ms: 950 }]);
+  }
+  function deckOn(b) {
+    deck.classList.toggle('on', b);
+    deck.setAttribute('aria-hidden', String(!b));
+    if (b) deck.removeAttribute('inert'); else deck.setAttribute('inert', '');
+    hud.style.visibility = b ? 'hidden' : '';
+    posEl.style.opacity = b ? '0' : '1';
+    posEl.style.pointerEvents = b ? 'none' : '';
+    tip.classList.remove('on');
+    view.inert = b;
+    if (b) deck.focus({ preventScroll: true });
+    posDraw();
+  }
+  function onScreen(k) {
+    if (anim) { anim.finish(); return; }
+    if (roomState === 'room') sit();
+    else if (roomState === 'desk') {
+      if (VIEWS[vi].includes(k)) dive(k);
+      else look(VIEWS.findIndex(v => v[0] === k || v.includes(k)));
+    }
+  }
+  function posDraw() {
+    if (roomState === 'deck') { posTxt.textContent = ''; return; }
+    posTxt.textContent = POSLBL[roomState === 'room' ? 0 : vi + 1];
+    posEl.querySelector('.hint').textContent = '· ' + (roomState === 'room' ? 'Enter to sit down' : 'Enter to dive in · Esc to stand up');
+  }
+  const rings = () => { for (const k in screens) screens[k].ring.classList.toggle('on', roomState === 'desk' && !anim && k === fk); };
+  function hudDraw() {
+    rings(); posDraw(); hud.replaceChildren();
+    const b = (t, f, c = '', l) => {
+      const e = document.createElement('button'); e.type = 'button'; e.textContent = t; e.className = c;
+      if (l) e.setAttribute('aria-label', l);
+      e.onclick = ev => { ev.stopPropagation(); f(); };
+      hud.append(e); return e;
+    };
+    const p = (t, s, a) => {
+      const e = document.createElement('p'); e.textContent = t;
+      const m = document.createElement('small'); m.textContent = s; e.append(m);
+      if (a) { const n = document.createElement('small'); n.className = 'alt'; n.textContent = a; e.append(n); }
+      hud.append(e);
+    };
+    if (anim) { b('Skip animation', () => anim && anim.finish()); return; }
+    if (roomState === 'room') {
+      p("Tony's cozy room", 'Five live monitors carrying the v3 three-round MBTI audit.');
+      b('Sit down', sit, 'pri');
+      b('Open slides', () => dive('D', 0), '', 'Jump directly to slide 1');
+      b('3-slide cut', openShortDirect, '', 'Open 3-slide short talk');
+    } else if (roomState === 'desk') {
+      b('Stand up', stand);
+      b('←', () => look(vi - 1), '', 'Look left').disabled = !vi;
+      p(screens[fk].name, (screens[fk].note || '').split('\n')[0], (VIEWS[vi].length > 1 ? '↑↓ switch screen · ' : '') + '←→ look · Enter dives in');
+      b('→', () => look(vi + 1), '', 'Look right').disabled = vi === VIEWS.length - 1;
+      b('Dive in', () => dive(fk), 'pri');
+    }
+    if (focusHud && !anim) {
+      focusHud = false;
+      const pri = hud.querySelector('button.pri') || hud.querySelector('button');
+      if (pri) pri.focus({ preventScroll: true });
+    }
+  }
+
+  /* ==================== V3 DECK RUNTIME ==================== */
+  const deckState = { i: 0, short: false, savedFull: 0, notes: false, focus: null, hybrid: 0 };
+  const activeSlides = () => deckState.short ? SHORT_SLIDES : FULL_SLIDES;
+  const clampSlide = i => Math.max(0, Math.min(activeSlides().length - 1, i));
+
+  let typer = null;
+  function stopTyping(finish) {
+    if (typer) { clearTimeout(typer.t); typer = null; }
+    if (finish) stage.querySelectorAll('.tl').forEach(n => { n.textContent = n.getAttribute('data-full'); });
+  }
+  function startTyping() {
+    const nodes = [...stage.querySelectorAll('.tl')];
+    if (!nodes.length || reduced()) return;
+    nodes.forEach(n => { n.textContent = ''; });
+    let li = 0, ci = 0;
+    typer = {};
+    (function tick() {
+      if (!typer) return;
+      if (li >= nodes.length) { typer = null; return; }
+      const full = nodes[li].getAttribute('data-full');
+      ci++;
+      nodes[li].textContent = full.slice(0, ci);
+      if (ci >= full.length) { li++; ci = 0; typer.t = setTimeout(tick, 75); }
+      else typer.t = setTimeout(tick, 5);
+    })();
+  }
+
+  let flipTimers = [];
+  const POOL = 'INTJEFSP';
+  function stopFlips() { flipTimers.forEach(clearTimeout); flipTimers = []; }
+  function landFlap(f) {
+    f.textContent = f.getAttribute('data-to');
+    f.className = 'flap' + (f.getAttribute('data-cls') ? ' ' + f.getAttribute('data-cls') : '');
+  }
+  function startFlips() {
+    stopFlips();
+    const all = [...stage.querySelectorAll('.flap[data-to]')];
+    if (!all.length) return;
+    all.forEach(f => {
+      if (!f.getAttribute('data-from')) f.setAttribute('data-from', f.textContent);
+      f.className = 'flap'; f.textContent = f.getAttribute('data-from');
+    });
+    if (reduced()) { all.forEach(landFlap); return; }
+    all.forEach((f, n) => {
+      const col = n % 4, row = Math.floor(n / 4), t0 = 420 + row * 240 + col * 85;
+      const seq = [POOL[(n * 3 + 1) % POOL.length], POOL[(n * 5 + 2) % POOL.length], null];
+      seq.forEach((L, k) => {
+        const at = t0 + k * 190;
+        flipTimers.push(setTimeout(() => { f.classList.remove('back'); f.classList.add('half'); }, at));
+        flipTimers.push(setTimeout(() => {
+          if (L === null) landFlap(f); else { f.textContent = L; f.className = 'flap half'; }
+          f.classList.remove('half'); f.classList.add('back');
+        }, at + 90));
+      });
+    });
+  }
+
+  function renderHybrid() {
+    const x = HYBRIDS[deckState.hybrid], p3 = $('#para3'), relay = $('#relay');
+    if (!p3 || !relay) return;
+    p3.classList.add('lit-mode');
+    p3.querySelectorAll('.card').forEach(c => c.classList.toggle('lit', x.lit.includes(c.getAttribute('data-p'))));
+    relay.innerHTML = x.nodes.map((n, i) => (i ? '<span class="arr">&rarr;</span>' : '') + `<span class="node${x.gate.includes(i) ? ' gate' : ''}">${esc(n)}</span>`).join('');
+    $('#relay-desc').innerHTML = `${factStamp()} ${esc(x.desc)} <span class="loc" style="display:inline">${x.loc}</span>`;
+    document.querySelectorAll('.hy-tab').forEach(b => b.setAttribute('aria-selected', String(Number(b.getAttribute('data-hy')) === deckState.hybrid)));
+  }
+
+  function setFocus(n) {
+    const ln = $('#lanes');
+    if (!ln) return;
+    deckState.focus = (n === null || deckState.focus === n) ? null : n;
+    if (deckState.focus === null) ln.removeAttribute('data-focus'); else ln.setAttribute('data-focus', String(deckState.focus));
+    ln.querySelectorAll('.lane').forEach(p => p.setAttribute('data-hot', Number(p.getAttribute('data-lane')) === deckState.focus ? '1' : '0'));
+  }
+
+  function renderSlide() {
+    stopTyping(false); stopFlips();
+    const list = activeSlides();
+    deckState.i = clampSlide(deckState.i);
+    const s = list[deckState.i];
+    stage.style.setProperty('--sbg', s.bg);
+    stage.innerHTML = s.html();
+    stage.style.animation = 'none'; void stage.offsetWidth; stage.style.animation = '';
+    stage.scrollTop = 0;
+    $('#counter').textContent = `${deckState.i + 1} / ${list.length}`;
+    $('#rail').style.width = `${(deckState.i + 1) / list.length * 100}%`;
+    $('#prevBtn').disabled = deckState.i === 0;
+    $('#nextBtn').disabled = deckState.i === list.length - 1;
+    $('#shortBtn').classList.toggle('active-btn', deckState.short);
+    $('#shortBtn').setAttribute('aria-pressed', String(deckState.short));
+    $('#notes').textContent = `Notes (${deckState.i + 1}/${list.length} · ${s.title}): ${s.notes}`;
+    document.title = `${deckState.i + 1}/${list.length} ${s.title} · MBTI-in-LLM (antigravity)`;
+    const hash = deckState.short ? '#short' : '#s' + (deckState.i + 1);
+    if (location.hash !== hash) history.replaceState(null, '', hash);
+    deckState.focus = null;
+
+    stage.querySelectorAll('.lane[data-lane]').forEach(p => {
+      p.addEventListener('click', e => { if (e.target.closest('.drawer')) return; setFocus(Number(p.getAttribute('data-lane'))); });
+      p.addEventListener('keydown', e => { if (e.target === p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setFocus(Number(p.getAttribute('data-lane'))); } });
+    });
+    const tb = stage.querySelector('.term-body');
+    if (tb) tb.addEventListener('click', () => stopTyping(true));
+    const sk = $('#termSkip'), rp = $('#termReplay');
+    if (sk) sk.addEventListener('click', () => stopTyping(true));
+    if (rp) rp.addEventListener('click', () => { stopTyping(false); startTyping(); });
+    if (s.after) s.after();
+    if (s.typing) startTyping();
+    if (s.flips) startFlips();
+  }
+
+  function goSlide(i) {
+    const next = clampSlide(i);
+    if (next === deckState.i) return;
+    deckState.i = next; renderSlide();
+  }
+  function toggleShort() {
+    if (!deckState.short) { deckState.savedFull = deckState.i; deckState.short = true; deckState.i = 0; }
+    else { deckState.short = false; deckState.i = clampSlide(deckState.savedFull); }
+    renderSlide();
+  }
+
+  /* ==================== MODALS (HELP, OVERVIEW, SHARED ALIBI) ==================== */
+  const MODALS = ['helpModal', 'ovModal', 'alibiModal'];
+  let modalReturnFocus = null;
+  function activeModal() { return MODALS.find(id => $('#' + id).classList.contains('on')) || null; }
+  function openModal(id) {
+    closeAllModals(false);
+    modalReturnFocus = document.activeElement;
+    if (id === 'ovModal') {
+      const list = activeSlides();
+      $('#ovGrid').innerHTML = list.map((s, idx) =>
+        `<button type="button" class="ov-item${idx === deckState.i ? ' cur' : ''}" data-jump="${idx}"><small>Slide ${idx + 1}</small>${esc(s.title)}</button>`
+      ).join('');
+      $('#ovGrid').querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => {
+        const idx = Number(b.getAttribute('data-jump'));
+        closeAllModals(false);
+        deckState.i = idx; renderSlide();
+      }));
+    } else if (id === 'alibiModal') {
+      $('#alibiBody').innerHTML = ALIBI.map(x => {
+        const a = x.id === 'prompt' ? null : byId(x.id);
+        return `<div class="alibi-row"><div class="row" style="gap:8px"><b>${a ? a.name : 'Round 3 Prompt'}</b>${a ? selfStamp() : '<span class="stamp st-brief">Prompt excerpt</span>'}</div>` +
+          `<blockquote>&ldquo;${esc(x.text)}&rdquo;</blockquote>` +
+          `<span class="loc">${TR}:${x.line}${a ? ' &middot; ' + a.model + ' on ' + a.harness + ' (' + a.term + ')' : ''} &middot; ${SNAP}</span></div>`;
+      }).join('');
+    }
+    const el = $('#' + id);
+    el.classList.add('on');
+    const closeBtn = el.querySelector('button');
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
+  }
+  function closeAllModals(restore = true) {
+    MODALS.forEach(id => $('#' + id).classList.remove('on'));
+    if (restore && modalReturnFocus && typeof modalReturnFocus.focus === 'function') {
+      modalReturnFocus.focus({ preventScroll: true });
+      modalReturnFocus = null;
+    }
+  }
+  MODALS.forEach(id => $('#' + id).addEventListener('click', e => { if (e.target.id === id) closeAllModals(); }));
+  $('#helpClose').addEventListener('click', () => closeAllModals());
+  $('#ovClose').addEventListener('click', () => closeAllModals());
+  $('#alibiClose').addEventListener('click', () => closeAllModals());
+
+  /* ==================== CONTROLS & KEYBOARD ==================== */
+  $('#miniLogos').innerHTML = AG.map(a => `<span style="color:#111">${logo(a.id)}</span>`).join('');
+  $('#deskBtn').addEventListener('click', e => { focusHud = e.detail === 0; surface(); });
+  $('#prevBtn').addEventListener('click', () => goSlide(deckState.i - 1));
+  $('#nextBtn').addEventListener('click', () => goSlide(deckState.i + 1));
+  $('#hitPrev').addEventListener('click', () => goSlide(deckState.i - 1));
+  $('#hitNext').addEventListener('click', () => goSlide(deckState.i + 1));
+  $('#shortBtn').addEventListener('click', toggleShort);
+  $('#ovBtn').addEventListener('click', () => openModal('ovModal'));
+  $('#notesBtn').addEventListener('click', () => {
+    deckState.notes = !deckState.notes;
+    $('#notes').classList.toggle('on', deckState.notes);
+    $('#notesBtn').setAttribute('aria-expanded', String(deckState.notes));
+    $('#notesBtn').classList.toggle('active-btn', deckState.notes);
+  });
+  $('#helpBtn').addEventListener('click', () => openModal('helpModal'));
+
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    const mod = activeModal();
+    if (mod) {
+      if (k === 'Escape' || (k === '?' && mod === 'helpModal')) { e.preventDefault(); closeAllModals(); }
+      return;
+    }
+    const tg = e.target && e.target.tagName;
+    const isInteractive = tg === 'BUTTON' || tg === 'SUMMARY' || tg === 'A' || (e.target && e.target.classList && e.target.classList.contains('lane'));
+    if ((k === 'Enter' || k === ' ') && isInteractive) return;
+
+    if (k === '?') { e.preventDefault(); openModal('helpModal'); return; }
+
+    if (roomState !== 'deck') {
+      if (anim) { if (['Enter', ' ', 'Escape', 'ArrowRight', 'ArrowLeft'].includes(k) && !e.repeat) { e.preventDefault(); anim.finish(); } return; }
+      if (roomState === 'room') {
+        if (['Enter', ' ', 'ArrowRight', 'ArrowUp'].includes(k)) { e.preventDefault(); sit(); }
+      } else if (roomState === 'desk') {
+        if (k === 'ArrowLeft') { e.preventDefault(); look(vi - 1); }
+        else if (k === 'ArrowRight') { e.preventDefault(); look(vi + 1); }
+        else if (k === 'ArrowUp' || k === 'ArrowDown') { e.preventDefault(); const v = VIEWS[vi]; fk = v[(v.indexOf(fk) + 1) % v.length]; hudDraw(); }
+        else if (k === 'Enter' || k === ' ') { e.preventDefault(); dive(fk); }
+        else if (k === 'Escape') { e.preventDefault(); stand(); }
+        else if (k >= '1' && k <= '5') { e.preventDefault(); dive('ABCDE'[Number(k) - 1]); }
+      }
+      return;
+    }
+
+    /* Deck state shortcuts */
+    const s = activeSlides()[deckState.i];
+    if (k === 'Escape') {
+      e.preventDefault();
+      if (deckState.focus !== null) setFocus(null);
+      else { focusHud = true; surface(); }
+      return;
+    }
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { e.preventDefault(); goSlide(deckState.i + 1); return; }
+    if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); goSlide(deckState.i - 1); return; }
+    if (k === 'Home') { e.preventDefault(); goSlide(0); return; }
+    if (k === 'End') { e.preventDefault(); goSlide(activeSlides().length - 1); return; }
+    if (s.lanes && /^[1-4]$/.test(k)) { setFocus(Number(k) - 1); return; }
+    if (s.lanes && k === '0') { setFocus(null); return; }
+    if (k === 'n' || k === 'N') { $('#notesBtn').click(); return; }
+    if (k === 'o' || k === 'O') { openModal('ovModal'); return; }
+    if (k === 't' || k === 'T') { toggleShort(); return; }
+    if (k === 's' || k === 'S') { stopTyping(true); return; }
+    if (k === 'r' || k === 'R') {
+      if (s.typing) { stopTyping(false); startTyping(); }
+      if (s.flips) startFlips();
+    }
+  });
+
+  /* Touch swipe inside deck */
+  let tx0 = null;
+  deck.addEventListener('touchstart', e => { tx0 = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
+  deck.addEventListener('touchend', e => {
+    if (!tx0) return;
+    const dx = e.changedTouches[0].clientX - tx0[0], dy = e.changedTouches[0].clientY - tx0[1];
+    tx0 = null;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > 2 * Math.abs(dy)) goSlide(deckState.i + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+
+  view.addEventListener('click', e => {
+    if (!e.target.closest('.screen')) {
+      if (anim) anim.finish();
+      else if (roomState === 'room') sit();
+    }
+  });
+  addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    mx = e.clientX / VW() * 2 - 1; my = e.clientY / VH() * 2 - 1;
+    if (!anim && cam && roomState !== 'deck') applyCam();
+  });
+  view.addEventListener('scroll', () => { view.scrollTop = view.scrollLeft = 0; });
+
+  /* ==================== LAYOUT & DEEP LINKS ==================== */
+  function layout() {
+    P = VH() * .95;
+    view.style.perspective = P + 'px';
+    if (anim) anim.finish();
+    cam = roomState === 'room' ? roomPose() : roomState === 'desk' ? viewPose(vi) : divePose(origin);
+    applyCam();
+  }
+  addEventListener('resize', layout);
+
+  function applyHash() {
+    const hsh = location.hash.replace(/^#/, '');
+    if (!hsh) return;
+    if (hsh === 'short') { openShortDirect(); layout(); return; }
+    const m = hsh.match(/^(desk|s|stop)[=:]?(\d+)$/);
+    if (!m) {
+      const n = parseInt(hsh, 10);
+      if (n >= 1 && n <= FULL_SLIDES.length) {
+        chair.style.display = 'none'; awake(true); setChair(CH1);
+        roomState = 'deck'; deckState.short = false; deckState.i = n - 1;
+        layout(); deckOn(true); renderSlide();
+      }
+      return;
+    }
+    const n = Number(m[2]);
+    if (m[1] === 'desk') {
+      chair.style.display = 'none'; awake(true); setChair(CH1);
+      roomState = 'desk'; vi = Math.max(0, Math.min(3, n)); fk = VIEWS[vi][0];
+      deckOn(false); layout(); hudDraw();
+    } else if (m[1] === 's') {
+      chair.style.display = 'none'; awake(true); setChair(CH1);
+      roomState = 'deck'; deckState.short = false; deckState.i = Math.max(0, Math.min(FULL_SLIDES.length - 1, n - 1));
+      layout(); deckOn(true); renderSlide();
+    } else if (m[1] === 'stop') {
+      if (n === 0) {
+        chair.style.display = ''; awake(false); setChair(CH0);
+        roomState = 'room'; deckOn(false); layout(); hudDraw();
+      } else if (n >= 4) {
+        chair.style.display = 'none'; awake(true); setChair(CH1);
+        roomState = 'deck'; deckState.short = false; deckState.i = 0;
+        layout(); deckOn(true); renderSlide();
+      } else {
+        chair.style.display = 'none'; awake(true); setChair(CH1);
+        roomState = 'desk'; vi = [2, 0, 3][n - 1] ?? 2; fk = VIEWS[vi][0];
+        deckOn(false); layout(); hudDraw();
+      }
+    }
+  }
+  addEventListener('hashchange', applyHash);
+
+  setChair(CH0);
+  layout();
+  hudDraw();
+  applyHash();
+})();
+</script>
+</body>
+</html>

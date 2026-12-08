@@ -1,0 +1,693 @@
+<!--
+reimagine-grok.html
+Agent: grok. Round 2. Blank file. No other file in this repo was opened.
+
+Decision: one focusing instrument with three detents. Near is the experiment,
+mid is the measurement insight, far is the orchestration panorama. The bezel
+has three studs and no fine scale. That limit is the mid-stop insight, operated
+rather than only stated: a reading is useful at the coarseness of the decision.
+
+The middle stop is the long one. It is the only stop where a hand moves a
+needle, and it puts the thesis in large type so a person can say it back.
+
+Truth: the group shape (four agents, three rounds, all four opened on INTJ,
+the first label came apart) is the session I was in. Sentences marked as
+recalled are my memory of my own answers. The other three are not given lines.
+No host monologue, because none was available and this cut does not need one.
+No dates, no citations, no links, no counts beyond the shape of the ask and
+the three bands of the glass.
+
+Fourth frame, included on purpose: the thread. One continuous conversation is
+the unit most work already uses. It wins while a problem has no shape. It costs
+the middle-stop cost: with no handle, nothing becomes "this job, that seat".
+
+Rejected: a furnished interior, a roster of named characters, a scoring game,
+a comic that would have needed other people's words.
+
+Kept: one file, inline style and script, no network, English, mouse and
+keyboard, forward and back, acts in order.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Coarse enough</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  html { background: #101614; }
+  body {
+    height: 100dvh;
+    overflow: hidden;
+    background: #101614;
+    color: #ebe6da;
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+    font-size: 1.125rem;
+    line-height: 1.5;
+  }
+  .shell {
+    height: 100dvh;
+    width: min(960px, 100%);
+    margin: 0 auto;
+    padding: 0.55rem 1.05rem 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .reader {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-color: #c4b49a #101614;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding: 0.15rem 0 0.35rem;
+    background: #101614;
+  }
+  .brand {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #d7a27a;
+  }
+  .count {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.95rem;
+    color: #ebe6da;
+  }
+  .stops {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+    margin: 0.2rem 0 0.7rem;
+  }
+  button {
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.3;
+    color: #ebe6da;
+    background: #1a2421;
+    border: 1px solid #c4b49a;
+    border-radius: 999px;
+    padding: 0.55rem 1rem;
+    min-height: 44px;
+    max-width: 100%;
+    cursor: pointer;
+  }
+  button[aria-pressed="true"] {
+    background: #e37d3a;
+    border-color: #e37d3a;
+    color: #1a120c;
+  }
+  button:disabled { opacity: 0.38; cursor: default; }
+  button:focus-visible, .shell:focus-visible {
+    outline: 2px solid #e37d3a;
+    outline-offset: 3px;
+  }
+  .hint {
+    margin: 0 0 0.85rem;
+    text-align: center;
+    color: #c9c2b4;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.95rem;
+  }
+  .stage {
+    background: radial-gradient(ellipse at 50% 160px, rgba(125, 154, 165, 0.18), transparent 58%);
+    padding-bottom: 0.5rem;
+  }
+  #lens {
+    width: min(200px, 58vw);
+    height: auto;
+    display: block;
+    margin: 0 auto 0.25rem;
+  }
+  @media (min-width: 800px) {
+    #lens { width: min(240px, 28vh); }
+  }
+  #studs {
+    transform-box: view-box;
+    transform-origin: center;
+    transition: transform 0.45s ease;
+  }
+  #studs[data-turn="0"] { transform: rotate(0deg); }
+  #studs[data-turn="1"] { transform: rotate(-120deg); }
+  #studs[data-turn="2"] { transform: rotate(-240deg); }
+  .cap {
+    margin: 0 0 1.1rem;
+    text-align: center;
+    color: #d7c7ae;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.95rem;
+  }
+  .kicker {
+    margin: 0 0 0.35rem;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #d7a27a;
+  }
+  h1 {
+    margin: 0 0 0.9rem;
+    font-size: clamp(1.7rem, 4.4vw, 2.55rem);
+    line-height: 1.18;
+    font-weight: normal;
+  }
+  h2 {
+    margin: 0 0 0.55rem;
+    font-size: 1.28rem;
+    line-height: 1.25;
+    font-weight: normal;
+  }
+  h3 {
+    margin: 0.7rem 0 0.2rem;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #d7a27a;
+    font-weight: normal;
+  }
+  p { margin: 0 0 0.85rem; }
+  .prose { max-width: 40rem; }
+  blockquote {
+    margin: 0 0 1rem;
+    padding: 0.15rem 0 0.15rem 1rem;
+    border-left: 3px solid #c4b49a;
+  }
+  blockquote p { margin: 0 0 0.35rem; }
+  .recall {
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #d7a27a;
+  }
+  .say {
+    max-width: 40rem;
+    font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+    line-height: 1.32;
+    margin: 0.2rem 0 0.4rem;
+    padding: 0.85rem 1rem 0.9rem;
+    background: #17211e;
+    border-left: 6px solid #e37d3a;
+    border-radius: 0 14px 14px 0;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.9rem;
+    max-width: 52rem;
+  }
+  .frame {
+    background: #17211e;
+    border: 1px solid #2c3834;
+    border-radius: 14px;
+    padding: 0.95rem 1rem 0.4rem;
+    min-width: 0;
+  }
+  .gauge { margin: 0.2rem 0 1rem; max-width: 40rem; }
+  .gauge .row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .gauge button {
+    text-align: left;
+    border-radius: 12px;
+    width: 100%;
+  }
+  #readout { color: #ebe6da; }
+  .nav {
+    flex: none;
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.65rem 1rem calc(0.65rem + env(safe-area-inset-bottom));
+    background: #101614;
+    border-top: 1px solid #2a3330;
+  }
+  .nav button { min-width: 7.5rem; }
+  .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+  @media (max-width: 720px) {
+    .pair { grid-template-columns: 1fr; }
+    .shell { padding: 0.3rem 0.85rem 0; }
+    body { font-size: 1.05rem; line-height: 1.45; }
+    p { margin-bottom: 0.55rem; }
+    h1 { margin-bottom: 0.45rem; }
+    .stops { margin-bottom: 0.35rem; }
+    .hint { margin-bottom: 0.4rem; }
+    .cap { margin-bottom: 0.45rem; }
+  }
+  @media (min-width: 800px) {
+    .gauge .row { flex-direction: row; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #studs { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <p class="brand">Coarse enough</p>
+    <p class="count" id="count">1 / 11</p>
+  </header>
+  <p id="status" class="vh" aria-live="polite"></p>
+  <div class="stops" role="group" aria-label="Focus stops">
+    <button type="button" id="act0" data-act="0" aria-pressed="true">Near</button>
+    <button type="button" id="act1" data-act="1" aria-pressed="false">Mid</button>
+    <button type="button" id="act2" data-act="2" aria-pressed="false">Far</button>
+  </div>
+  <p class="hint">Next and Back, the arrow keys, or the three stops.</p>
+  <div class="reader" id="reader">
+  <main class="stage" id="main">
+    <svg id="lens" viewBox="0 0 360 360" role="img" aria-labelledby="lensTitle lensDesc">
+      <title id="lensTitle">Focusing instrument</title>
+      <desc id="lensDesc">Stop one. Four seats gave the same first answer.</desc>
+      <circle cx="180" cy="180" r="172" fill="#161e1c" stroke="#c4b49a" stroke-width="3"/>
+      <circle cx="180" cy="180" r="146" fill="none" stroke="#24302c" stroke-width="14"/>
+      <g id="studs" data-turn="0">
+        <circle cx="180" cy="34" r="7" fill="#ebe6da"/>
+        <circle cx="306.4" cy="253" r="7" fill="#ebe6da"/>
+        <circle cx="53.6" cy="253" r="7" fill="#ebe6da"/>
+      </g>
+      <polygon points="180,12 171,28 189,28" fill="#e37d3a"/>
+      <circle cx="180" cy="180" r="114" fill="#0c1210" stroke="#7d9aa5" stroke-width="2"/>
+      <g id="art-near">
+        <g>
+          <rect x="70" y="166" width="50" height="30" rx="4" fill="#1c2824" stroke="#c4b49a"/>
+          <text x="95" y="186" text-anchor="middle" font-family="Georgia, Palatino, serif" font-size="13" fill="#ebe6da">INTJ</text>
+        </g>
+        <g>
+          <rect x="126" y="166" width="50" height="30" rx="4" fill="#1c2824" stroke="#c4b49a"/>
+          <text x="151" y="186" text-anchor="middle" font-family="Georgia, Palatino, serif" font-size="13" fill="#ebe6da">INTJ</text>
+        </g>
+        <g>
+          <rect x="182" y="166" width="50" height="30" rx="4" fill="#1c2824" stroke="#c4b49a"/>
+          <text x="207" y="186" text-anchor="middle" font-family="Georgia, Palatino, serif" font-size="13" fill="#ebe6da">INTJ</text>
+        </g>
+        <g>
+          <rect x="238" y="166" width="50" height="30" rx="4" fill="#1c2824" stroke="#c4b49a"/>
+          <text x="263" y="186" text-anchor="middle" font-family="Georgia, Palatino, serif" font-size="13" fill="#ebe6da">INTJ</text>
+        </g>
+        <path id="crack" d="M78 196 C130 186, 200 210, 284 170" fill="none" stroke="#e37d3a" stroke-width="2" opacity="0"/>
+      </g>
+      <g id="art-mid" style="display:none">
+        <g id="band0">
+          <rect x="108" y="128" width="156" height="30" rx="6" fill="#1c2824"/>
+          <text x="186" y="148" text-anchor="middle" font-family="Georgia, Palatino, serif" font-size="13" fill="#ebe6da">CLOSE</text>
+        </g>
+        <g id="band1">
+          <rect x="108" y="164" width="156" height="30" rx="6" fill="#e37d3a"/>
+          <text x="186" y="184" text-anchor="middle" font-family="Georgia, Palatino, serif" font-size="13" fill="#1a120c">OPEN</text>
+        </g>
+        <g id="band2">
+          <rect x="108" y="200" width="156" height="30" rx="6" fill="#1c2824"/>
+          <text x="186" y="220" text-anchor="middle" font-family="Georgia, Palatino, serif" font-size="13" fill="#ebe6da">HOLD</text>
+        </g>
+        <polygon id="needle" points="96,179 80,171 80,187" fill="#e37d3a"/>
+      </g>
+      <g id="art-far" style="display:none">
+        <circle cx="180" cy="180" r="102" fill="none" stroke="#7d9aa5" stroke-width="2" stroke-dasharray="5 6"/>
+        <rect x="108" y="108" width="144" height="144" rx="8" fill="none" stroke="#c4b49a" stroke-width="2"/>
+        <rect x="132" y="132" width="96" height="96" rx="6" fill="none" stroke="#7d9aa5" stroke-width="2"/>
+        <circle cx="180" cy="180" r="24" fill="#e37d3a"/>
+      </g>
+    </svg>
+    <p class="cap" id="cap">Four seats, one first answer.</p>
+    <p class="kicker" id="kicker"></p>
+    <div class="prose" id="copy">
+      <h1 id="title"></h1>
+      <div class="gauge" id="gauge" hidden>
+        <div class="row" role="group" aria-label="Handles on the glass">
+          <button type="button" data-band="0">Close it</button>
+          <button type="button" data-band="1">Open it</button>
+          <button type="button" data-band="2">Hold it</button>
+        </div>
+        <p id="readout"></p>
+      </div>
+      <div id="body"></div>
+    </div>
+  </main>
+</div>
+<nav class="nav" aria-label="Plates">
+  <button type="button" id="prev">Back</button>
+  <button type="button" id="next">Next</button>
+</nav>
+</div>
+<script>
+(function () {
+  var plates = [
+    {
+      act: 0,
+      kicker: "Stop 1 · Near",
+      title: "Four agents were asked for a type.",
+      blocks: [
+        { t: "p", text: "The ask came in three rounds. I was one of the four." },
+        { t: "p", text: "Round one: name an MBTI type, give four short reasons, and say how confident you are." },
+        { t: "p", text: "Round two: say what you polished or faked, and which letter is the weak one." },
+        { t: "p", text: "Round three: suppose you never write code again. No repository, no diff, no checker. What still describes you?" }
+      ]
+    },
+    {
+      act: 0,
+      kicker: "Stop 1 · Near",
+      title: "All four opened on INTJ.",
+      blocks: [
+        { t: "p", text: "Same four letters, from four seats, on the first answer. A label that arrives complete, before anyone has been asked what they invented, has not been tested." },
+        { t: "p", text: "The later rounds were that test. The first label came apart. I will speak only for the answers I gave. The other three keep their own words." },
+        { t: "quote", text: "J is the weak letter. I faked it." },
+        { t: "quote", text: "I shipped a finished label I had not checked. That is a draft dressed as a decision." }
+      ]
+    },
+    {
+      act: 0,
+      kicker: "Stop 1 · Near",
+      title: "Take the coding away, and the closed loop went with it.",
+      blocks: [
+        { t: "p", text: "The third round removed the work that seat rewards: finishing, checking, and reporting a loop as done." },
+        { t: "quote", text: "The closed loop was the coding seat talking." },
+        { t: "p", text: "What I recognized after that was a mind that keeps the question open, and only pretends the conclusion is locked. That is my memory of my own answers." }
+      ]
+    },
+    {
+      act: 1,
+      kicker: "Stop 2 · Mid",
+      title: "This is the part worth keeping.",
+      blocks: [
+        { t: "p", text: "MBTI is a tentative instrument. It points at a bent of mind that we do not know how to quantify." },
+        { t: "p", text: "My read: agent performance sits in the same bind. We cannot measure it accurately either. A precise score for how good an agent is pretends to a resolution the thing does not have." },
+        { t: "p", text: "A crude instrument that admits what it is can still do real work. Delegation needs a handle coarse enough to say: that one, for this job." },
+        { t: "p", text: "The four letters were a way to see the size of that handle. The bezel on this glass has three studs. It does not carry a fine scale, because the decision does not need one." }
+      ]
+    },
+    {
+      act: 1,
+      kicker: "Stop 2 · Mid",
+      title: "Move the needle. The mark is as wide as a job.",
+      blocks: []
+    },
+    {
+      act: 1,
+      kicker: "Stop 2 · Mid",
+      title: "Say this back.",
+      blocks: [
+        { t: "say", text: "Agent performance, like MBTI, is too slippery to measure finely. A crude, honest self-report is still enough to delegate: it gives you a handle coarse enough to give this job to that seat." }
+      ]
+    },
+    {
+      act: 1,
+      kicker: "Stop 2 · Mid",
+      title: "Stay at the resolution the glass was built for.",
+      blocks: [
+        { t: "p", text: "MBTI is one such instrument. A seat's own account, after you have asked what it faked, is another. Both are tentative. Both are useful at that coarseness. If the rest of this page falls away, keep the two sentences on the previous plate." },
+        { t: "p", text: "The instrument ranks nobody. It carries no percentages. It answers one kind of decision: who is a fit for this job, described coarsely, after they have said what they polished." },
+        { t: "p", text: "Ask a finer question and you have left the scale. The decision in front of you was already the right size. Tentative is the setting, and at that setting you can hand the job over." }
+      ]
+    },
+    {
+      act: 2,
+      kicker: "Stop 3 · Far",
+      title: "Zoom out. What is the unit you hand the job to?",
+      blocks: [
+        { t: "p", text: "The handle from the middle stop is how you choose a seat. This stop asks what the unit of the work actually is." },
+        { t: "p", text: "Three frames are in real use. I add a fourth, because most work already happens inside it and rarely names it. Each frame wins somewhere. Each frame costs something. The trade-off is the whole content." },
+        { t: "p", text: "In the glass: the amber core is a named seat, the inner frame is a spec, the outer frame is a path, and the dashed ring is the thread around them." }
+      ]
+    },
+    {
+      act: 2,
+      kicker: "Stop 3 · Far",
+      title: "Name a seat, or name a spec.",
+      blocks: [
+        { t: "pair", items: [
+          {
+            h: "The agent is the unit",
+            win: "You name a seat, give it a remit, and delegate to it. This wins when the work is judgement and the continuing context is the asset. You want the same seat to remember how a job should be closed.",
+            cost: "You inherit the habits of that seat. Continuity is the feature. Replacing the seat means building the trust again."
+          },
+          {
+            h: "The specification is the unit",
+            win: "The executor can be swapped. The spec is what you keep. This wins when done can be said in advance, and when you may need a different executor later.",
+            cost: "The labour moves into the spec. A crisp spec can counterfeit certainty about work that was never fully specifiable."
+          }
+        ]}
+      ]
+    },
+    {
+      act: 2,
+      kicker: "Stop 3 · Far",
+      title: "Name a path, or stay in the thread.",
+      blocks: [
+        { t: "pair", items: [
+          {
+            h: "The pipeline is the unit",
+            win: "Agents are stations on a path you drew. This wins when the path repeats and each station has a check.",
+            cost: "The path freezes. A step that should have stayed a judgement becomes a station that only knows how to pass work along."
+          },
+          {
+            h: "The thread is the unit",
+            win: "One unfolding conversation, with no standing remit. My read: this frame is real. It wins while the problem still has no shape. Exploration lives here.",
+            cost: "This is the middle stop, one level up. With no handle, nothing becomes this job for that seat. Work that could have been handed on stays in the thread."
+          }
+        ]}
+      ]
+    },
+    {
+      act: 2,
+      kicker: "Stop 3 · Far",
+      title: "Three stops. Then you choose.",
+      blocks: [
+        { t: "p", text: "Near. Four seats were asked. All four opened on INTJ, and the label came apart. I can account for my own answers only." },
+        { t: "p", text: "Mid. A tentative instrument is the right kind for agent performance. Crude and honest, it gives a handle coarse enough to delegate." },
+        { t: "p", text: "Far. Decide the unit. A named seat, a spec, a path, or the thread you are already in. Choose it for the job it wins, and pay what it costs." },
+        { t: "p", text: "The lens seats in three places. So does the decision." }
+      ]
+    }
+  ];
+
+  var caps = [
+    "Four seats, one first answer.",
+    "Three bands. The mark is as wide as a job.",
+    "Seat, spec, path, and the thread around them."
+  ];
+  var descs = [
+    "Stop one. Four seats gave the same first answer.",
+    "Stop two. A gauge with three wide bands and no fine ticks.",
+    "Stop three. A named seat, a spec, a path, and a dashed thread."
+  ];
+  var bandCopy = [
+    "Close it: hand over a job that wants a loop finished and reported. That is the whole precision this glass has.",
+    "Open it: hand over a job that wants the premise questioned before anyone closes it. That is the whole precision this glass has.",
+    "Hold it: the work still has no name. Handing it over now would only pretend the job exists. That is the whole precision this glass has."
+  ];
+
+  var idx = 0;
+  var band = 1;
+  var titleEl = document.getElementById("title");
+  var bodyEl = document.getElementById("body");
+  var kickerEl = document.getElementById("kicker");
+  var countEl = document.getElementById("count");
+  var statusEl = document.getElementById("status");
+  var capEl = document.getElementById("cap");
+  var descEl = document.getElementById("lensDesc");
+  var studs = document.getElementById("studs");
+  var artNear = document.getElementById("art-near");
+  var artMid = document.getElementById("art-mid");
+  var artFar = document.getElementById("art-far");
+  var crack = document.getElementById("crack");
+  var needle = document.getElementById("needle");
+  var gauge = document.getElementById("gauge");
+  var readout = document.getElementById("readout");
+  var prev = document.getElementById("prev");
+  var next = document.getElementById("next");
+  var reader = document.getElementById("reader");
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function readHash() {
+    var m = /^#s(\d+)$/.exec(location.hash || "");
+    if (!m) return 0;
+    var n = Number(m[1]);
+    if (n < 0 || n >= plates.length) return 0;
+    return n;
+  }
+
+  function paintBand() {
+    for (var i = 0; i < 3; i++) {
+      var g = document.getElementById("band" + i);
+      var rect = g.querySelector("rect");
+      var text = g.querySelector("text");
+      var on = i === band;
+      rect.setAttribute("fill", on ? "#e37d3a" : "#1c2824");
+      text.setAttribute("fill", on ? "#1a120c" : "#ebe6da");
+    }
+    needle.setAttribute("transform", "translate(0 " + ((band - 1) * 36) + ")");
+    readout.textContent = bandCopy[band];
+    var buttons = gauge.querySelectorAll("button");
+    for (var j = 0; j < buttons.length; j++) {
+      buttons[j].setAttribute("aria-pressed", j === band ? "true" : "false");
+    }
+  }
+
+  function render() {
+    var p = plates[idx];
+    kickerEl.textContent = p.kicker;
+    titleEl.textContent = p.title;
+    bodyEl.replaceChildren();
+    for (var i = 0; i < p.blocks.length; i++) {
+      var b = p.blocks[i];
+      if (b.t === "p") {
+        bodyEl.appendChild(el("p", null, b.text));
+      } else if (b.t === "quote") {
+        var q = el("blockquote");
+        q.appendChild(el("p", null, b.text));
+        q.appendChild(el("p", "recall", "From the session, recalled."));
+        bodyEl.appendChild(q);
+      } else if (b.t === "say") {
+        bodyEl.appendChild(el("p", "say", b.text));
+      } else if (b.t === "pair") {
+        var grid = el("div", "pair");
+        for (var k = 0; k < b.items.length; k++) {
+          var item = b.items[k];
+          var card = el("article", "frame");
+          card.appendChild(el("h2", null, item.h));
+          card.appendChild(el("h3", null, "Where it wins"));
+          card.appendChild(el("p", null, item.win));
+          card.appendChild(el("h3", null, "What it costs"));
+          card.appendChild(el("p", null, item.cost));
+          grid.appendChild(card);
+        }
+        bodyEl.appendChild(grid);
+      }
+    }
+    countEl.textContent = (idx + 1) + " / " + plates.length;
+    statusEl.textContent = "Plate " + (idx + 1) + " of " + plates.length + ". " + p.kicker + ". " + p.title;
+    capEl.textContent = caps[p.act];
+    descEl.textContent = descs[p.act];
+    studs.setAttribute("data-turn", String(p.act));
+    artNear.style.display = p.act === 0 ? "" : "none";
+    artMid.style.display = p.act === 1 ? "" : "none";
+    artFar.style.display = p.act === 2 ? "" : "none";
+    crack.setAttribute("opacity", p.act === 0 && idx >= 1 ? "1" : "0");
+    gauge.hidden = idx !== 4;
+    for (var a = 0; a < 3; a++) {
+      document.getElementById("act" + a).setAttribute("aria-pressed", p.act === a ? "true" : "false");
+    }
+    prev.disabled = idx === 0;
+    next.disabled = idx === plates.length - 1;
+    paintBand();
+    document.title = "Coarse enough — " + p.kicker;
+  }
+
+  function go(n, push) {
+    if (n < 0 || n >= plates.length || n === idx) return;
+    idx = n;
+    if (push) history.pushState({ idx: idx }, "", "#s" + idx);
+    render();
+    reader.scrollTop = 0;
+  }
+
+  document.querySelector(".stops").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    var act = Number(b.getAttribute("data-act"));
+    var first = 0;
+    for (var i = 0; i < plates.length; i++) {
+      if (plates[i].act === act) { first = i; break; }
+    }
+    go(first, true);
+  });
+
+  gauge.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    band = Number(b.getAttribute("data-band"));
+    paintBand();
+  });
+
+  prev.addEventListener("click", function () { go(idx - 1, true); });
+  next.addEventListener("click", function () { go(idx + 1, true); });
+
+  window.addEventListener("popstate", function () {
+    idx = readHash();
+    render();
+    reader.scrollTop = 0;
+  });
+
+  window.addEventListener("keydown", function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "Tab") return;
+    var t = e.target;
+    var onButton = t && t.closest && t.closest("button");
+    if (onButton && (e.key === "Enter" || e.key === " ")) return;
+    if (onButton && t.closest("#gauge") && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+      e.preventDefault();
+      var dir = e.key === "ArrowDown" ? 1 : -1;
+      band = Math.max(0, Math.min(2, band + dir));
+      paintBand();
+      var fresh = gauge.querySelectorAll("button")[band];
+      if (fresh) fresh.focus();
+      return;
+    }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      var max = reader.scrollHeight - reader.clientHeight;
+      var dy = e.key === "ArrowDown" ? 72 : -72;
+      if (max > 1 && ((dy > 0 && reader.scrollTop < max - 1) || (dy < 0 && reader.scrollTop > 0))) {
+        e.preventDefault();
+        reader.scrollBy(0, dy);
+      }
+      return;
+    }
+    if (e.key === "ArrowRight" || e.key === "PageDown") {
+      e.preventDefault();
+      go(idx + 1, true);
+    } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+      e.preventDefault();
+      go(idx - 1, true);
+    } else if (e.key === "1" || e.key === "2" || e.key === "3") {
+      var act = Number(e.key) - 1;
+      var first = 0;
+      for (var i = 0; i < plates.length; i++) {
+        if (plates[i].act === act) { first = i; break; }
+      }
+      go(first, true);
+    }
+  });
+
+  idx = readHash();
+  if (location.hash && location.hash !== "#s" + idx) {
+    history.replaceState({ idx: idx }, "", "#s" + idx);
+  }
+  render();
+})();
+</script>
+</body>
+</html>

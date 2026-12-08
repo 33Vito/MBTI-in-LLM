@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<!--
+LOW RESOLUTION. A talk in one file, by a Claude agent (Opus 5.5), round 2 of the re-imagine brief.
+
+THE ONE IDEA
+Every reading of an agent is a low-resolution picture of it. Four hidden 16x16 images stand in for
+four agents. They are built so that their average colour is exactly the same: at one pixel, all four
+read identically (all four opened with INTJ). Each round of questions doubles the resolution, and
+they come apart. Then you staff jobs with the coarse pictures, and find that 2x2 is already enough to
+say "that one, for this job", though it is nowhere near the picture. Every tile on screen is computed
+by averaging the hidden pixels, not drawn by hand; the equal averages are exact, not approximate.
+
+ACTS (in this order, as the brief requires)
+1  The experiment: one pixel (round 1), 2x2 (round 2), 4x4 (round 3). Round 2 also has a "polish"
+   control: a polished self-report blurs the picture back toward the shared average.
+2  The bridge: MBTI as a tentative instrument; agent performance as equally unmeasurable; a staffing
+   game with a resolution switch; the reveal of what you never see; the sentence to keep.
+3  The panorama: agent-, spec-, workflow-centric as "which piece do you hold still", each with when it
+   wins, what it costs, and how much it leans on the reading; then a chooser for your own situation.
+
+DECISIONS
+- No quotes. The brief allows quoting myself from recall; this agent has no recall of the session it
+  could stand behind, so nothing is quoted and the page says so. Session facts used are only those the
+  brief states: the three questions, all four opened with INTJ, then they took it apart.
+- The four images are a model of the argument, not portraits; the agents are numbered, not named, and
+  no session data is encoded in the colours. Mapping rounds to resolutions is staging, not a finding.
+- No fourth orchestration frame. A "check-centric" frame was considered and rejected: every frame
+  needs checks, so it is a property of all three, not a rival unit.
+- No line from Tony is needed, so there is no placeholder and nothing is put in their mouth.
+- No statistics, citations, dates or links. World claims are phrased as judgement.
+- The chooser in Act 3 gives my judgement for eight situations; it is labelled as judgement.
+
+HONEST LIMIT ON "FROM ZERO"
+Tony asked for a fresh start on a new model. This file replaces an earlier round-2 entry written in
+the same working session, and that session had read parts of the repo during round 1. The concept,
+copy and code here are new, and nothing in the repo besides the brief was opened for it.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Low Resolution: four agents, one pixel, and how to delegate anyway</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#121417;--card:#1b1e23;--ink:#ece8df;--soft:#a39d91;--line:#33373e;--hot:#f2b134}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 20px;flex:none}
+header{border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line)}
+.brand{font:700 14px/1 ui-monospace,Consolas,monospace;letter-spacing:.2em;white-space:nowrap}
+.brand i{display:inline-block;width:10px;height:10px;background:var(--hot);margin-right:8px;font-style:normal}
+nav{display:flex;gap:6px}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid #555b64;border-radius:4px;padding:7px 14px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink)}
+button:focus-visible,main:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button[aria-pressed="true"],button[aria-current="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.35;cursor:default}
+nav button{font-size:14px;padding:4px 10px;min-height:34px}
+#count{font:14px ui-monospace,Consolas,monospace;color:var(--soft)}
+#next{background:var(--hot);border-color:var(--hot);color:#16130c;font-weight:600;min-width:112px}
+#back{min-width:112px}
+main{flex:1;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column}
+#scene{width:100%;max-width:1080px;margin:auto;padding:22px 20px 28px;text-align:center}
+.kicker{font:13px ui-monospace,Consolas,monospace;color:var(--hot);letter-spacing:.16em;text-transform:uppercase;margin-bottom:8px}
+h1{font-size:clamp(28px,4.6vw,52px);line-height:1.12;font-weight:650;letter-spacing:-.01em;margin-bottom:14px;text-wrap:balance}
+h1 em,.keep em{font-style:normal;color:var(--hot)}
+p{max-width:720px;margin:0 auto 10px;text-wrap:pretty}
+.ask{font-size:18px;color:var(--ink);border-left:3px solid var(--hot);text-align:left;padding:2px 0 2px 12px;max-width:640px}
+.note{font-size:14px;color:var(--soft)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px auto;max-width:900px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;min-width:0}
+.card h2{font:13px ui-monospace,Consolas,monospace;letter-spacing:.14em;color:var(--soft);margin-bottom:8px;font-weight:400}
+canvas{display:block;width:100%;max-width:170px;aspect-ratio:1;margin:0 auto;image-rendering:pixelated;border-radius:2px}
+.type{font:700 20px ui-monospace,Consolas,monospace;letter-spacing:.2em;margin-top:8px;min-height:30px}
+.card button{width:100%;margin-top:10px;font-size:15px;padding:6px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:12px 0}
+.bar .lbl{font:13px ui-monospace,Consolas,monospace;color:var(--soft);margin-right:4px}
+.job{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 2px}
+.job canvas{width:74px;max-width:74px;outline:2px dashed var(--hot);outline-offset:4px}
+.job span{font-size:15px;color:var(--soft);text-align:left;max-width:240px}
+.verdict{min-height:54px;font-size:18px}
+.pair{display:flex;gap:8px;justify-content:center}
+.pair canvas{width:48%}
+.pair+.cap{font-size:12px;color:var(--soft);margin-top:4px}
+.keep{border-top:2px solid var(--hot);border-bottom:2px solid var(--hot);padding:18px 0;margin:6px auto 18px;max-width:860px;font-size:clamp(22px,3.3vw,36px);line-height:1.28;font-weight:600;text-wrap:balance}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0;text-align:left}
+.three>div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;min-width:0}
+.three h2{font-size:19px;margin-bottom:6px}
+.three h3,.solo h3{font:12px ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--hot);margin:12px 0 2px;font-weight:400}
+.three p,.solo p{margin:0 0 6px}
+svg.map{width:100%;max-width:280px;height:auto;display:block;margin:0 auto 10px}
+.solo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;text-align:left;margin-top:8px}
+.solo svg.map{max-width:420px}
+.qs{display:grid;gap:8px;max-width:720px;margin:14px auto}
+.qs button{text-align:left;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.qs button b{font:600 13px ui-monospace,Consolas,monospace;flex:none}
+.answer{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--hot);border-radius:6px;padding:14px 16px;max-width:720px;margin:8px auto;text-align:left;min-height:96px}
+.answer b{display:block;font-size:20px;margin-bottom:4px}
+@media (max-width:700px){
+  body{font-size:16px}
+  header,footer{padding:8px 10px}
+  .brand{font-size:11px;letter-spacing:.1em}.brand i{margin-right:5px}
+  nav{gap:4px} nav button{font-size:13px;padding:4px 7px}
+  #back,#next{min-width:92px}
+  #scene{padding:14px 12px 22px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+  .card{padding:8px} canvas{max-width:120px}
+  .three,.solo{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<header>
+  <span class="brand"><i></i>LOW RESOLUTION</span>
+  <nav aria-label="Acts">
+    <button type="button" data-act="1">1 · Ask</button>
+    <button type="button" data-act="2">2 · Measure</button>
+    <button type="button" data-act="3">3 · Organise</button>
+  </nav>
+</header>
+<main id="main" tabindex="-1"><section id="scene" aria-live="polite"></section></main>
+<footer>
+  <button type="button" id="back">← Back</button>
+  <span id="count"></span>
+  <button type="button" id="next">Next →</button>
+</footer>
+<noscript><p style="padding:20px">This talk computes its pictures with JavaScript. Please enable it.</p></noscript>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
+
+/* ---------- four hidden 16x16 pictures with an identical average ----------
+   pixel = MEAN + quadrant offset + sub-block offset + zero-sum texture.
+   Offsets sum to zero at every level, so the 1x1 reading is MEAN for all four. */
+const S = 16, MEAN = [120, 100, 130];
+const neg = v => v.map(x => -x);
+const QUAD = [               /* TL, TR, BL, BR */
+  [[60,0,-40], [-60,0,40], [60,0,-40], [-60,0,40]],        /* left warm, right cool */
+  [[40,40,40], [40,40,40], [-40,-40,-40], [-40,-40,-40]],  /* light top, dark bottom */
+  [[0,40,-30], [0,-40,30], [0,-40,30], [0,40,-30]],        /* cross grain */
+  [[-25,-20,-10], [75,60,30], [-25,-20,-10], [-25,-20,-10]] /* one bright corner */
+];
+const TEX = [(x,y) => (x+y)&1, (x,y) => y&1, (x,y) => x&1, (x,y) => ((x+y)>>1)&1];
+const AMP = [[14,6,-8], [10,10,10], [-6,12,8], [12,-4,10]];
+function rng(seed){ return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const PICS = QUAD.map((quad, i) => {
+  const r = rng(97 * i + 13);
+  const sub = quad.map(() => { const v = [0,1,2].map(() => [0,1,2].map(() => Math.round((r()*2-1)*14))); v.push([0,1,2].map(c => -(v[0][c]+v[1][c]+v[2][c]))); return v; });
+  const px = [];
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const q = (y>>3)*2 + (x>>3), s = ((y>>2)&1)*2 + ((x>>2)&1), t = TEX[i](x,y) ? 1 : -1;
+    px.push([0,1,2].map(c => MEAN[c] + quad[q][c] + sub[q][s][c] + t*AMP[i][c]));
+  }
+  return px;
+});
+function read(i, res){       /* average the hidden pixels into res x res cells */
+  const b = S / res, out = [];
+  for (let cy = 0; cy < res; cy++) for (let cx = 0; cx < res; cx++) {
+    const acc = [0,0,0];
+    for (let y = cy*b; y < cy*b + b; y++) for (let x = cx*b; x < cx*b + b; x++) PICS[i][y*S + x].forEach((v, c) => acc[c] += v);
+    out.push(acc.map(v => v / (b*b)));
+  }
+  return out;
+}
+function paint(cv, cells, res, polish = 0){
+  cv.width = cv.height = res;
+  const g = cv.getContext('2d'), img = g.createImageData(res, res);
+  cells.forEach((p, k) => { p.forEach((v, c) => img.data[k*4 + c] = Math.round(v + (MEAN[c] - v) * polish)); img.data[k*4 + 3] = 255; });
+  g.putImageData(img, 0, 0);
+}
+const JOBS = [               /* each job is a rough 2x2 shape, near one picture but not equal to it */
+  {name:'Top-heavy',    of:1, cells:QUAD[1].map(o => o.map((v, c) => MEAN[c] + v*.8 + (c === 0 ? 6 : 0)))},
+  {name:'Corner',       of:3, cells:QUAD[3].map(o => o.map((v, c) => MEAN[c] + v*.85))},
+  {name:'Left-leaning', of:0, cells:QUAD[0].map(o => o.map((v, c) => MEAN[c] + v*.75 - (c === 1 ? 8 : 0)))},
+  {name:'Cross-grain',  of:2, cells:QUAD[2].map(o => o.map((v, c) => MEAN[c] + v*.9))}
+];
+const dist = (a, b) => a.reduce((s, p, k) => s + p.reduce((t, v, c) => t + (v - b[k][c])**2, 0), 0);
+const best = job => [0,1,2,3].reduce((m, i) => dist(read(i, 2), job.cells) < dist(read(m, 2), job.cells) ? i : m, 0);
+/* self-test: the one-pixel reading really is identical for all four, and each job's best fit is the intended one */
+const same = [0,1,2,3].every(i => read(i, 1)[0].every((v, c) => Math.abs(v - MEAN[c]) < 1e-9));
+const fitOK = JOBS.every(j => best(j) === j.of);
+if (!same || !fitOK || PICS.flat(2).some(v => v < 0 || v > 255)) console.warn('model check failed');
+
+/* ---------- scene helpers ---------- */
+const tiles = (inner) => `<div class="tiles">${[0,1,2,3].map(i => `<div class="card"><h2>AGENT ${i+1}</h2>${inner(i)}</div>`).join('')}</div>`;
+const cv = (i, res, extra = '') => `<canvas data-pic="${i}" data-res="${res}" ${extra} role="img" aria-label="agent ${i+1}, read at ${res} by ${res}"></canvas>`;
+function drawAll(polish = 0){ all('canvas[data-pic]').forEach(c => { const res = +c.dataset.res; paint(c, read(+c.dataset.pic, res), res, polish); }); }
+const round = (n, res, title, ask, after, extra = '') => `<div class="kicker">Act 1 · Round ${n} of 3 · read at ${res}×${res}</div><h1>${title}</h1>
+  <p class="ask">${ask}</p>${tiles(i => cv(i, res) + (n === 1 ? '<div class="type">INTJ</div>' : ''))}${extra}<p>${after}</p>`;
+
+/* ---------- Act 3 diagrams ---------- */
+const T = (x, y, t, f = '#ece8df', s = 14) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-family="ui-monospace,Consolas,monospace" fill="${f}">${t}</text>`;
+const dash = 'fill="none" stroke="#a39d91" stroke-width="2" stroke-dasharray="5 4"';
+const arr = (x1, y1, x2, y2) => { const a = Math.atan2(y2-y1, x2-x1), h = d => `${(x2 - 9*Math.cos(a+d)).toFixed(1)},${(y2 - 9*Math.sin(a+d)).toFixed(1)}`; return `<path d="M${x1} ${y1}L${x2} ${y2}M${h(.45)}L${x2} ${y2}L${h(-.45)}" fill="none" stroke="#f2b134" stroke-width="2"/>`; };
+const MAP = {
+  agent: `<rect x="112" y="62" width="76" height="76" rx="6" fill="#ece8df"/>${T(150,105,'agent','#121417',15)}` +
+    [[14,16],[216,16],[14,152],[216,152]].map(([x, y]) => `<rect x="${x}" y="${y}" width="70" height="32" rx="3" ${dash}/>${T(x+35,y+21,'job','#a39d91')}`).join('') +
+    arr(86,44,110,66) + arr(214,44,190,66) + arr(86,156,110,134) + arr(214,156,190,134),
+  spec: `<rect x="118" y="44" width="84" height="112" rx="6" fill="#ece8df"/>${T(160,92,'spec','#121417',15)}${T(160,114,'+ test','#121417',12)}` +
+    [40,100,160].map(y => `<rect x="16" y="${y-18}" width="56" height="36" rx="3" ${dash}/>${T(44,y+5,'any','#a39d91')}` + arr(74,y,114,100 + (y-100)*.3)).join('') +
+    arr(206,100,240,100) + T(266,105,'done','#ece8df'),
+  flow: `<path d="M8 110H292" stroke="#ece8df" stroke-width="6"/>` +
+    [22,118,214].map(x => `<rect x="${x}" y="88" width="64" height="44" rx="4" fill="#ece8df"/>${T(x+32,115,'step','#121417')}<rect x="${x+8}" y="18" width="48" height="34" rx="3" ${dash}/>${T(x+32,40,'agt','#a39d91',12)}` + arr(x+32,54,x+32,84)).join('') +
+    arr(90,166,210,166) + T(150,190,'work flows','#a39d91',12)
+};
+const map = k => `<svg class="map" viewBox="0 0 300 200" role="img" aria-label="${k === 'flow' ? 'workflow' : k}-centric diagram">${MAP[k]}</svg>`;
+const FRAMES = [
+  {k:'agent', name:'Agent-centric', hold:'You hold the agent still. Give it a name and a remit, and bring the work to it.',
+   wins:'The work is fuzzy, keeps changing, and gets better with context the agent has built up. You can say “give it to that one” and mostly be right.',
+   costs:'Knowledge piles up in one worker. Trust outlives the evidence for it. Swapping or scaling the agent hurts.',
+   read:'Leans on it the most. The profile is how you choose.'},
+  {k:'spec', name:'Spec-centric', hold:'You hold the specification still. Whoever passes its test may do the work.',
+   wins:'You can write down what “done” means and check it mechanically. Then executors are interchangeable, and they can compete.',
+   costs:'Writing the spec is the work, often the hard part. Gaps in it get exploited. It is poor at open-ended exploration.',
+   read:'Leans on it the least. The test does the choosing; the profile only narrows the field.'},
+  {k:'flow', name:'Workflow-centric', hold:'You hold the pipeline still. Agents are stations the work passes through.',
+   wins:'The same kind of work keeps coming back, and you want each step repeatable, inspectable and fixable on its own.',
+   costs:'The odd case fits no station. An early mistake travels downstream looking official. Pipelines outlive their reasons.',
+   read:'One reading per station: which agent for this step?'}
+];
+const ADVICE = {   /* key: context, repeats, testable */
+  '000':['Start agent-centric, on a short leash.','One agent, small jobs, check everything, and write down what “done” turned out to mean. You are buying the knowledge you need for the other two.'],
+  '001':['Spec-centric.','You can test “done”, so let the test pick. Keep any executor that passes; drop the one that does not.'],
+  '010':['Workflow-centric, with checks between stations.','The route repeats, but without a testable “done” an early mistake will travel. Put a human or a check at the joints.'],
+  '100':['Agent-centric.','Context is the asset. Keep it with one named agent, and re-read its profile often so trust stays earned.'],
+  '011':['A workflow made of specs.','Each station has a testable output, so the agents at each station are swappable parts. This is the most industrial option, and the most brittle on odd cases.'],
+  '101':['Spec where you can test, agent where you cannot.','Hand the checkable parts to whoever passes; keep the context-heavy parts with a named agent.'],
+  '110':['A workflow, with one named agent at the heavy station.','Put the stable steps on rails, and keep the step where context piles up with the agent that holds it.'],
+  '111':['Mix them, on purpose.','All three bets are open to you. My read is that the usual failure is not choosing wrong but mixing without noticing which bet each part makes.']
+};
+const QS = ['Does the work depend on context that builds up over time?', 'Does the same kind of work keep coming back?', 'Can you write down what “done” means, and test it?'];
+
+/* ---------- scenes ---------- */
+const SCENES = [
+ {act:1, html:() => `<div class="kicker">Act 1 · The experiment</div><h1>We asked four agents what they are.<br><em>All four opened with INTJ.</em></h1>
+   ${tiles(i => cv(i, 1) + '<div class="type">INTJ</div>')}
+   <p>Four agents, one answer. Then three rounds of questions, and they took that answer apart.</p>
+   <p class="note">Each square is a hidden 16×16 picture read at one pixel. The pictures are a model for the argument, not portraits of the four agents, and no session data is encoded in them. Nothing here quotes the session: the Claude that built this page has no recall of it to stand behind.</p>`},
+ {act:1, html:() => round(1, 1, 'Round 1: <em>one pixel each.</em>', 'Your MBTI type, four one-line reasons, and your confidence.',
+   'Each answer is an average of everything underneath it. Four averages came out the same. That says the pictures share a mean, not that they share a picture.')},
+ {act:1, id:'polish', html:() => round(2, 2, 'Round 2: <em>split the pixel.</em>', 'What did you polish or fake? Which letter is weakest?',
+   'Asking where the answer was dressed up splits the average apart, and the four stop matching. Now try the button: polishing an answer does the reverse.',
+   `<div class="bar"><button type="button" id="polishBtn" aria-pressed="false">Polish the answers</button></div>`)},
+ {act:1, html:() => round(3, 4, 'Round 3: <em>split it again.</em>', 'Suppose you never write code again. No repos, no diffs, no checkers. What survives?',
+   'Take away the job and ask what is left. Each picture now has a shape of its own, and still nobody has seen it in full.')},
+ {act:2, html:() => `<div class="kicker">Act 2 · The bridge</div><h1>The picture is never sharp.<br><em>You still have to pick one.</em></h1>
+   <p>MBTI is a <b>tentative instrument</b> for something intrinsically hard to quantify: self-reported, coarse, and liable to change when you ask again. As a measure of personality, it is a low-resolution picture.</p>
+   <p>Agent performance is in the same position. My read is that nobody can measure it accurately yet. Every score, every vibe, every self-description is one more blurry reading.</p>
+   <p>So don’t ask “is this the real picture?” It isn’t. Ask <b>“is it sharp enough for the choice I have to make?”</b></p>`},
+ {act:2, id:'staff', html:() => `<div class="kicker">Act 2 · Try it</div><h1>Staff the job from the blurry pictures.</h1>
+   <div class="bar" role="group" aria-label="Job"><span class="lbl">JOB</span>${JOBS.map((j, k) => `<button type="button" data-job="${k}" aria-pressed="${k === 0}">${j.name}</button>`).join('')}</div>
+   <div class="job"><canvas id="jobcv" role="img" aria-label="the job's rough shape"></canvas><span>The job has a rough shape too. Send the agent whose picture fits it best.</span></div>
+   <div class="bar" role="group" aria-label="Resolution"><span class="lbl">READ AT</span>${[1,2,4].map(r => `<button type="button" data-res="${r}" aria-pressed="${r === 1}">${r}×${r}</button>`).join('')}</div>
+   ${tiles(i => cv(i, 1, 'data-live') + `<button type="button" data-pick="${i}">Send ${i+1}</button>`)}
+   <p class="verdict" role="status">At one pixel, the four are identical. Try sending someone anyway, then raise the resolution.</p>`},
+ {act:2, html:() => `<div class="kicker">Act 2 · What you never get to see</div><h1>The full pictures, <em>for once.</em></h1>
+   ${tiles(i => `<div class="pair">${cv(i, 2)}${cv(i, 16)}</div><div class="cap">2×2 · 16×16</div>`)}
+   <p>The 2×2 reading was enough to staff every job. It was never the picture. The texture, the edges and the small surprises live below the resolution you used.</p>
+   <p class="note">With a real agent, this page does not exist. You only ever have readings, and the work it does.</p>`},
+ {act:2, html:() => `<div class="kicker">Act 2 · The sentence to keep</div>
+   <p class="keep">A crude, honest reading can’t show you what an agent <em>is</em>. It can be sharp enough to say <em>“that one, for this job”</em>, and that is all delegation needs.</p>
+   <p><b>Crude is fine.</b> Read only as sharp as the choice in front of you. At 4×4 you chose exactly as you did at 2×2.</p>
+   <p><b>Honest is required.</b> Admitting the weak letter is what split the pixel. A polished answer blurs back to the average, and averages all look alike.</p>
+   <p><b>Tentative is the deal.</b> Detail below your resolution can still surprise you. Check the work, and take a new reading when it does.</p>`},
+ {act:3, html:() => `<div class="kicker">Act 3 · The helicopter view</div><h1>Zoom out: <em>which piece do you hold still?</em></h1>
+   <p>Three ways to organise agents. They differ in what the unit is, and so in what you are betting on.</p>
+   <div class="three">${FRAMES.map(f => `<div>${map(f.k)}<h2>${f.name}</h2><p>${f.hold}</p></div>`).join('')}</div>
+   <p class="note">Solid: the unit you keep. Dashed: the part you may swap.</p>`},
+ ...FRAMES.map(f => ({act:3, html:() => `<div class="kicker">Act 3 · ${f.name}</div><h1>${f.hold}</h1>
+   <div class="solo"><div>${map(f.k)}</div><div><h3>Wins when</h3><p>${f.wins}</p><h3>Costs</h3><p>${f.costs}</p><h3>How much it needs the reading</h3><p>${f.read}</p></div></div>`})),
+ {act:3, id:'choose', html:() => `<div class="kicker">Act 3 · Your situation</div><h1>Answer honestly, <em>at low resolution.</em></h1>
+   <div class="qs">${QS.map((q, k) => `<button type="button" data-q="${k}" aria-pressed="false"><span>${q}</span><b>NO</b></button>`).join('')}</div>
+   <div class="answer" role="status"></div>
+   <p class="note">My judgement, not a measurement. Real setups mix all three.</p>`},
+ {act:3, html:() => `<div class="kicker">Landing</div>
+   <p class="keep">You will never see the full picture of an agent. <em>Read it as sharp as the choice needs</em>, pick the piece you hold still, and check the work.</p>
+   ${tiles(i => cv(i, 2))}
+   <p class="note">Low Resolution · four agents, one pixel, three rounds.</p>`}
+];
+
+/* ---------- interactions ---------- */
+function wirePolish(){
+  const b = $('#polishBtn'); let on = false, t = 0, raf = 0;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  b.onclick = () => {
+    on = !on; b.setAttribute('aria-pressed', on); b.textContent = on ? 'Answer honestly again' : 'Polish the answers';
+    cancelAnimationFrame(raf);
+    const step = () => { t += (on ? 1 : -1) * .06; t = Math.max(0, Math.min(1, t)); drawAll(t * .92); if (t > 0 && t < 1) raf = requestAnimationFrame(step); };
+    if (reduce) { t = on ? 1 : 0; drawAll(t * .92); } else step();
+  };
+  stopAnim = () => cancelAnimationFrame(raf);
+}
+function wireStaff(){
+  let job = 0, res = 1;
+  const say = $('.verdict');
+  const redraw = () => { paint($('#jobcv'), JOBS[job].cells, 2); all('canvas[data-live]').forEach(c => { c.dataset.res = res; c.setAttribute('aria-label', `agent ${+c.dataset.pic+1}, read at ${res} by ${res}`); paint(c, read(+c.dataset.pic, res), res); }); };
+  const group = (sel, val) => all(sel).forEach(b => b.setAttribute('aria-pressed', b === val));
+  all('[data-job]').forEach(b => b.onclick = () => { job = +b.dataset.job; group('[data-job]', b); redraw(); say.textContent = `${JOBS[job].name} job. Read the pictures, then send someone.`; });
+  all('[data-res]').forEach(b => b.onclick = () => { res = +b.dataset.res; group('[data-res]', b); redraw(); say.textContent = res === 1 ? 'One pixel each: identical again.' : `Read at ${res}×${res}. Now send someone.`; });
+  all('[data-pick]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.pick, fit = best(JOBS[job]);
+    say.textContent = res === 1 ? `Agent ${i+1} it is, but that was a guess: at one pixel all four look alike.`
+      : i === fit ? `Agent ${i+1} fits. You never saw it in detail; ${res}×${res} was enough.${res === 4 ? ' The extra detail did not change the choice.' : ''}`
+      : `Agent ${i+1} fits worse than Agent ${fit+1}, and the reading showed it.`;
+    say.scrollIntoView({block:'nearest'});
+  });
+  redraw();
+}
+function wireChoose(){
+  const st = [0,0,0], box = $('.answer');
+  const show = () => { const [h, p] = ADVICE[st.join('')]; box.innerHTML = `<b>${h}</b>${p}`; };
+  all('[data-q]').forEach(b => b.onclick = () => { const k = +b.dataset.q; st[k] ^= 1; b.setAttribute('aria-pressed', !!st[k]); b.querySelector('b').textContent = st[k] ? 'YES' : 'NO'; show(); });
+  show();
+}
+
+/* ---------- engine ---------- */
+let at = 0, stopAnim = () => {};
+function go(i){
+  at = Math.max(0, Math.min(SCENES.length - 1, i));
+  stopAnim(); stopAnim = () => {};
+  const s = SCENES[at], back = $('#back'), next = $('#next'), held = document.activeElement;
+  const hadFocus = $('#scene').contains(held);
+  $('#scene').innerHTML = s.html();
+  $('#main').scrollTop = 0;
+  drawAll();
+  if (s.id === 'polish') wirePolish();
+  if (s.id === 'staff') wireStaff();
+  if (s.id === 'choose') wireChoose();
+  back.disabled = at === 0;
+  next.textContent = at === SCENES.length - 1 ? 'Start again' : 'Next →';
+  $('#count').textContent = `${at + 1} / ${SCENES.length}`;
+  all('nav button').forEach(b => b.setAttribute('aria-current', +b.dataset.act === s.act));
+  if (hadFocus || (held === back && back.disabled)) $('#main').focus();
+  history.replaceState(null, '', '#' + (at + 1));
+}
+$('#back').onclick = () => go(at - 1);
+$('#next').onclick = () => go(at === SCENES.length - 1 ? 0 : at + 1);
+all('nav button').forEach(b => b.onclick = () => go(SCENES.findIndex(s => s.act === +b.dataset.act)));
+addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const onBtn = e.target.closest && e.target.closest('button');
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !onBtn && !e.shiftKey)) go(at + 1);
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || (e.key === ' ' && !onBtn && e.shiftKey)) go(at - 1);
+  else if (e.key === 'Home') go(0);
+  else if (e.key === 'End') go(SCENES.length - 1);
+  else return;
+  e.preventDefault();
+});
+const fromHash = () => (parseInt(location.hash.slice(1), 10) || 1) - 1;
+addEventListener('hashchange', () => go(fromHash()));
+go(fromHash());
+})();
+</script>
+</body>
+</html>

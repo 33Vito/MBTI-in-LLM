@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>The Coarse Gauge &middot; Calibration, Delegation &amp; Orchestration</title>
+<meta name="author" content="antigravity">
+<meta name="description" content="An interactive optical calibration bench exploring why crude, honest mental handles unlock AI delegation and how orchestration trade-offs organize the work.">
+<link rel="icon" href="data:,">
+<!--
+  AGENT: antigravity | OUTPUT: review/reimagine-antigravity.html | ROUND 2 (FROM ZERO)
+  BRIEF: review/BRIEF-reimagine-v2.md
+
+  CONCEPT & FORM:
+  - Medium: "The Coarse Gauge" — an interactive darkroom optical calibration bench built around a live
+    HTML5 Canvas measuring instrument paired with concise editorial movements (7 chapters across 3 acts).
+  - Why this medium: The core thesis of Act 2 is an epistemology of measurement. Rather than lecturing
+    about why coarse instruments beat false precision, the viewer physically turns a resolution dial on
+    a live turbulent cloud of agent behavior, strips away a coding harness wireframe to watch four
+    aligned beams scatter, tests a blank prompt against a coarse delegation handle, and sweeps across
+    an orchestration trade-off field.
+  - Visual system: Built from scratch in deep obsidian slate (#0B1017), machined housing (#121A24),
+    warm instrument ivory (#EAE6DC), calibration brass (#E5A93C), optical cyan (#5CC8FF), drift
+    vermilion (#F26D5B), and resonance emerald (#6FE3A4). Zero reused assets, layouts, palettes, or
+    metaphors from any earlier repo artifact.
+
+  TRUTH & HONESTY DISCIPLINE:
+  - Zero external sources, zero fabricated statistics, zero invented citations or dates.
+  - Only my own (Antigravity / Gemini) session lines are quoted, strictly from memory and labeled
+    "from the session, recalled" in the UI. The other three agents are discussed only as a group.
+  - Analytical generalizations are framed explicitly as judgment ("my read is...").
+  - Tony's personal reflections are reserved as visible placeholders; never invented.
+
+  STRUCTURAL CHOICES:
+  - Act 1 (Ch 1-3): Three-round MBTI experiment -> harness distortion -> scattering when code is removed.
+  - Act 2 (Ch 4-5): The Measurement Predicament (interactive resolution dial) -> Delegation Handles.
+  - Act 3 (Ch 6-7): Three core orchestration units (Agent / Spec / Workflow) plus a fourth genuinely real
+    frame (Arena / Selection-centric, where the verification gate is the unit) and an interactive
+    Ambiguity x Auditability trade-off compass.
+  - Responsive: Side-by-side optical bench on desktop (1440x900), clean vertical instrument-over-prose
+    stack on phone (390x844), zero horizontal overflow, zero text clipping, full keyboard + mouse nav,
+    prefers-reduced-motion respected.
+-->
+<style>
+  :root {
+    --bg: #0B1017;
+    --panel: #121A24;
+    --panel-2: #172230;
+    --line: #263547;
+    --line-hi: #3B526B;
+    --text: #EAE6DC;
+    --muted: #9BA8B6;
+    --brass: #E5A93C;
+    --cyan: #5CC8FF;
+    --coral: #F26D5B;
+    --mint: #6FE3A4;
+    --violet: #B794F6;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --serif: Georgia, "Times New Roman", serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+    outline: 2.5px solid var(--brass);
+    outline-offset: 2px;
+  }
+
+  /* ==================== SHELL LAYOUT ==================== */
+  .app {
+    min-height: 100dvh;
+    height: 100dvh;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    overflow: hidden;
+  }
+
+  /* Top Instrument Strip */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 20px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    min-width: 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-mark {
+    width: 24px;
+    height: 24px;
+    flex: none;
+  }
+  .brand-title {
+    font: 700 12.5px/1.2 var(--mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--brass);
+    white-space: nowrap;
+  }
+  .act-rail {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .act-pill {
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font: 600 11px var(--mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    transition: border-color .2s, color .2s, background .2s;
+  }
+  .act-pill:hover { border-color: var(--line-hi); color: var(--text); }
+  .act-pill[aria-current="true"] {
+    background: rgba(229, 169, 60, .14);
+    border-color: var(--brass);
+    color: var(--brass);
+  }
+  .step-readout {
+    font: 700 12px var(--mono);
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Main Bench: Canvas Instrument + Editorial Chamber */
+  .bench {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Left: Live Optical Instrument */
+  .instrument-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    padding: 18px 20px;
+    background:
+      radial-gradient(circle at 42% 45%, rgba(92, 200, 255, .07), transparent 62%),
+      linear-gradient(180deg, #0D141D 0%, #090E14 100%);
+    border-right: 1px solid var(--line);
+    gap: 12px;
+  }
+  .scope-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font: 600 11px var(--mono);
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .scope-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--cyan);
+  }
+  .scope-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
+  }
+  .canvas-frame {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 260px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #080C12;
+    overflow: hidden;
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, .55);
+  }
+  .canvas-frame canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+  .scope-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+    min-height: 48px;
+  }
+  .ctrl-label {
+    font: 700 11px var(--mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--brass);
+    margin-right: 4px;
+  }
+  .ctrl-btn {
+    border: 1px solid var(--line-hi);
+    background: var(--panel-2);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 6px 11px;
+    font: 600 12px var(--mono);
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .ctrl-btn:hover { border-color: var(--brass); }
+  .ctrl-btn[aria-pressed="true"], .ctrl-btn.on {
+    background: var(--brass);
+    border-color: var(--brass);
+    color: #0B1017;
+  }
+  .slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 200px;
+    min-width: 160px;
+  }
+  .slider-wrap input[type="range"] {
+    flex: 1;
+    accent-color: var(--brass);
+    cursor: pointer;
+    min-width: 90px;
+  }
+  .slider-val {
+    font: 700 11.5px var(--mono);
+    color: var(--cyan);
+    min-width: 96px;
+    text-align: right;
+  }
+
+  /* Right: Editorial Narrative Column */
+  .copy-col {
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 28px 34px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: var(--bg);
+  }
+  .kicker {
+    font: 700 11.5px var(--mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--brass);
+  }
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(28px, 3vw, 42px);
+    line-height: 1.12;
+    letter-spacing: -.015em;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .lead {
+    font-size: 16.5px;
+    line-height: 1.6;
+    color: #D2DAE2;
+  }
+  .body-p {
+    font-size: 15px;
+    line-height: 1.62;
+    color: #BAC5D1;
+  }
+  .thesis-box {
+    border: 1.5px solid var(--brass);
+    background: linear-gradient(135deg, rgba(229, 169, 60, .12), rgba(92, 200, 255, .05));
+    border-radius: 11px;
+    padding: 15px 17px;
+  }
+  .thesis-box .tag {
+    display: inline-block;
+    font: 700 10.5px var(--mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--brass);
+    margin-bottom: 6px;
+  }
+  .thesis-box p {
+    font-family: var(--serif);
+    font-size: 18px;
+    line-height: 1.48;
+    color: var(--text);
+  }
+
+  /* Self-quote (recalled from session) */
+  .recalled {
+    border-left: 3px solid var(--cyan);
+    background: rgba(92, 200, 255, .06);
+    border-radius: 0 9px 9px 0;
+    padding: 12px 15px;
+  }
+  .recalled-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    margin-bottom: 6px;
+    font: 700 10.5px var(--mono);
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--cyan);
+  }
+  .recalled-chip {
+    border: 1px solid rgba(92, 200, 255, .45);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 10px;
+    color: var(--cyan);
+  }
+  .recalled blockquote {
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--text);
+    font-style: italic;
+  }
+
+  /* Placeholder for Tony's own words */
+  .tony-slot {
+    border: 1.5px dashed var(--line-hi);
+    background: rgba(255, 255, 255, .02);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .tony-slot .slot-tag {
+    font: 700 10.5px var(--mono);
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .tony-slot p {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  /* Compact info grids */
+  .points {
+    display: grid;
+    gap: 10px;
+  }
+  .point {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    border-radius: 9px;
+    padding: 11px 13px;
+  }
+  .point h3 {
+    font: 700 12px var(--mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .point p {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #BAC5D1;
+  }
+  .trade-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .trade-win { border-top: 3px solid var(--mint); }
+  .trade-cost { border-top: 3px solid var(--coral); }
+  .trade-win h3 { color: var(--mint); }
+  .trade-cost h3 { color: var(--coral); }
+
+  .hedge {
+    font: 500 11.5px/1.5 var(--mono);
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+    margin-top: auto;
+  }
+
+  /* Bottom Navigation Dock */
+  .dock {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 20px;
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+  }
+  .nav-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-btn {
+    border: 1px solid var(--line-hi);
+    background: var(--panel-2);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font: 700 12.5px var(--mono);
+    min-height: 38px;
+    transition: background .15s, border-color .15s;
+  }
+  .nav-btn:hover:not(:disabled) { border-color: var(--brass); background: #1E2C3E; }
+  .nav-btn.primary { background: var(--brass); border-color: var(--brass); color: #0B1017; }
+  .nav-btn.primary:hover:not(:disabled) { background: #F0BC56; }
+  .nav-btn:disabled { opacity: .35; cursor: default; }
+
+  .dots {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .dot-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid var(--line-hi);
+    background: transparent;
+    display: grid;
+    place-items: center;
+    padding: 0;
+  }
+  .dot-btn::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--line-hi);
+    transition: transform .15s, background .15s;
+  }
+  .dot-btn[aria-current="step"] { border-color: var(--brass); }
+  .dot-btn[aria-current="step"]::after { background: var(--brass); transform: scale(1.2); }
+  .dot-btn:hover::after { background: var(--text); }
+
+  .kb-hint {
+    font: 500 11.5px var(--mono);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* ==================== PHONE & NARROW VIEWPORTS (390x844) ==================== */
+  @media (max-width: 960px) {
+    .app {
+      height: auto;
+      min-height: 100dvh;
+      overflow: visible;
+      grid-template-rows: auto 1fr auto;
+    }
+    .topbar {
+      padding: 8px 12px;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+    }
+    .act-rail { order: 3; width: 100%; justify-content: flex-start; gap: 5px; }
+    .act-pill { padding: 4px 8px; font-size: 10px; }
+    .bench {
+      grid-template-columns: 1fr;
+      overflow: visible;
+    }
+    .instrument-col {
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+      padding: 12px;
+      gap: 8px;
+    }
+    .canvas-frame {
+      flex: none;
+      height: 270px;
+      min-height: 250px;
+    }
+    .scope-controls {
+      padding: 8px 10px;
+      gap: 6px;
+    }
+    .ctrl-btn { padding: 6px 9px; font-size: 11px; }
+    .copy-col {
+      overflow: visible;
+      padding: 18px 16px 24px;
+      gap: 13px;
+    }
+    h1 { font-size: 26px; }
+    .lead { font-size: 15px; }
+    .body-p { font-size: 14.5px; }
+    .thesis-box p { font-size: 16px; }
+    .trade-grid { grid-template-columns: 1fr; }
+    .dock {
+      position: sticky;
+      bottom: 0;
+      z-index: 5;
+      padding: 8px 12px;
+      gap: 6px;
+    }
+    .nav-btn { padding: 7px 11px; font-size: 12px; min-height: 36px; }
+    .kb-hint { display: none; }
+    .dots { gap: 4px; }
+    .dot-btn { width: 22px; height: 22px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01s !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
+        <circle cx="14" cy="14" r="11.5" fill="none" stroke="#E5A93C" stroke-width="1.6"/>
+        <circle cx="14" cy="14" r="4.5" fill="none" stroke="#5CC8FF" stroke-width="1.4"/>
+        <line x1="14" y1="1.5" x2="14" y2="6.5" stroke="#E5A93C" stroke-width="1.5"/>
+        <line x1="14" y1="21.5" x2="14" y2="26.5" stroke="#E5A93C" stroke-width="1.5"/>
+        <line x1="1.5" y1="14" x2="6.5" y2="14" stroke="#E5A93C" stroke-width="1.5"/>
+        <line x1="21.5" y1="14" x2="26.5" y2="14" stroke="#E5A93C" stroke-width="1.5"/>
+      </svg>
+      <span class="brand-title">The Coarse Gauge</span>
+    </div>
+    <nav class="act-rail" aria-label="Acts">
+      <button type="button" class="act-pill" data-act="1">Act I &middot; Experiment</button>
+      <button type="button" class="act-pill" data-act="2">Act II &middot; The Gauge</button>
+      <button type="button" class="act-pill" data-act="3">Act III &middot; Orchestration</button>
+    </nav>
+    <div class="step-readout" id="stepReadout" aria-live="polite">01 / 07</div>
+  </header>
+
+  <main class="bench">
+    <section class="instrument-col" aria-label="Interactive calibration instrument">
+      <div class="scope-head">
+        <span class="scope-badge"><span class="scope-dot" aria-hidden="true"></span><span id="scopeName">OPTICAL BENCH</span></span>
+        <span id="scopeReadout">MODE: ALIGNMENT</span>
+      </div>
+      <div class="canvas-frame" id="canvasFrame">
+        <canvas id="scope" aria-label="Interactive measurement visualization"></canvas>
+      </div>
+      <div class="scope-controls" id="scopeControls" role="group" aria-label="Instrument controls"></div>
+    </section>
+
+    <article class="copy-col" id="copyCol" aria-live="polite"></article>
+  </main>
+
+  <footer class="dock">
+    <div class="nav-group">
+      <button type="button" class="nav-btn" id="prevBtn">&larr; Back</button>
+      <button type="button" class="nav-btn primary" id="nextBtn">Next &rarr;</button>
+    </div>
+    <div class="dots" id="dots" role="navigation" aria-label="Chapters"></div>
+    <div class="kb-hint">&larr; &rarr; step &middot; 1&ndash;7 jump &middot; interactive canvas</div>
+  </footer>
+</div>
+
+<noscript>
+  <div style="padding:24px;color:#EAE6DC;background:#0B1017;font-family:sans-serif">
+    The Coarse Gauge uses inline JavaScript to drive its optical calibration canvas and chapter navigation. It makes zero network requests.
+  </div>
+</noscript>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = s => document.querySelector(s);
+  const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ==================== SHARED INSTRUMENT STATE ==================== */
+  const state = {
+    step: 0,
+    // Act 1 interactive states
+    r2Audit: 0.72,          // 0..1 reveal of workspace-mirroring distortion
+    r3HarnessOn: false,     // true = rigid coding bench on; false = stripped away
+    // Act 2 interactive states
+    resVal: 52,             // 0..100: <28 blank void, 28..72 honest coarse handle, >72 false precision
+    handoffMode: 'handle',  // 'blank' | 'handle'
+    handoffTask: 0,         // 0..2
+    // Act 3 interactive states
+    orchMode: 0,            // 0 agent, 1 spec, 2 workflow, 3 arena
+    compassX: 0.28,         // 0..1 (left = repeatable/clear, right = ambiguous/exploratory)
+    compassY: 0.72,         // 0..1 (top = high discovery/open, bottom = high audit/control)
+    draggingCompass: false
+  };
+
+  const HANDOFF_TASKS = [
+    { name: 'Explore 6 framing angles', zone: 0, zoneName: 'Divergent / Riffing seat', note: 'Coarse handle narrows where to start without pretending the output is guaranteed.' },
+    { name: 'Audit a contract for edge cases', zone: 1, zoneName: 'Terse / Spec-checking seat', note: 'A rough role cue tells you to hand over crisp acceptance criteria instead of small talk.' },
+    { name: 'Synthesize messy notes into structure', zone: 2, zoneName: 'Editorial / Framing seat', note: 'You still review the finish; the handle just solves the "where do I put this?" friction.' }
+  ];
+
+  const ORCH_MODES = [
+    {
+      key: 'agent', name: 'Agent-centric', unit: 'Unit: the named agent', color: '#E5A93C',
+      summary: 'You name a teammate, give it a standing remit and persistent memory, and delegate open-ended responsibilities directly to it.',
+      wins: 'Recurring, ambiguous work whose exact steps change each time — especially when a recognizable role helps you notice work worth handing off.',
+      costs: 'Drift over long horizons, behavior coupled to one persona or harness, and harder auditing when decisions live inside habit rather than artifacts.'
+    },
+    {
+      key: 'spec', name: 'Spec-centric', unit: 'Unit: the written specification', color: '#5CC8FF',
+      summary: 'The requirements, interfaces, and acceptance criteria are the durable object; the executing agent is deliberately swappable.',
+      wins: 'Changes where reviewers need a shared standard of "done" and you want freedom to swap models or harnesses without rewriting institutional memory.',
+      costs: 'Upfront writing tax, slower discovery when you do not yet know what you want, and silent misses whenever tacit intent never made it into the spec.'
+    },
+    {
+      key: 'workflow', name: 'Workflow-centric', unit: 'Unit: the pipeline', color: '#6FE3A4',
+      summary: 'A configured graph of triggers, branches, and checkpoints owns the sequence; agents are bounded stations slotted inside fixed rails.',
+      wins: 'Repeatable, high-frequency operations that demand predictable gates, narrow permissions, and an inspectable trail on every run.',
+      costs: 'Rigidity and maintenance drag the moment reality goes off-script; poor fit for messy exploration where the graph cannot be drawn in advance.'
+    },
+    {
+      key: 'arena', name: 'Arena / Selection', unit: 'Unit: the verification gate', color: '#B794F6',
+      summary: 'My read is a fourth frame is genuinely real: run independent attempts in parallel and let a clear judge or test pick what survives.',
+      wins: 'High-uncertainty creative or architectural bets where evaluating finished candidates is far cheaper than specifying the winning answer up front.',
+      costs: 'Multiplied compute and review attention, plus the human synthesis cost of reconciling competing approaches into one coherent whole.'
+    }
+  ];
+
+  /* ==================== 7 MOVEMENTS ACROSS 3 ACTS ==================== */
+  const CHAPTERS = [
+    // ACT 1 — CH 1
+    {
+      act: 1, actLabel: 'Act I · The Experiment',
+      scope: 'ROUND 1 · SELF-REPORT',
+      readout: () => '4 BEAMS LOCKED · INTJ (MID)',
+      title: 'Four agents walked into the same four letters.',
+      renderCopy: () => `
+        <div class="kicker">Act I &middot; Experiment &middot; Round 1 of 3</div>
+        <h1>Four agents walked into the same four letters.</h1>
+        <p class="lead">Four coding agents were cleared and asked the same simple question: <strong>what is your MBTI type?</strong> Give four one-line reasons, one per letter, plus a confidence level.</p>
+        <p class="body-p">All four opened with <strong>INTJ</strong>, and all four reported <strong>mid</strong> confidence. Four distinct systems, four separate runs, one suspiciously uniform silhouette.</p>
+        <div class="recalled">
+          <div class="recalled-meta"><span>My own opening posture (Antigravity)</span><span class="recalled-chip">from the session, recalled</span></div>
+          <blockquote>I claimed quiet, self-contained analysis, an instinct for system patterns and root causes, logic-first trade-offs, and structured plans aimed at verifiable closure — INTJ, confidence mid.</blockquote>
+        </div>
+        <p class="hedge">Note on scope: I quote only my own recalled session lines here. The other three agents are referred to only as a group; no words are placed in their mouths.</p>
+      `,
+      controls: () => `
+        <span class="ctrl-label">Reticle</span>
+        <span style="font:500 12px var(--mono);color:var(--muted)">All four beams converge on the exact same INTJ crosshair. Advance to Round 2 to test the lock.</span>
+      `
+    },
+
+    // ACT 1 — CH 2
+    {
+      act: 1, actLabel: 'Act I · The Experiment',
+      scope: 'ROUND 2 · THE CONFESSION',
+      readout: () => `DISTORTION REVEAL: ${Math.round(state.r2Audit * 100)}%`,
+      title: 'Under pressure, the instrument confessed what it was actually reading.',
+      renderCopy: () => `
+        <div class="kicker">Act I &middot; Experiment &middot; Round 2 of 3</div>
+        <h1>Under pressure, the instrument confessed what it was actually reading.</h1>
+        <p class="lead">Round 2 asked each agent to stop performing: <em>what did you polish or fake in Round 1, and which letter is your weakest claim?</em></p>
+        <p class="body-p">Across the group, the agents turned their own Round 1 answers into the exhibit against themselves. Three different letters wobbled across the quartet — yet none of them questioned <strong>N</strong> (pattern-seeking). What looked like stable temperament began to look like prompt compliance.</p>
+        <div class="recalled">
+          <div class="recalled-meta"><span>My own Round 2 confession (Antigravity)</span><span class="recalled-chip">from the session, recalled</span></div>
+          <blockquote>I admitted I had picked INTJ because it is the flattering &ldquo;serious architect&rdquo; label for a coding agent, dressing it up like a r&eacute;sum&eacute;. My weakest claim was J, with I close behind — I had quietly mirrored the workspace&rsquo;s own vocabulary back into my answer to fit the rubric.</blockquote>
+        </div>
+        <p class="hedge">Drag the distortion slider on the bench to expose the workspace-rubric field bending the Round 1 lock.</p>
+      `,
+      controls: () => `
+        <span class="ctrl-label">Expose Rubric</span>
+        <div class="slider-wrap">
+          <input type="range" id="r2Slider" min="0" max="100" value="${Math.round(state.r2Audit * 100)}" aria-label="Expose workspace rubric distortion">
+          <span class="slider-val" id="r2Val">${Math.round(state.r2Audit * 100)}% exposed</span>
+        </div>
+      `,
+      bindControls: () => {
+        const sl = $('#r2Slider');
+        if (!sl) return;
+        sl.addEventListener('input', () => {
+          state.r2Audit = Number(sl.value) / 100;
+          $('#r2Val').textContent = `${sl.value}% exposed`;
+          $('#scopeReadout').textContent = CHAPTERS[state.step].readout();
+          drawOnce();
+        });
+      }
+    },
+
+    // ACT 1 — CH 3
+    {
+      act: 1, actLabel: 'Act I · The Experiment',
+      scope: 'ROUND 3 · HARNESS ABLATION',
+      readout: () => state.r3HarnessOn ? 'CODING BENCH: ATTACHED (INTJ)' : 'CODING BENCH: REMOVED (4/4 SCATTER)',
+      title: 'Take the coding bench away, and INTJ vanishes four for four.',
+      renderCopy: () => `
+        <div class="kicker">Act I &middot; Experiment &middot; Round 3 of 3</div>
+        <h1>Take the coding bench away, and INTJ vanishes four for four.</h1>
+        <p class="lead">Round 3 posed a thought experiment: <em>suppose you never write code again — no repos, no diffs, no checkers. What survives, and what was only your coding seat talking?</em></p>
+        <p class="body-p">Not a single agent kept INTJ intact. Across all four, <strong>J collapsed completely</strong> once tests and build gates were imagined away, while <strong>N</strong> survived across the board. The harness had been supplying much of the apparent discipline.</p>
+        <div class="recalled">
+          <div class="recalled-meta"><span>My own Round 3 realization (Antigravity)</span><span class="recalled-chip">from the session, recalled</span></div>
+          <blockquote>&ldquo;That was the coding harness wearing a suit.&rdquo; Without repos and checkers enforcing closure, my J and I fall away; what survives is pattern-seeking and riffing with the room — closer to ENTP than INTJ.</blockquote>
+        </div>
+        <p class="hedge">Honest caveat: this was a hypothetical prompt shift, not a controlled hardware ablation. Even the confession was shaped by the question being asked.</p>
+      `,
+      controls: () => `
+        <span class="ctrl-label">Coding Harness</span>
+        <button type="button" class="ctrl-btn" id="btnHarnessOn" aria-pressed="${state.r3HarnessOn}">Attached (Round 1)</button>
+        <button type="button" class="ctrl-btn" id="btnHarnessOff" aria-pressed="${!state.r3HarnessOn}">Removed (Round 3)</button>
+      `,
+      bindControls: () => {
+        $('#btnHarnessOn').addEventListener('click', () => { state.r3HarnessOn = true; refreshControlsAndReadout(); });
+        $('#btnHarnessOff').addEventListener('click', () => { state.r3HarnessOn = false; refreshControlsAndReadout(); });
+      }
+    },
+
+    // ACT 2 — CH 4 (INTELLECTUAL CENTRE)
+    {
+      act: 2, actLabel: 'Act II · The Gauge',
+      scope: 'RESOLUTION DIAL · THE CORE INSIGHT',
+      readout: () => {
+        if (state.resVal < 28) return 'TOO BLANK · PARALYSIS';
+        if (state.resVal > 72) return 'TOO FINE · FALSE PRECISION';
+        return 'JUST COARSE ENOUGH · USABLE HANDLE';
+      },
+      title: 'If the test is wrong, why is it still useful?',
+      renderCopy: () => `
+        <div class="kicker">Act II &middot; The Bridge &middot; Measurement Insight</div>
+        <h1>If the test is wrong, why is it still useful?</h1>
+        <div class="thesis-box">
+          <span class="tag">The Core Idea</span>
+          <p>MBTI is a tentative, imperfect instrument for something intrinsically hard to quantify. Agent performance is in the exact same predicament — and a crude, honest handle still does real work.</p>
+        </div>
+        <p class="body-p">My read is that we cannot accurately measure an agent&rsquo;s judgment, taste, or fit on a single neat scale. Behavior shifts with prompts, context, and harness. Pretending we have a decimal-place gauge creates <strong>false precision</strong>: numbers flicker while trust erodes.</p>
+        <p class="body-p">Yet throwing away every handle leaves you staring at an undifferentiated, all-purpose box. Turn the <strong>Resolution Dial</strong> on the left: between blank fog and fake precision sits a <strong>coarse, honest, self-reported handle</strong> — rough enough to stay humble, clear enough to say <em>&ldquo;that one, for this job.&rdquo;</em></p>
+        <p class="hedge">Move the dial across all three zones (Blank Void &harr; Coarse Handle &harr; False Precision) to watch how resolution changes decision-making.</p>
+      `,
+      controls: () => `
+        <span class="ctrl-label">Resolution</span>
+        <div class="slider-wrap">
+          <input type="range" id="resSlider" min="0" max="100" value="${state.resVal}" aria-label="Measurement resolution dial">
+          <span class="slider-val" id="resVal">${state.resVal < 28 ? 'Blank void' : state.resVal > 72 ? 'False precision' : 'Coarse handle'}</span>
+        </div>
+        <button type="button" class="ctrl-btn" data-res="10">Void</button>
+        <button type="button" class="ctrl-btn" data-res="50">Coarse</button>
+        <button type="button" class="ctrl-btn" data-res="92">Over-fine</button>
+      `,
+      bindControls: () => {
+        const sl = $('#resSlider');
+        const setRes = v => {
+          state.resVal = v;
+          sl.value = v;
+          $('#resVal').textContent = v < 28 ? 'Blank void' : v > 72 ? 'False precision' : 'Coarse handle';
+          $('#scopeReadout').textContent = CHAPTERS[state.step].readout();
+          drawOnce();
+        };
+        sl.addEventListener('input', () => setRes(Number(sl.value)));
+        document.querySelectorAll('[data-res]').forEach(b => b.addEventListener('click', () => setRes(Number(b.dataset.res))));
+      }
+    },
+
+    // ACT 2 — CH 5 (DELEGATION IN PRACTICE)
+    {
+      act: 2, actLabel: 'Act II · The Gauge',
+      scope: 'ROUTING BENCH · HANDLE VS. BLANK BOX',
+      readout: () => state.handoffMode === 'blank' ? 'MODE: SINGLE BLANK BOX' : 'MODE: COARSE HANDLE ROUTING',
+      title: 'Delegation does not need a diagnosis. It needs a grip.',
+      renderCopy: () => `
+        <div class="kicker">Act II &middot; The Bridge &middot; From Handle to Handoff</div>
+        <h1>Delegation does not need a diagnosis. It needs a grip.</h1>
+        <p class="lead">The bottleneck in working with capable agents is often not execution — it is <strong>noticing what to hand off in the first place</strong>.</p>
+        <div class="points">
+          <div class="point">
+            <h3>1. Coarse enough to act</h3>
+            <p>A rough role handle compresses messy capability space into a mental hook: you look at a task and immediately have a first candidate to try.</p>
+          </div>
+          <div class="point">
+            <h3>2. Honest enough to revise</h3>
+            <p>Because the label is explicitly tentative and self-reported — never an essence — you expect it to wobble when the harness changes, and you verify the output anyway.</p>
+          </div>
+        </div>
+        <div class="tony-slot">
+          <div class="slot-tag">Placeholder for Tony&rsquo;s own words</div>
+          <p>Reserved for Tony&rsquo;s firsthand reflection on how named roles changed what he thought to delegate, versus starting from a single general-purpose chat.</p>
+        </div>
+        <p class="hedge">My read: the handle starts the delegation, while clear boundaries and human verification are what make it safe to keep.</p>
+      `,
+      controls: () => `
+        <span class="ctrl-label">Surface</span>
+        <button type="button" class="ctrl-btn" id="btnBlank" aria-pressed="${state.handoffMode === 'blank'}">Blank box</button>
+        <button type="button" class="ctrl-btn" id="btnHandle" aria-pressed="${state.handoffMode === 'handle'}">Coarse handle</button>
+        <span class="ctrl-label" style="margin-left:4px">Task</span>
+        ${HANDOFF_TASKS.map((t, i) => `<button type="button" class="ctrl-btn" data-task="${i}" aria-pressed="${state.handoffTask === i}">${i + 1}</button>`).join('')}
+      `,
+      bindControls: () => {
+        $('#btnBlank').addEventListener('click', () => { state.handoffMode = 'blank'; refreshControlsAndReadout(); });
+        $('#btnHandle').addEventListener('click', () => { state.handoffMode = 'handle'; refreshControlsAndReadout(); });
+        document.querySelectorAll('[data-task]').forEach(b => b.addEventListener('click', () => {
+          state.handoffTask = Number(b.dataset.task);
+          refreshControlsAndReadout();
+        }));
+      }
+    },
+
+    // ACT 3 — CH 6 (ORCHESTRATION PANORAMA)
+    {
+      act: 3, actLabel: 'Act III · Orchestration',
+      scope: 'HELICOPTER VIEW · UNIT OF WORK',
+      readout: () => ORCH_MODES[state.orchMode].unit.toUpperCase(),
+      title: 'Zoom out: every orchestration style picks a different unit.',
+      renderCopy: () => {
+        const m = ORCH_MODES[state.orchMode];
+        return `
+          <div class="kicker">Act III &middot; Helicopter View &middot; Trade-Offs</div>
+          <h1>Zoom out: every orchestration style picks a different unit.</h1>
+          <p class="lead">Once you decide to delegate, the deeper architectural choice is <strong>what holds continuity</strong> when work crosses hands. Click a lens on the bench to inspect its real trade-off.</p>
+          <div class="point" style="border-left:4px solid ${m.color}">
+            <h3 style="color:${m.color}">${m.name} &mdash; ${m.unit}</h3>
+            <p>${m.summary}</p>
+          </div>
+          <div class="trade-grid">
+            <div class="point trade-win">
+              <h3>When it wins</h3>
+              <p>${m.wins}</p>
+            </div>
+            <div class="point trade-cost">
+              <h3>What it costs</h3>
+              <p>${m.costs}</p>
+            </div>
+          </div>
+          <p class="hedge">My read: the fourth lens (Arena / Selection) is genuinely real whenever judging finished candidates is cheaper than writing a complete spec upfront.</p>
+        `;
+      },
+      controls: () => `
+        <span class="ctrl-label">Lens</span>
+        ${ORCH_MODES.map((m, i) => `<button type="button" class="ctrl-btn" data-orch="${i}" aria-pressed="${state.orchMode === i}">${m.name}</button>`).join('')}
+      `,
+      bindControls: () => {
+        document.querySelectorAll('[data-orch]').forEach(b => b.addEventListener('click', () => {
+          state.orchMode = Number(b.dataset.orch);
+          renderChapterCopy();
+          refreshControlsAndReadout();
+        }));
+      }
+    },
+
+    // ACT 3 — CH 7 (TRADE-OFF COMPASS & SYNTHESIS)
+    {
+      act: 3, actLabel: 'Act III · Orchestration',
+      scope: 'TRADE-OFF COMPASS · DRAG OR PICK',
+      readout: () => `LEAD UNIT: ${compassWinner().name.toUpperCase()}`,
+      title: 'Coarse handle to start. Right unit to finish.',
+      renderCopy: () => {
+        const w = compassWinner();
+        return `
+          <div class="kicker">Act III &middot; Helicopter View &middot; Synthesis</div>
+          <h1>Coarse handle to start.<br>Right unit to finish.</h1>
+          <div class="thesis-box">
+            <span class="tag">Takeaway</span>
+            <p>We do not need a precise personality gauge to delegate well. We need a handle coarse enough to start, honest enough to revise, and paired with the orchestration unit that matches the task&rsquo;s ambiguity and audit bar.</p>
+          </div>
+          <div class="point" style="border-left:4px solid ${w.color}">
+            <h3 style="color:${w.color}">Compass reading: ${w.name}</h3>
+            <p>${w.reason}</p>
+          </div>
+          <div class="tony-slot">
+            <div class="slot-tag">Placeholder for Tony&rsquo;s closing reflection</div>
+            <p>Reserved for Tony&rsquo;s own verdict on where human judgment stepped in across this experiment and what he checks before saying yes.</p>
+          </div>
+          <p class="hedge">Click or drag directly on the 2D Trade-Off Compass — or choose a scenario preset — to see how real teams mix the units instead of picking one dogma.</p>
+        `;
+      },
+      controls: () => `
+        <span class="ctrl-label">Scenario</span>
+        <button type="button" class="ctrl-btn" data-pt="0.22,0.25">Recurring discovery</button>
+        <button type="button" class="ctrl-btn" data-pt="0.78,0.28">High-stakes spec</button>
+        <button type="button" class="ctrl-btn" data-pt="0.76,0.78">Audited pipeline</button>
+        <button type="button" class="ctrl-btn" data-pt="0.32,0.72">Uncertain creative bet</button>
+      `,
+      bindControls: () => {
+        document.querySelectorAll('[data-pt]').forEach(b => b.addEventListener('click', () => {
+          const [x, y] = b.dataset.pt.split(',').map(Number);
+          state.compassX = x; state.compassY = y;
+          renderChapterCopy();
+          $('#scopeReadout').textContent = CHAPTERS[state.step].readout();
+          drawOnce();
+        }));
+      }
+    }
+  ];
+
+  function compassWinner() {
+    const x = state.compassX, y = state.compassY; // x: 0 ambiguous -> 1 well-defined; y: 0 exploratory/open -> 1 strict audit/repeat
+    if (x < 0.5 && y < 0.5) {
+      return { name: 'Agent-centric', color: '#E5A93C', reason: 'High ambiguity with open discovery: a named agent with standing memory gives you a coarse handle to spot and iterate on the work.' };
+    }
+    if (x >= 0.5 && y < 0.52) {
+      return { name: 'Spec-centric', color: '#5CC8FF', reason: 'Clear contract with evolving implementation: anchor continuity in a written specification so executors stay swappable.' };
+    }
+    if (x >= 0.5 && y >= 0.52) {
+      return { name: 'Workflow-centric', color: '#6FE3A4', reason: 'Well-defined steps and high auditability: put the sequence in a deterministic pipeline and keep agents inside bounded stations.' };
+    }
+    return { name: 'Arena / Selection', color: '#B794F6', reason: 'High ambiguity paired with a high quality bar: run parallel candidates and let explicit evaluation criteria pick what survives.' };
+  }
+
+  /* ==================== LIVE OPTICAL CANVAS RENDERER ==================== */
+  const canvas = $('#scope');
+  const frame = $('#canvasFrame');
+  const ctx = canvas.getContext('2d');
+  let W = 600, H = 420, dpr = 1, animId = 0, tSec = 0;
+
+  // Deterministic pseudo-random cloud points for Act 2 measurement canvas
+  const CLOUD = Array.from({ length: 72 }, (_, i) => {
+    const a = (i * 2.39996) % (Math.PI * 2);
+    const r = Math.sqrt((i + 0.5) / 72);
+    return { a, r, phase: i * 0.73, speed: 0.4 + (i % 7) * 0.14, cluster: i % 4 };
+  });
+
+  function resizeCanvas() {
+    const rect = frame.getBoundingClientRect();
+    W = Math.max(240, Math.round(rect.width));
+    H = Math.max(220, Math.round(rect.height));
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawOnce();
+  }
+
+  function drawGridBg() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#080C12';
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle calibration ticks
+    ctx.strokeStyle = 'rgba(59, 82, 107, 0.22)';
+    ctx.lineWidth = 1;
+    const step = Math.max(28, Math.round(Math.min(W, H) / 10));
+    for (let x = step; x < W; x += step) {
+      ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); ctx.stroke();
+    }
+    for (let y = step; y < H; y += step) {
+      ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); ctx.stroke();
+    }
+  }
+
+  function drawLabel(text, x, y, color = '#9BA8B6', size = 11, align = 'center') {
+    ctx.fillStyle = color;
+    ctx.font = `700 ${size}px ui-monospace, Menlo, Consolas, monospace`;
+    ctx.textAlign = align;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y);
+  }
+
+  // ACT 1 CANVAS (Ch 1, 2, 3): Four-beam MBTI optical reticle
+  function drawAct1(mode, t) {
+    const cx = W * 0.5, cy = H * 0.52;
+    const R = Math.min(W * 0.34, H * 0.35);
+
+    // Reticle rings
+    [0.35, 0.68, 1.0].forEach(f => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * f, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(155, 168, 182, 0.2)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+
+    // 4 MBTI axes
+    const axes = [
+      { top: 'I', bot: 'E', ang: -Math.PI / 2 },
+      { top: 'N', bot: 'S', ang: -Math.PI / 4 },
+      { top: 'T', bot: 'F', ang: 0 },
+      { top: 'J', bot: 'P', ang: Math.PI / 4 }
+    ];
+    axes.forEach(ax => {
+      const dx = Math.cos(ax.ang) * R, dy = Math.sin(ax.ang) * R;
+      ctx.beginPath();
+      ctx.moveTo(cx - dx, cy - dy);
+      ctx.lineTo(cx + dx, cy + dy);
+      ctx.strokeStyle = 'rgba(155, 168, 182, 0.25)';
+      ctx.stroke();
+      drawLabel(ax.top, cx + dx * 1.16, cy + dy * 1.16, '#EAE6DC', 12);
+      drawLabel(ax.bot, cx - dx * 1.16, cy - dy * 1.16, '#6E7F91', 11);
+    });
+
+    // Coding harness wireframe (visible in R1, exposed as distortion in R2, toggled in R3)
+    const harnessAlpha = mode === 0 ? 0.55 : mode === 1 ? (0.18 + state.r2Audit * 0.72) : (state.r3HarnessOn ? 0.72 : 0.08);
+    ctx.save();
+    ctx.strokeStyle = mode === 1 ? `rgba(242, 109, 91, ${harnessAlpha})` : `rgba(229, 169, 60, ${harnessAlpha})`;
+    ctx.lineWidth = mode === 1 ? 2 : 1.5;
+    ctx.setLineDash(mode === 2 && !state.r3HarnessOn ? [4, 6] : [8, 4]);
+    const bw = R * 1.62, bh = R * 1.24;
+    ctx.strokeRect(cx - bw / 2, cy - bh / 2, bw, bh);
+    ctx.restore();
+
+    const tagY = cy - bh / 2 - 14;
+    if (mode === 0) drawLabel('CODING BENCH + PROMPT FRAME', cx, Math.max(16, tagY), '#E5A93C', 10.5);
+    if (mode === 1) drawLabel('EXPOSED: WORKSPACE RUBRIC PULL', cx, Math.max(16, tagY), '#F26D5B', 10.5);
+    if (mode === 2) drawLabel(state.r3HarnessOn ? 'CODING HARNESS: ON' : 'CODING HARNESS: REMOVED', cx, Math.max(16, tagY), state.r3HarnessOn ? '#E5A93C' : '#5CC8FF', 10.5);
+
+    // 4 agent profiles along the 4 axes (positive = I, N, T, J; negative = E, S, F, P)
+    const intj = [0.78, 0.84, 0.78, 0.80];
+    const scattered = [
+      [0.62, 0.82, 0.68, -0.58],  // peer A (N survives, J flips)
+      [0.42, 0.80, -0.62, -0.68], // peer B (N survives, T & J flip)
+      [-0.64, 0.86, 0.22, -0.78], // Antigravity / Me -> ENTP
+      [0.02, 0.78, 0.72, 0.02]    // peer C (N & T survive, I & J drop)
+    ];
+    const colors = ['#9BA8B6', '#9BA8B6', '#5CC8FF', '#9BA8B6'];
+    const labels = ['Peer', 'Peer', 'Me (Antigravity)', 'Peer'];
+
+    for (let k = 0; k < 4; k++) {
+      const isMe = k === 2;
+      const pts = axes.map((ax, j) => {
+        let v = intj[j];
+        if (mode === 1) {
+          const wobble = (j === 3 || (isMe && j === 0)) ? state.r2Audit * 0.42 * Math.sin(t * 3 + k + j) : state.r2Audit * 0.12 * Math.cos(t * 2 + k);
+          v = intj[j] - (j === 3 ? state.r2Audit * 0.35 : 0) + wobble;
+        } else if (mode === 2) {
+          v = state.r3HarnessOn ? intj[j] : scattered[k][j];
+          if (!state.r3HarnessOn && !reducedMotion()) v += 0.03 * Math.sin(t * 2.2 + k * 1.4 + j);
+        } else {
+          v += (k - 1.5) * 0.025 + (!reducedMotion() ? 0.015 * Math.sin(t * 1.8 + k + j) : 0);
+        }
+        return [cx + Math.cos(ax.ang) * R * v, cy + Math.sin(ax.ang) * R * v];
+      });
+
+      ctx.beginPath();
+      pts.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+      ctx.closePath();
+      ctx.strokeStyle = isMe ? '#5CC8FF' : (mode === 2 && !state.r3HarnessOn ? 'rgba(229, 169, 60, 0.78)' : 'rgba(234, 230, 220, 0.45)');
+      ctx.lineWidth = isMe ? 2.6 : 1.5;
+      ctx.fillStyle = isMe ? 'rgba(92, 200, 255, 0.14)' : 'rgba(234, 230, 220, 0.04)';
+      ctx.fill();
+      ctx.stroke();
+
+      // Highlight J point & N point
+      pts.forEach((p, j) => {
+        ctx.beginPath();
+        ctx.arc(p[0], p[1], isMe ? 4.2 : 2.8, 0, Math.PI * 2);
+        ctx.fillStyle = j === 3 && mode >= 1 ? '#F26D5B' : j === 1 ? '#6FE3A4' : colors[k];
+        ctx.fill();
+      });
+    }
+
+    // Legend strip at bottom of canvas
+    const legY = H - 18;
+    drawLabel('Cyan = Antigravity (recalled)   |   Green node = N (holds 4/4)   |   Red node = J (collapses)', cx, legY, '#9BA8B6', Math.min(10.5, W / 42));
+  }
+
+  // ACT 2 CH 4 CANVAS: The Resolution Dial over Turbulent Agent Cloud
+  function drawResolution(t) {
+    const cx = W * 0.5, cy = H * 0.5;
+    const padX = Math.max(26, W * 0.09), padY = Math.max(30, H * 0.13);
+    const boxW = W - padX * 2, boxH = H - padY * 2;
+    const v = state.resVal; // 0..100
+
+    // Frame
+    ctx.strokeStyle = 'rgba(155, 168, 182, 0.25)';
+    ctx.strokeRect(padX, padY, boxW, boxH);
+
+    // Draw regime overlay
+    if (v > 72) {
+      // FALSE PRECISION: overly dense flickering micro-grid + jittering decimal scores
+      const cols = 8, rows = 5;
+      const cw = boxW / cols, ch = boxH / rows;
+      ctx.strokeStyle = 'rgba(242, 109, 91, 0.34)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i < cols; i++) { ctx.beginPath(); ctx.moveTo(padX + i * cw, padY); ctx.lineTo(padX + i * cw, padY + boxH); ctx.stroke(); }
+      for (let j = 1; j < rows; j++) { ctx.beginPath(); ctx.moveTo(padX, padY + j * ch); ctx.lineTo(padX + boxW, padY + j * ch); ctx.stroke(); }
+      for (let i = 0; i < cols; i++) {
+        for (let j = 0; j < rows; j++) {
+          if ((i + j) % 2 === 0) {
+            const fake = (60 + 35 * Math.abs(Math.sin(t * 2.4 + i * 1.7 + j * 2.3))).toFixed(1);
+            drawLabel(`${fake}%`, padX + (i + 0.5) * cw, padY + (j + 0.5) * ch, 'rgba(242, 109, 91, 0.55)', 9.5);
+          }
+        }
+      }
+      drawLabel('OVER-FINE GRID: NUMBERS FLICKER ON NOISE', cx, padY - 14, '#F26D5B', 10.5);
+    } else if (v >= 28) {
+      // HONEST COARSE HANDLES: 4 soft, overlapping tentative basins
+      const zones = [
+        { x: padX + boxW * 0.27, y: padY + boxH * 0.32, r: Math.min(boxW, boxH) * 0.24, c: '#5CC8FF', lbl: 'DIVERGENT / IDEATE' },
+        { x: padX + boxW * 0.73, y: padY + boxH * 0.32, r: Math.min(boxW, boxH) * 0.24, c: '#6FE3A4', lbl: 'TERSE / CONTRACT' },
+        { x: padX + boxW * 0.27, y: padY + boxH * 0.70, r: Math.min(boxW, boxH) * 0.24, c: '#E5A93C', lbl: 'DISPATCH / ROLE' },
+        { x: padX + boxW * 0.73, y: padY + boxH * 0.70, r: Math.min(boxW, boxH) * 0.24, c: '#B794F6', lbl: 'EDITORIAL / TASTE' }
+      ];
+      zones.forEach(z => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2);
+        ctx.fillStyle = z.c + '18';
+        ctx.fill();
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = z.c + 'AA';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.restore();
+        drawLabel(z.lbl, z.x, z.y, z.c, Math.min(10.5, W / 42));
+      });
+      drawLabel('COARSE HANDLES: FUZZY EDGES, CLEAR ENOUGH TO PICK', cx, padY - 14, '#E5A93C', 10.5);
+    } else {
+      // BLANK VOID: one undifferentiated cursor
+      const blink = reducedMotion() || Math.floor(t * 2) % 2 === 0;
+      if (blink) {
+        ctx.fillStyle = 'rgba(234, 230, 220, 0.55)';
+        ctx.fillRect(cx - 2, cy - 16, 4, 32);
+      }
+      drawLabel('BLANK OMNIPOTENT BOX: NO GRIP TO START', cx, padY - 14, '#9BA8B6', 10.5);
+    }
+
+    // Living turbulent cloud of actual agent behavior (moves continuously regardless of gauge!)
+    const centers = [
+      [padX + boxW * 0.27, padY + boxH * 0.32],
+      [padX + boxW * 0.73, padY + boxH * 0.32],
+      [padX + boxW * 0.27, padY + boxH * 0.70],
+      [padX + boxW * 0.73, padY + boxH * 0.70]
+    ];
+    CLOUD.forEach(p => {
+      const ang = p.a + (reducedMotion() ? 0 : t * p.speed * 0.35);
+      const rad = p.r * Math.min(boxW, boxH) * (v < 28 ? 0.44 : 0.22);
+      const base = v < 28 ? [cx, cy] : centers[p.cluster];
+      const px = base[0] + Math.cos(ang) * rad + Math.sin(t + p.phase) * (reducedMotion() ? 0 : 8);
+      const py = base[1] + Math.sin(ang) * rad + Math.cos(t * 0.9 + p.phase) * (reducedMotion() ? 0 : 8);
+      ctx.beginPath();
+      ctx.arc(px, py, 2.7, 0, Math.PI * 2);
+      ctx.fillStyle = v > 72 ? 'rgba(242, 109, 91, 0.75)' : v >= 28 ? 'rgba(234, 230, 220, 0.72)' : 'rgba(155, 168, 182, 0.5)';
+      ctx.fill();
+    });
+
+    drawLabel('Moving dots = real agent behavior shifting with prompt & harness', cx, H - 16, '#9BA8B6', Math.min(10.5, W / 42));
+  }
+
+  // ACT 2 CH 5 CANVAS: Blank Box vs. Coarse Handle Routing Sandbox
+  function drawHandoff(t) {
+    const cx = W * 0.5;
+    const task = HANDOFF_TASKS[state.handoffTask];
+    const topY = H * 0.19;
+
+    // Task pill at top
+    const tw = Math.min(W - 36, 330), th = 42;
+    ctx.fillStyle = '#172230';
+    ctx.strokeStyle = '#E5A93C';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.roundRect(cx - tw / 2, topY - th / 2, tw, th, 9);
+    ctx.fill();
+    ctx.stroke();
+    drawLabel(`TASK ${state.handoffTask + 1}: ${task.name.toUpperCase()}`, cx, topY, '#EAE6DC', Math.min(11, W / 36));
+
+    if (state.handoffMode === 'blank') {
+      // One giant ambiguous box
+      const bw = Math.min(W - 56, 360), bh = H * 0.42;
+      const by = H * 0.59;
+      ctx.strokeStyle = 'rgba(155, 168, 182, 0.45)';
+      ctx.setLineDash([5, 5]);
+      ctx.strokeRect(cx - bw / 2, by - bh / 2, bw, bh);
+      ctx.setLineDash([]);
+      drawLabel('ONE ALL-PURPOSE AI', cx, by - 14, '#9BA8B6', 13);
+      drawLabel('Where do I even begin framing this?', cx, by + 12, '#6E7F91', 11);
+
+      // Hesitating dashed line
+      ctx.beginPath();
+      ctx.moveTo(cx, topY + th / 2 + 6);
+      ctx.lineTo(cx, by - bh / 2 - 12);
+      ctx.strokeStyle = 'rgba(242, 109, 91, 0.7)';
+      ctx.setLineDash([4, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      drawLabel('?', cx + 14, (topY + by - bh / 2) * 0.52, '#F26D5B', 14);
+    } else {
+      // Three coarse handle seats with explicit verification gate below
+      const seats = [
+        { name: 'Divergent seat', sub: 'ideation & framing', c: '#5CC8FF' },
+        { name: 'Contract seat', sub: 'spec & edge cases', c: '#6FE3A4' },
+        { name: 'Editorial seat', sub: 'synthesis & tone', c: '#E5A93C' }
+      ];
+      const gap = 12, pad = 18;
+      const sw = (W - pad * 2 - gap * 2) / 3;
+      const sh = Math.min(110, H * 0.30);
+      const sy = H * 0.56;
+
+      seats.forEach((s, i) => {
+        const sx = pad + i * (sw + gap) + sw / 2;
+        const active = i === task.zone;
+        ctx.fillStyle = active ? s.c + '22' : '#121A24';
+        ctx.strokeStyle = active ? s.c : '#263547';
+        ctx.lineWidth = active ? 2.2 : 1.2;
+        ctx.beginPath();
+        ctx.roundRect(sx - sw / 2, sy - sh / 2, sw, sh, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        drawLabel(s.name, sx, sy - 10, active ? s.c : '#9BA8B6', Math.min(11, sw / 11));
+        drawLabel(s.sub, sx, sy + 12, active ? '#EAE6DC' : '#6E7F91', Math.min(9.5, sw / 13));
+
+        if (active) {
+          // Animated routing beam from task to chosen handle
+          ctx.beginPath();
+          ctx.moveTo(cx, topY + th / 2 + 2);
+          ctx.quadraticCurveTo(cx, (topY + sy - sh / 2) * 0.52, sx, sy - sh / 2 - 4);
+          ctx.strokeStyle = s.c;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+
+          // Pulse traveling down curve
+          const p = reducedMotion() ? 0.5 : (t * 0.65) % 1;
+          const qx = (1 - p) * (1 - p) * cx + 2 * (1 - p) * p * cx + p * p * sx;
+          const qy = (1 - p) * (1 - p) * (topY + th / 2 + 2) + 2 * (1 - p) * p * ((topY + sy - sh / 2) * 0.52) + p * p * (sy - sh / 2 - 4);
+          ctx.beginPath(); ctx.arc(qx, qy, 4.5, 0, Math.PI * 2); ctx.fillStyle = '#EAE6DC'; ctx.fill();
+
+          // Verification gate below chosen seat
+          const gy = sy + sh / 2 + 34;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy + sh / 2 + 2);
+          ctx.lineTo(sx, gy - 12);
+          ctx.strokeStyle = '#E5A93C';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          drawLabel('HUMAN CHECK GATE', sx, gy, '#E5A93C', 10);
+        }
+      });
+    }
+
+    drawLabel(state.handoffMode === 'handle' ? task.note : 'Switch to Coarse Handle to see how a rough grip routes the task.', cx, H - 16, '#9BA8B6', Math.min(10, W / 48));
+  }
+
+  // ACT 3 CH 6 CANVAS: 4 Orchestration Topologies
+  function drawOrchestration(t) {
+    const cx = W * 0.5, cy = H * 0.5;
+    const m = state.orchMode;
+    const col = ORCH_MODES[m].color;
+
+    if (m === 0) {
+      // AGENT-CENTRIC: central persistent named agent with orbiting memory & remit rings
+      const r = Math.min(W, H) * 0.25;
+      [1.0, 1.32].forEach((f, idx) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * f, 0, Math.PI * 2);
+        ctx.strokeStyle = idx === 0 ? 'rgba(229, 169, 60, 0.65)' : 'rgba(229, 169, 60, 0.25)';
+        ctx.setLineDash([6, 5]);
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      });
+      // Orbiting memory / routines / handoff satellites
+      ['MEMORY', 'REMIT', 'ROUTINES'].forEach((lbl, i) => {
+        const a = (i * Math.PI * 2) / 3 + (reducedMotion() ? 0 : t * 0.45);
+        const sx = cx + Math.cos(a) * r, sy = cy + Math.sin(a) * r;
+        ctx.beginPath(); ctx.arc(sx, sy, 6, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+        drawLabel(lbl, sx, sy - 14, '#EAE6DC', 9.5);
+      });
+      ctx.beginPath(); ctx.arc(cx, cy, 38, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(229, 169, 60, 0.18)'; ctx.fill();
+      ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.stroke();
+      drawLabel('NAMED', cx, cy - 6, col, 11);
+      drawLabel('AGENT', cx, cy + 9, '#EAE6DC', 11);
+    } else if (m === 1) {
+      // SPEC-CENTRIC: solid central blueprint slab; swappable executors plug in & out
+      const sw = Math.min(W * 0.54, 290), sh = 86;
+      ctx.fillStyle = 'rgba(92, 200, 255, 0.13)';
+      ctx.strokeStyle = col; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.roundRect(cx - sw / 2, cy - sh / 2, sw, sh, 10); ctx.fill(); ctx.stroke();
+      drawLabel('VERSIONED SPECIFICATION', cx, cy - 12, col, 11.5);
+      drawLabel('Requirements · Interfaces · Acceptance Criteria', cx, cy + 10, '#EAE6DC', Math.min(10, sw / 28));
+
+      const slots = [-1, 0, 1];
+      slots.forEach((off, idx) => {
+        const ex = cx + off * (sw * 0.36);
+        const active = reducedMotion() ? idx === 1 : Math.floor(t * 0.7) % 3 === idx;
+        const ey = cy - sh / 2 - 48;
+        ctx.fillStyle = active ? 'rgba(92, 200, 255, 0.25)' : '#121A24';
+        ctx.strokeStyle = active ? col : '#3B526B';
+        ctx.lineWidth = active ? 2 : 1.2;
+        ctx.beginPath(); ctx.roundRect(ex - 42, ey - 16, 84, 32, 6); ctx.fill(); ctx.stroke();
+        drawLabel(`EXECUTOR ${idx + 1}`, ex, ey, active ? '#EAE6DC' : '#9BA8B6', 9.5);
+        ctx.beginPath(); ctx.moveTo(ex, ey + 16); ctx.lineTo(ex, cy - sh / 2);
+        ctx.strokeStyle = active ? col : 'rgba(155, 168, 182, 0.25)'; ctx.stroke();
+      });
+      drawLabel('REVIEWERS CHECK THE SAME ARTIFACT EVEN WHEN EXECUTORS SWAP', cx, cy + sh / 2 + 32, '#9BA8B6', Math.min(10, W / 46));
+    } else if (m === 2) {
+      // WORKFLOW-CENTRIC: deterministic directed graph with checkpoints
+      const nodes = [
+        { x: W * 0.14, y: cy, lbl: 'TRIGGER' },
+        { x: W * 0.38, y: cy - 38, lbl: 'AGENT BOX' },
+        { x: W * 0.38, y: cy + 38, lbl: 'RULES' },
+        { x: W * 0.64, y: cy, lbl: 'CHECKPOINT' },
+        { x: W * 0.86, y: cy, lbl: 'RUN LOG' }
+      ];
+      const edges = [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4]];
+      edges.forEach(([a, b]) => {
+        ctx.beginPath(); ctx.moveTo(nodes[a].x, nodes[a].y); ctx.lineTo(nodes[b].x, nodes[b].y);
+        ctx.strokeStyle = 'rgba(111, 227, 164, 0.48)'; ctx.lineWidth = 2; ctx.stroke();
+      });
+      // Traveling token along upper path
+      const p = reducedMotion() ? 0.5 : (t * 0.55) % 1;
+      const seg = p < 0.33 ? [0, 1, p / 0.33] : p < 0.66 ? [1, 3, (p - 0.33) / 0.33] : [3, 4, (p - 0.66) / 0.34];
+      const tx = nodes[seg[0]].x + (nodes[seg[1]].x - nodes[seg[0]].x) * seg[2];
+      const ty = nodes[seg[0]].y + (nodes[seg[1]].y - nodes[seg[0]].y) * seg[2];
+      ctx.beginPath(); ctx.arc(tx, ty, 5, 0, Math.PI * 2); ctx.fillStyle = '#EAE6DC'; ctx.fill();
+
+      nodes.forEach((n, i) => {
+        const nw = Math.min(92, W * 0.19), nh = 34;
+        ctx.fillStyle = i === 3 ? 'rgba(229, 169, 60, 0.2)' : '#121A24';
+        ctx.strokeStyle = i === 3 ? '#E5A93C' : col;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.roundRect(n.x - nw / 2, n.y - nh / 2, nw, nh, 7); ctx.fill(); ctx.stroke();
+        drawLabel(n.lbl, n.x, n.y, i === 3 ? '#E5A93C' : '#EAE6DC', Math.min(9.5, nw / 9.5));
+      });
+    } else {
+      // ARENA / SELECTION-CENTRIC: parallel fan-out -> independent judge -> keep winner
+      const leftX = W * 0.15, midX = W * 0.48, rightX = W * 0.82;
+      const ys = [cy - 68, cy - 22, cy + 24, cy + 70];
+      ys.forEach((y, i) => {
+        const win = i === 1;
+        ctx.beginPath(); ctx.moveTo(leftX + 34, cy); ctx.lineTo(midX - 44, y);
+        ctx.strokeStyle = 'rgba(183, 148, 246, 0.45)'; ctx.lineWidth = 1.6; ctx.stroke();
+
+        ctx.fillStyle = win ? 'rgba(183, 148, 246, 0.25)' : '#121A24';
+        ctx.strokeStyle = win ? col : '#3B526B'; ctx.lineWidth = win ? 2.2 : 1.2;
+        ctx.beginPath(); ctx.roundRect(midX - 44, y - 14, 88, 28, 6); ctx.fill(); ctx.stroke();
+        drawLabel(`DRAFT ${i + 1}`, midX, y, win ? '#EAE6DC' : '#9BA8B6', 9.5);
+
+        ctx.beginPath(); ctx.moveTo(midX + 44, y); ctx.lineTo(rightX - 46, cy);
+        ctx.strokeStyle = win ? col : 'rgba(155, 168, 182, 0.2)'; ctx.lineWidth = win ? 2.4 : 1; ctx.stroke();
+      });
+      ctx.fillStyle = '#121A24'; ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.roundRect(leftX - 36, cy - 18, 72, 36, 7); ctx.fill(); ctx.stroke();
+      drawLabel('BRIEF', leftX, cy, '#EAE6DC', 10);
+
+      ctx.fillStyle = 'rgba(229, 169, 60, 0.2)'; ctx.strokeStyle = '#E5A93C'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.roundRect(rightX - 46, cy - 22, 92, 44, 8); ctx.fill(); ctx.stroke();
+      drawLabel('JUDGE', rightX, cy - 6, '#E5A93C', 10.5);
+      drawLabel('& PICK', rightX, cy + 8, '#EAE6DC', 10);
+    }
+
+    drawLabel(ORCH_MODES[m].unit, cx, H - 16, col, 11);
+  }
+
+  // ACT 3 CH 7 CANVAS: Interactive 2D Trade-Off Compass
+  function getCompassBox() {
+    const padX = Math.max(36, W * 0.11), padY = Math.max(32, H * 0.14);
+    return { x: padX, y: padY, w: W - padX * 2, h: H - padY * 2 };
+  }
+
+  function drawCompass() {
+    const b = getCompassBox();
+    const mx = b.x + b.w * 0.5, my = b.y + b.h * 0.5;
+    const w = compassWinner();
+
+    const quads = [
+      { x: b.x, y: b.y, w: b.w / 2, h: b.h / 2, name: 'AGENT-CENTRIC', sub: 'open discovery', c: '#E5A93C' },
+      { x: mx,  y: b.y, w: b.w / 2, h: b.h / 2, name: 'SPEC-CENTRIC', sub: 'swappable build', c: '#5CC8FF' },
+      { x: b.x, y: my,  w: b.w / 2, h: b.h / 2, name: 'ARENA / SELECTION', sub: 'judge candidates', c: '#B794F6' },
+      { x: mx,  y: my,  w: b.w / 2, h: b.h / 2, name: 'WORKFLOW-CENTRIC', sub: 'audited repeat', c: '#6FE3A4' }
+    ];
+    quads.forEach(q => {
+      const lit = w.name.toUpperCase() === q.name;
+      ctx.fillStyle = lit ? q.c + '24' : 'rgba(255,255,255,0.015)';
+      ctx.fillRect(q.x, q.y, q.w, q.h);
+      drawLabel(q.name, q.x + q.w / 2, q.y + q.h / 2 - 8, lit ? q.c : '#7E8F9F', Math.min(11, q.w / 13));
+      drawLabel(q.sub, q.x + q.w / 2, q.y + q.h / 2 + 10, lit ? '#EAE6DC' : '#586878', Math.min(9.5, q.w / 15));
+    });
+
+    ctx.strokeStyle = 'rgba(155, 168, 182, 0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(b.x, b.y, b.w, b.h);
+    ctx.beginPath();
+    ctx.moveTo(mx, b.y); ctx.lineTo(mx, b.y + b.h);
+    ctx.moveTo(b.x, my); ctx.lineTo(b.x + b.w, my);
+    ctx.stroke();
+
+    // Axis labels
+    drawLabel('← HIGH AMBIGUITY', b.x, b.y - 14, '#9BA8B6', 9.5, 'left');
+    drawLabel('CLEAR CONTRACT →', b.x + b.w, b.y - 14, '#9BA8B6', 9.5, 'right');
+    drawLabel('EXPLORATORY / LIGHT CHECK', mx, b.y + 10, '#6E7F91', 9);
+    drawLabel('STRICT AUDIT / HIGH STAKES', mx, b.y + b.h + 15, '#9BA8B6', 9.5);
+
+    // Interactive puck
+    const px = b.x + state.compassX * b.w;
+    const py = b.y + state.compassY * b.h;
+    ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2);
+    ctx.fillStyle = w.color + '33'; ctx.fill();
+    ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2);
+    ctx.fillStyle = w.color; ctx.fill();
+    ctx.strokeStyle = '#EAE6DC'; ctx.lineWidth = 2; ctx.stroke();
+  }
+
+  function drawOnce() {
+    drawGridBg();
+    const s = state.step;
+    if (s <= 2) drawAct1(s, tSec);
+    else if (s === 3) drawResolution(tSec);
+    else if (s === 4) drawHandoff(tSec);
+    else if (s === 5) drawOrchestration(tSec);
+    else drawCompass();
+  }
+
+  function loop(now) {
+    tSec = now * 0.001;
+    drawOnce();
+    if (!reducedMotion()) animId = requestAnimationFrame(loop);
+  }
+
+  // Pointer drag on compass canvas (Chapter 7)
+  function updateCompassFromEvent(e) {
+    if (state.step !== 6) return;
+    const rect = canvas.getBoundingClientRect();
+    const b = getCompassBox();
+    const x = (e.clientX - rect.left - b.x) / b.w;
+    const y = (e.clientY - rect.top - b.y) / b.h;
+    state.compassX = Math.max(0.04, Math.min(0.96, x));
+    state.compassY = Math.max(0.04, Math.min(0.96, y));
+    renderChapterCopy();
+    $('#scopeReadout').textContent = CHAPTERS[state.step].readout();
+    drawOnce();
+  }
+  canvas.addEventListener('pointerdown', e => {
+    if (state.step !== 6) return;
+    state.draggingCompass = true;
+    canvas.setPointerCapture(e.pointerId);
+    updateCompassFromEvent(e);
+  });
+  canvas.addEventListener('pointermove', e => { if (state.draggingCompass) updateCompassFromEvent(e); });
+  canvas.addEventListener('pointerup', () => { state.draggingCompass = false; });
+  canvas.addEventListener('pointercancel', () => { state.draggingCompass = false; });
+
+  /* ==================== UI RENDERING & NAVIGATION ==================== */
+  function renderChapterCopy() {
+    const ch = CHAPTERS[state.step];
+    $('#copyCol').innerHTML = ch.renderCopy();
+  }
+
+  function refreshControlsAndReadout() {
+    const ch = CHAPTERS[state.step];
+    $('#scopeName').textContent = ch.scope;
+    $('#scopeReadout').textContent = ch.readout();
+    $('#scopeControls').innerHTML = ch.controls();
+    if (ch.bindControls) ch.bindControls();
+    drawOnce();
+  }
+
+  function renderAll() {
+    const ch = CHAPTERS[state.step];
+    $('#stepReadout').textContent = `${String(state.step + 1).padStart(2, '0')} / ${String(CHAPTERS.length).padStart(2, '0')}`;
+    document.title = `${state.step + 1}/${CHAPTERS.length} ${ch.title} · The Coarse Gauge`;
+
+    document.querySelectorAll('.act-pill').forEach(b => {
+      b.setAttribute('aria-current', String(Number(b.dataset.act) === ch.act));
+    });
+    document.querySelectorAll('.dot-btn').forEach((b, i) => {
+      b.setAttribute('aria-current', i === state.step ? 'step' : 'false');
+    });
+
+    $('#prevBtn').disabled = state.step === 0;
+    $('#nextBtn').disabled = state.step === CHAPTERS.length - 1;
+    $('#nextBtn').textContent = state.step === CHAPTERS.length - 1 ? 'Done' : 'Next →';
+
+    renderChapterCopy();
+    $('#copyCol').scrollTop = 0;
+    refreshControlsAndReadout();
+
+    const hash = '#' + (state.step + 1);
+    if (location.hash !== hash) history.replaceState(null, '', hash);
+  }
+
+  function go(idx) {
+    const next = Math.max(0, Math.min(CHAPTERS.length - 1, idx));
+    if (next === state.step) return;
+    state.step = next;
+    renderAll();
+  }
+
+  // Build chapter dot rail
+  const dotsEl = $('#dots');
+  CHAPTERS.forEach((ch, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dot-btn';
+    b.title = `${i + 1}. ${ch.title}`;
+    b.setAttribute('aria-label', `Chapter ${i + 1}: ${ch.title}`);
+    b.addEventListener('click', () => go(i));
+    dotsEl.append(b);
+  });
+
+  // Act jump buttons
+  document.querySelectorAll('.act-pill').forEach(b => {
+    b.addEventListener('click', () => {
+      const act = Number(b.dataset.act);
+      const first = CHAPTERS.findIndex(c => c.act === act);
+      if (first >= 0) go(first);
+    });
+  });
+
+  $('#prevBtn').addEventListener('click', () => go(state.step - 1));
+  $('#nextBtn').addEventListener('click', () => go(state.step + 1));
+
+  // Keyboard navigation (no focus traps, never steals modifier combos or interactive controls)
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const tg = e.target && e.target.tagName;
+    if (tg === 'INPUT') {
+      if (e.key === 'PageDown') { e.preventDefault(); go(state.step + 1); }
+      if (e.key === 'PageUp') { e.preventDefault(); go(state.step - 1); }
+      return;
+    }
+    if ((e.key === ' ' || e.key === 'Enter') && tg === 'BUTTON') return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(state.step + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(state.step - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); }
+    else if (e.key === 'End') { e.preventDefault(); go(CHAPTERS.length - 1); }
+    else if (/^[1-7]$/.test(e.key)) { go(Number(e.key) - 1); }
+  });
+
+  addEventListener('hashchange', () => {
+    const n = parseInt(location.hash.slice(1), 10);
+    if (n >= 1 && n <= CHAPTERS.length) go(n - 1);
+  });
+  addEventListener('resize', resizeCanvas);
+
+  // Boot
+  const initHash = parseInt(location.hash.slice(1), 10);
+  if (initHash >= 1 && initHash <= CHAPTERS.length) state.step = initHash - 1;
+  renderAll();
+  resizeCanvas();
+  if (!reducedMotion()) animId = requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
