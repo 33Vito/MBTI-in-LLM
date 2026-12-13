@@ -82,7 +82,6 @@
       block.lang = root.lang;
     });
     bindings.forEach(function (update) { update(); });
-    $('#translation').hidden = en;
     language.lang = en ? 'zh-CN' : 'en';
     language.textContent = en ? '中文' : 'EN';
   }
@@ -121,7 +120,7 @@
     labelMark(mk);
     if (animate && !rm()) {
       mk.classList.remove('shed'); void mk.offsetWidth; mk.classList.add('shed');
-      setTimeout(function () { mk.classList.remove('shed'); }, 750);
+      setTimeout(function () { mk.classList.remove('shed'); }, 350);
     }
   }
   $$('i.mk').forEach(function (mk) {
@@ -131,40 +130,22 @@
   });
 
   /* ---------- split-flap letters ---------- */
-  var ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  function flapClass(ch, i, base) {
-    if (ch === '?') return 'gone';
-    return ch !== base[i] ? 'chg' : '';
-  }
   function setFlaps(el, word, animate) {
-    var base = el.dataset.w;
-    if (el.children.length !== 4) el.innerHTML = '<span class="flap"></span><span class="flap"></span><span class="flap"></span><span class="flap"></span>';
-    el.setAttribute('aria-label', word.replace(/\?/g, ' blank '));
-    el.setAttribute('role', 'img');
-    var flaps = el.children;
-    for (var i = 0; i < 4; i++) {
-      (function (f, ch, idx) {
-        var final = function () { f.textContent = ch; f.className = 'flap ' + flapClass(ch, idx, base); };
-        clearInterval(f._t); clearTimeout(f._flip);
-        if (!animate || rm()) { final(); return; }
-        var n = 4 + idx * 2;
-        f._t = setInterval(function () {
-          f.classList.add('half');
-          f._flip = setTimeout(function () {
-            f.classList.remove('half'); f.classList.add('back');
-            if (--n <= 0) { clearInterval(f._t); final(); if (el.dataset.weak === String(idx)) weak(el); }
-            else f.textContent = ABC[(Math.random() * 26) | 0];
-          }, 80);
-        }, 165);
-      })(flaps[i], word[i], i);
+    if (!el.childElementCount) {
+      for (var i = 0; i < 4; i++) el.appendChild(document.createElement('span'));
     }
+    el.setAttribute('aria-label', word.replace(/\?/g, t(' blank ', ' 空白 ')));
+    el.setAttribute('role', 'img');
+    $$('span', el).forEach(function (f, i) {
+      var ch = word[i], changed = ch !== f.textContent;
+      var state = ch === '?' ? 'gone' : ch !== el.dataset.w[i] ? 'chg' : '';
+      f.className = 'flap ' + state;
+      if (changed) f.textContent = ch;
+      if (el.dataset.weak === String(i)) f.classList.add('weak');
+      if (changed && animate && !rm()) f.classList.add('turn-letter');
+    });
   }
-  function weak(el) {
-    var k = el.dataset.weak; if (k == null) return;
-    var f = el.children[+k]; if (!f) return;
-    f.classList.remove('weak'); void f.offsetWidth; f.classList.add('weak');
-  }
-  $$('.flaps').forEach(function (el) { setFlaps(el, el.dataset.w, false); weak(el); });
+  $$('.flaps').forEach(function (el) { setFlaps(el, el.dataset.w, false); });
 
   /* ---------- slides & steps ---------- */
   var slides = $$('.slide');
@@ -190,14 +171,13 @@
   function enter(s, animate) {
     $$('.flaps:not([data-w1])', s).forEach(function (el) {
       setFlaps(el, el.dataset.w, animate);
-      if (el.dataset.weak != null && (!animate || rm())) weak(el);
     });
     var h = hooks[s.id]; if (h && h.enter) h.enter(s, animate);
   }
   function leave(s) { var h = hooks[s.id]; if (h && h.leave) h.leave(s); clearSpot(s); }
 
   function setVT(s, on) {
-    $$('i.mk[data-vt]', s).forEach(function (mk) { mk.style.viewTransitionName = on ? 'vt-' + mk.dataset.a : ''; });
+    $$('i.mk', s).forEach(function (mk) { mk.style.viewTransitionName = on ? 'vt-' + mk.dataset.a : ''; });
   }
 
   // cur and step track the requested destination immediately, even while Chrome
@@ -210,6 +190,8 @@
     cur = n;
     step = k;
     var from = $('.slide.active'), s = slides[n];
+    var cast = '#s1,#s5,#s6,#s7';
+    var shared = from && from.matches(cast) && s.matches(cast);
     if (vtRunning) vtRunning.skipTransition();
     if (from === s && !opts.force) {
       applyStep(s, k, true);
@@ -223,18 +205,22 @@
         $$('details', s).forEach(function (el) {
           el.open = el.classList.contains('support') && !phone.matches;
         });
-        setVT(s, true);
+        if (shared) setVT(s, true);
         applyStep(s, k, false);
         enter(s, !opts.instant);
         syncUI();
       };
       if (from && !vtRunning && document.startViewTransition && !rm() && !opts.instant) {
+        if (shared) setVT(from, true);
         var transition = vtRunning = document.startViewTransition(swap);
         // Skipping rejects ready even when the DOM update succeeds.
         transition.ready.catch(function (error) {
           if (error.name !== 'AbortError') throw error;
         });
-        transition.finished.finally(function () { vtRunning = null; });
+        transition.finished.finally(function () {
+          if (shared) { setVT(from, false); setVT(s, false); }
+          vtRunning = null;
+        });
       } else swap();
     }
     try { history.replaceState(null, '', '#' + (n + 1)); } catch (e) { /* file:// fallback */ }
@@ -338,7 +324,7 @@
     var s = slides[cur];
     if (s.id === 's10') setDial(+dial.value);
     else if (s.id === 's12') paintTrust();
-    else if (s.id === 's15') paintStack(step);
+    else if (s.id === 's15') paintStack(stackIndex);
     else if (s.id === 's7') hooks.s7.step(s, step);
     updateSteps(s, step);
     syncUI();
@@ -457,7 +443,7 @@
   hooks.s3 = { enter: function (s, animate) {
     $$('.chip', s).forEach(function (c, i) {
       c.classList.remove('shuffle');
-      if (animate && !rm()) { void c.offsetWidth; c.style.animationDelay = (i * 55) + 'ms'; c.classList.add('shuffle'); }
+      if (animate && !rm()) { void c.offsetWidth; c.style.animationDelay = (i * 4) + 'ms'; c.classList.add('shuffle'); }
     });
   } };
   // s4: bars grow from the baseline
@@ -501,10 +487,17 @@
   $$('#s10 .zones button').forEach(function (b) { b.addEventListener('click', function () { setDial(+b.dataset.z); }); });
   hooks.s10 = { enter: function () { setDial(+dial.defaultValue); }, leave: stopTick };
   // s11: one box splits into four roles
-  hooks.s11 = { step: function (s, k) {
-    $('.splitstage', s).classList.toggle('split', k >= 1);
-    $$('.splitstage .m', s).forEach(function (m) { m.inert = k < 1; });
-  } };
+  function splitRoles(split) {
+    $('#s11 .splitstage').classList.toggle('split', split);
+    $$('#s11 .m').forEach(function (m) { m.inert = !split; });
+    $$('#s11 [data-split]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String((b.dataset.split === 'four') === split));
+    });
+  }
+  $$('#s11 [data-split]').forEach(function (b) {
+    b.addEventListener('click', function () { splitRoles(b.dataset.split === 'four'); });
+  });
+  hooks.s11 = { enter: function () { splitRoles(true); } };
   // s12: trust rig (Lopez et al. illustration)
   var trust = { mode: 'one', failed: null };
   function paintTrust() {
@@ -513,12 +506,13 @@
     house.classList.toggle('failed', trust.mode === 'one' && !!trust.failed);
     $$('#s12 [data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === trust.mode)); });
     $$('#house .unit').forEach(function (u) {
-      var bad = trust.mode === 'four' && trust.failed === u.dataset.a;
+      var bad = !!trust.failed && (trust.mode === 'one' || trust.failed === u.dataset.a);
+      u.parentElement.classList.toggle('affected', bad);
       var mk = $('i.mk', u.parentElement);
       mk.classList.toggle('dim', bad); labelMark(mk);
       var failed = trust.failed === u.dataset.a;
       u.setAttribute('aria-pressed', String(failed));
-      u.setAttribute('aria-label', t('Simulate failure for ', '模拟故障，') + NAME[u.dataset.a]);
+      u.setAttribute('aria-label', t('Simulate failure for ', '模拟故障，') + $('.task', u.parentElement).textContent);
       $('span', u).textContent = failed ? t('Reset', '恢复') : t('Fail');
       $('.meter', u).textContent = bad ? t('trust ↓', '信任 ↓') : t('trusted');
     });
@@ -526,27 +520,31 @@
       ? (trust.failed ? t('one assistant · one part failed · trust ↓ for every part', '一个助手 · 一处出错，所有组件的信任度都下降') : t('one assistant · trusted'))
       : (trust.failed ? t('four assistants · trust ↓ for ' + NAME[trust.failed] + ' only', '四个助手 · 只有 ' + NAME[trust.failed] + ' 的信任度下降') : t('four assistants · all trusted', '四个助手 · 全部信任'));
   }
-  $$('#s12 [data-mode]').forEach(function (b) { b.addEventListener('click', function () { trust.mode = b.dataset.mode; trust.failed = null; paintTrust(); }); });
+  $$('#s12 [data-mode]').forEach(function (b) { b.addEventListener('click', function () { trust.mode = b.dataset.mode; paintTrust(); }); });
   $$('#house .unit').forEach(function (u) { u.addEventListener('click', function () { trust.failed = trust.failed === u.dataset.a ? null : u.dataset.a; paintTrust(); }); });
-  hooks.s12 = { step: function (s, k) {
-    trust.mode = k < 2 ? 'one' : 'four';
-    trust.failed = (k === 1 || k === 3) ? 'claude' : null;
+  hooks.s12 = { enter: function () {
+    trust.mode = 'one';
+    trust.failed = null;
     paintTrust();
   } };
-  // s13: persona cards turn to remit
-  hooks.s13 = { step: function (s, k) { $$('.flip', s).forEach(function (f, i) {
-    $('.face', f).inert = k >= 1;
-    $('.back', f).inert = k < 1;
-    if (rm()) f.classList.toggle('turned', k >= 1);
-    else later(function () { f.classList.toggle('turned', k >= 1); }, i * 110);
-  }); } };
-  // s14: timeline lights up left to right
-  hooks.s14 = { enter: function (s, animate) {
-    var ev = $$('.ev', s);
-    ev.forEach(function (e, i) {
-      if (animate && !rm()) { e.classList.remove('shown'); later(function () { e.classList.add('shown'); }, 150 + i * 140); }
-      else e.classList.add('shown');
+  // Toggle one remit by hand, or use the single slide build for all four.
+  function turnCard(card, back, animate) {
+    var frontFace = $('.face', card), backFace = $('.back', card);
+    var focus = card.contains(document.activeElement);
+    card.classList.toggle('animate', animate && !rm());
+    card.classList.toggle('turned', back);
+    frontFace.inert = back;
+    backFace.inert = !back;
+    if (focus) $('.turn', back ? backFace : frontFace).focus({ preventScroll: true });
+  }
+  $$('.flip').forEach(function (card) {
+    card.addEventListener('click', function (e) {
+      if (e.target.closest('.mk')) return;
+      turnCard(card, !card.classList.contains('turned'), true);
     });
+  });
+  hooks.s13 = { step: function (s, k, animate) {
+    $$('.flip', s).forEach(function (card) { turnCard(card, k === 1, animate); });
   } };
   // s15: relay through real stacks
   var STACKS = [
@@ -561,27 +559,25 @@
       { t: 'Customer message' }, { t: 'Fixed classifier branch' }, { t: 'Stock reply, or retrieval + generation' }] }
   ];
   function miniMark(a) { return '<i class="mk xs chat ' + a + '" data-a="' + a + '">' + SVG[a] + '</i>'; }
+  var stackIndex = 0;
   function paintStack(k) {
+    stackIndex = k;
     var st = STACKS[k], relay = $('#relay');
     $$('#s15 [data-stack]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.stack === k)); });
     $$('#s15 .col').forEach(function (c) { var on = st.lit.indexOf(c.dataset.k) >= 0; c.classList.toggle('lit', on); c.classList.toggle('unlit', !on); });
     relay.innerHTML = st.steps.map(function (x, i) {
       return (i ? '<span class="arrow" aria-hidden="true">→</span>' : '') +
-        '<span class="stepc' + (x.h ? ' human' : '') + '" style="animation-delay:' + (i * 170) + 'ms">' +
+        '<span class="stepc' + (x.h ? ' human' : '') + '" style="animation-delay:' + (i * 20) + 'ms">' +
         (x.a ? miniMark(x.a) : '') + (x.b ? miniMark(x.b) : '') + '<span></span></span>';
     }).join('');
     $$('.mk', relay).forEach(labelMark);
     $$('.stepc > span:last-child', relay).forEach(function (sp, i) { sp.textContent = t(st.steps[i].t); });
-    $('#stacknote').innerHTML = '<span class="stamp src">' + t('SOURCED') + '</span> ';
-    $('#stacknote').appendChild(document.createTextNode(t(st.name) + ' · ' + t(st.note)));
+    $('#stacknote').textContent = t(st.name) + ' · ' + t(st.note);
   }
-  $$('#s15 [data-stack]').forEach(function (b) { b.addEventListener('click', function () { show(14, +b.dataset.stack); }); });
-  hooks.s15 = { step: function (s, k) { paintStack(k); } };
-  // s16: arena stages
-  hooks.s16 = { step: function (s, k) {
-    $('#floor').dataset.s = String(k);
-    $$('.stage', s).forEach(function (g) { var i = +g.dataset.i; g.classList.toggle('now', i === k); g.classList.toggle('done', i < k); });
-  } };
+  $$('#s15 [data-stack]').forEach(function (b) {
+    b.addEventListener('click', function () { paintStack(+b.dataset.stack); });
+  });
+  hooks.s15 = { enter: function () { paintStack(0); } };
 
   /* ---------- presenter window ---------- */
   var pw = null, t0 = Date.now();
