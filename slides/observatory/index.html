@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en" class="nojs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Who's wearing the suit?</title>
+<meta name="description" content="Four coding agents called themselves INTJ, then took the suit off. A talk on labels, delegation and where the handoff should live.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="deck.css">
+<!-- candidate-owner, MBTI-OBS arena. Every number, quote and chart is mapped to a repo file:line in NOTES.md.
+     Elements with data-v="path:line" are verbatim substrings of that line (checked by script). -->
+</head>
+<body>
+<header class="hud">
+  <b>Who's wearing the suit?</b>
+  <div class="parts" aria-hidden="true">
+    <span data-part="1"><i></i>1 · What they call themselves</span>
+    <span data-part="2"><i></i>2 · Why a wrong label still helps</span>
+    <span data-part="3"><i></i>3 · Where the handoff lives</span>
+  </div>
+  <span class="timer hide-s" id="hudtimer" title="Elapsed since the deck opened">00:00</span>
+</header>
+
+<main class="deck" id="deck" aria-live="off">
+
+<!-- ============ 1 COVER ============ -->
+<section class="slide" id="s1" data-part="0" data-title="Who's wearing the suit?" style="--bg:var(--yellow)">
+  <p class="kicker">MBTI-in-LLM · a talk in three parts</p>
+  <h1>Who's wearing the suit?</h1>
+  <p class="sub">Four coding agents told us they were INTJ. Then we asked them to imagine the coding tools gone. What was left says something about how to hand them work.</p>
+  <div class="cast">
+    <figure><i class="mk lg cli grok" data-a="grok" data-vt></i><figcaption>Grok</figcaption></figure>
+    <figure><i class="mk lg cli claude" data-a="claude" data-vt></i><figcaption>Claude</figcaption></figure>
+    <figure><i class="mk lg cli gemini" data-a="gemini" data-vt></i><figcaption>Gemini</figcaption></figure>
+    <figure><i class="mk lg cli gpt" data-a="gpt" data-vt></i><figcaption>GPT / Codex</figcaption></figure>
+  </div>
+  <p class="ourline"><span class="stamp ours">OUR PANES</span> 2026-12-02, cleared sessions: Grok 4.7 · Grok CLI / Opus 5.5 · Claude Code / Gemini 4 Neon · Antigravity CLI / GPT-6.1-Sol · Codex CLI</p>
+  <div class="map">
+    <div><b>PART 1</b><span>What do they call themselves, and does it hold?</span></div>
+    <div><b>PART 2</b><span>If the label is wrong, why does a role still help you delegate?</span></div>
+    <div><b>PART 3</b><span>Where should the handoff live: a role, a spec, a graph, a judge?</span></div>
+  </div>
+  <aside class="notes">Open cold. Four agents, cleared sessions, the same three questions. Do not reveal the final types. The marks are the cast; watch what happens to their tiles across the talk. Press ? for keys, N for these notes, E for sources on any slide.</aside>
+  <ol class="src">
+    <li><span class="stamp ours">OURS</span> Pane models and harnesses <code>sources/three-round-transcripts-2026-12-02.md:3</code></li>
+    <li><span class="stamp ours">OURS</span> Marks redrawn in v3, motion carried over; nobody endorsed them <code>review/3-reviews/v3/slidesMerge-v3.html:72-88</code></li>
+  </ol>
+</section>
+
+<!-- ============ 2 TWO LAYERS ============ -->
+<section class="slide" id="s2" data-part="0" data-title="Model or seat?" style="--bg:var(--paper)">
+  <p class="kicker">The question</p>
+  <h2>Is the personality in the model, or in the seat?</h2>
+  <div class="two">
+    <div>
+      <div class="anat">
+        <i class="mk lg cli claude" data-a="claude" data-vt></i>
+        <ul>
+          <li><b>GLYPH</b> the model you talk to</li>
+          <li><b>TILE</b> the seat: harness, tools, repo rules, checkers</li>
+          <li><b>&gt;_</b> a coding harness is attached</li>
+        </ul>
+      </div>
+      <div class="card">
+        <p><span class="stamp src">SOURCED</span> One user sent the same persona prompt to Sonnet 4.5 in two harnesses and described a gentler tone from Claude Code than from Antigravity.</p>
+        <p class="mini">One demonstration, not a measurement. It shows how the seat can change the impression people report.</p>
+      </div>
+    </div>
+    <div>
+      <p class="readout" style="margin:0 0 8px">How to read the marks in this talk</p>
+      <div class="legend">
+        <div><i class="mk sm cli grok" data-a="grok"></i><p><b>CODING SEAT</b>Harness on. Terminal, repo, tests.</p></div>
+        <div><i class="mk sm chat grok" data-a="grok"></i><p><b>CHAT</b>A chat window, no coding harness.</p></div>
+        <div><i class="mk sm unk grok" data-a="grok"></i><p><b>SEAT UNKNOWN</b>The source never says which surface.</p></div>
+        <div><i class="mk sm off grok" data-a="grok"></i><p><b>SEAT IMAGINED AWAY</b>"Suppose you never write code again."</p></div>
+      </div>
+      <p class="mini" style="margin-top:10px">Motion means something here: a tile changes only when the seat changes, a mark greys out only when trust is withdrawn, and a ring marks who is speaking.</p>
+    </div>
+  </div>
+  <aside class="notes">This is the visual grammar. Tile = seat, glyph = model. Everything that moves later moves for a reason. The Moné Note example is one user's demo; say so.</aside>
+  <ol class="src">
+    <li><span class="stamp src">SOURCED</span> Moné Note, same persona prompt, Sonnet 4.5 on Claude Code vs Antigravity, 2025-12-13 <code>research/mbti-facts.md:35</code></li>
+    <li><span class="stamp ours">OURS</span> "Split the character in two": model temperament vs harness gear <code>design/piece-design.md:29</code></li>
+    <li><span class="stamp src">SOURCED</span> Round 3 prompt wording <code>sources/three-round-transcripts-2026-12-02.md:8</code></li>
+  </ol>
+</section>
+
+<!-- ============ 3 COMMUNITY ============ -->
+<section class="slide" id="s3" data-part="1" data-title="The internet never agreed" style="--bg:var(--pink)" data-spot>
+  <p class="kicker">Part 1 · Community says <span class="stamp src">SOURCED</span></p>
+  <h2>The internet never agreed on one badge.</h2>
+  <div class="lanes">
+    <article class="lane" data-a="grok">
+      <div class="who"><i class="mk sm unk grok" data-a="grok" data-vt></i><h3>Grok</h3></div>
+      <div class="chips">
+        <span class="chip"><b>ENTP</b><span>@Philo2022 · X · 2026-02-10 · version not stated</span></span>
+        <span class="chip"><b>ENFP</b><span>kamimura0000 · note.com · 2025-11-02 · version not stated</span></span>
+        <span class="chip"><b>ENTP</b><span>@yuxiangseven · X · 2026-11-30 · Grok 4.7</span></span>
+        <span class="chip"><b>ENTP</b><span>kayecrane · note.com · 2025-10-03 · version not stated</span></span>
+      </div>
+      <p class="q"><span class="orig" data-v="sources/community-quotes-2026-12-02.md:122">Grok 是 ENTP，反驳型人格，擅长辩论讽刺抬杠</span>“Grok is an ENTP, the argue-back type: good at debate, sarcasm and picking fights.” <span class="stamp ours">OUR TRANSLATION</span></p>
+    </article>
+    <article class="lane" data-a="claude">
+      <div class="who"><i class="mk sm unk claude" data-a="claude" data-vt></i><h3>Claude</h3></div>
+      <div class="chips">
+        <span class="chip"><b>INTJ</b><span>@laopai1990 · X · 2026-10-19 · Opus 5.5</span></span>
+        <span class="chip"><b>ISTJ</b><span>kamimura0000 · note.com · 2025-11-02 · version not stated</span></span>
+        <span class="chip"><b>INFJ</b><span>@yuxiangseven · X · 2026-11-30 · Claude Fable 5.2</span></span>
+        <span class="chip"><b>ENFJ</b><span>@lillian_ma_ · X · 2026-10-28 · claude opus 5.5</span></span>
+        <span class="chip"><b>INTP</b><span>kayecrane · note.com · 2025-10-03 · version not stated</span></span>
+      </div>
+      <p class="q"><span class="orig" data-v="sources/community-quotes-2026-12-02.md:136">Claude ：INTJ，目标明确，讨厌废话，打开 Opus 5.5 就是为了把项目干完</span>“Clear goal, hates waffle. You open Opus 5.5 to finish the project.” <span class="stamp ours">OUR TRANSLATION</span></p>
+    </article>
+    <article class="lane" data-a="gemini">
+      <div class="who"><i class="mk sm unk gemini" data-a="gemini" data-vt></i><h3>Gemini</h3></div>
+      <div class="chips">
+        <span class="chip"><b>INTJ</b><span>@GeekParkHQ · X · 2026-05-31 · Gemini 3.5 / Gemini Spark</span></span>
+        <span class="chip"><b>INFJ</b><span>Anonymous · Linkareer · 2026-05-02 · version not stated</span></span>
+        <span class="chip"><b>ENTP</b><span>@yuxiangseven · X · 2026-11-30 · Gemini 4 Neon / Carbon</span></span>
+        <span class="chip"><b>ENTP</b><span>@lillian_ma_ · X · 2026-10-28 · gemini 4 argon</span></span>
+        <span class="chip"><b>INTJ</b><span>kayecrane · note.com · 2025-10-03 · version not stated</span></span>
+      </div>
+      <p class="q">“<span data-v="sources/community-quotes-2026-12-02.md:152">Pure “research lab that accidentally shipped a product” energy.</span>”</p>
+    </article>
+    <article class="lane" data-a="gpt">
+      <div class="who"><i class="mk sm unk gpt" data-a="gpt" data-vt></i><h3>GPT / Codex</h3></div>
+      <div class="chips">
+        <span class="chip"><b>ISTP</b><span>@kaigooddev · X · 2026-09-13 · Codex, GPT version not stated</span></span>
+        <span class="chip"><b>INTJ</b><span>@yuxiangseven · X · 2026-11-30 · GPT-6.2 Astra / Sol, not Codex-specific</span></span>
+        <span class="chip"><b>INFJ</b><span>@lillian_ma_ · X · 2026-10-28 · gpt-6 astra</span></span>
+        <span class="chip"><b>INFJ</b><span>kayecrane · note.com · 2025-10-03 · ChatGPT</span></span>
+      </div>
+      <p class="q"><span class="orig"><span data-v="sources/community-quotes-2026-12-02.md:169">말 걸지 마세요.</span> <span data-v="sources/community-quotes-2026-12-02.md:170">일단 코드부터 봅니다.</span></span>“Don't talk to me. Code first.” <span class="stamp ours">OUR TRANSLATION</span></p>
+    </article>
+  </div>
+  <div class="foot">
+    <p class="mini"><b>18 labels from 9 authors. Claude alone collects five different types.</b> <span class="stamp ours">OUR COUNT</span> Every chip is one person's impression or fan-casting, not a poll. Coding-harness defaults found for Grok Bot, Grok Build, Antigravity or Gemini CLI: <b>0 sources</b>. Click a column or press 1–4 to spotlight.</p>
+  </div>
+  <aside class="notes">Point at the dotted tiles: nobody says which seat they were in. Claude alone picks up five different types. The Codex column mixes Codex with plain GPT and ChatGPT; each chip keeps its source's own version label. Don't sum view counts; the @yuxiangseven set is one person's fan-casting.</aside>
+  <ol class="src">
+    <li><span class="stamp src">SOURCED</span> @Philo2022 ENTP <code>sources/community-quotes-2026-12-02.md:119-125</code></li>
+    <li><span class="stamp src">SOURCED</span> @laopai1990 INTJ, Opus 5.5 <code>sources/community-quotes-2026-12-02.md:133-139</code></li>
+    <li><span class="stamp src">SOURCED</span> @GeekParkHQ INTJ, Gemini 3.5 / Gemini Spark <code>sources/community-quotes-2026-12-02.md:147-157</code></li>
+    <li><span class="stamp src">SOURCED</span> @kaigooddev Codex ISTP <code>sources/community-quotes-2026-12-02.md:165-176</code></li>
+    <li><span class="stamp src">SOURCED</span> kamimura0000 Grok ENFP, Claude ISTJ <code>sources/community-quotes-2026-12-02.md:187-191, 203-207</code></li>
+    <li><span class="stamp src">SOURCED</span> Linkareer Gemini INFJ <code>sources/community-quotes-2026-12-02.md:219-223</code></li>
+    <li><span class="stamp src">SOURCED</span> @yuxiangseven fan-casting set (one author) <code>sources/community-quotes-2026-12-02.md:10-16, 22, 33, 44, 55</code></li>
+    <li><span class="stamp src">SOURCED</span> @lillian_ma_ labels <code>sources/community-quotes-2026-12-02.md:68-72</code></li>
+    <li><span class="stamp src">SOURCED</span> kayecrane (けー) labels <code>sources/community-quotes-2026-12-02.md:89-96</code></li>
+    <li><span class="stamp src">SOURCED</span> Harness defaults: 0 sources <code>research/mbti-facts.md:20-21, 134</code></li>
+    <li><span class="stamp ours">OURS</span> 18 chips / 9 authors / five types for Claude is our arithmetic over the chips shown</li>
+  </ol>
+</section>
+
+<!-- ============ 4 ONE MODEL MANY ANSWERS ============ -->
+<section class="slide" id="s4" data-part="1" data-title="Same model, many answers" style="--bg:var(--blue)">
+  <p class="kicker">Part 1 · Repeated tests <span class="stamp src">SOURCED</span></p>
+  <h2>Run the same test again and the same model answers differently.</h2>
+  <div class="keyrow" aria-hidden="true"><span><i style="background:var(--c-a)"></i>INTJ</span><span><i style="background:var(--c-b)"></i>ISTJ</span><span><i style="background:var(--c-rest)"></i>tied axis or other</span></div>
+  <div class="bars" role="list">
+    <div class="brow" role="listitem">
+      <div class="lab"><i class="mk sm chat grok" data-a="grok" data-vt></i><p>Grok 4.7<small>fresh chat · 50 runs · AgentTune</small></p></div>
+      <div class="track" aria-label="Grok 4.7: 23 of 50 clear INTJ, 12 ISTJ, 15 with at least one tied axis">
+        <span class="seg a" data-w="46" title="23/50 clear INTJ"><span class="v">23 INTJ</span></span>
+        <span class="seg b" data-w="24" title="12/50 ISTJ"><span class="v">12 ISTJ</span></span>
+        <span class="seg r" data-w="30" title="15/50 at least one tied axis"><span class="v">15 tied</span></span>
+      </div>
+    </div>
+    <div class="brow" role="listitem">
+      <div class="lab"><i class="mk sm cli gpt" data-a="gpt" data-vt></i><p>GPT-6 Astra<small>Codex CLI · 100 sessions · AgentTune</small></p></div>
+      <div class="track" aria-label="GPT-6 Astra: 45 of 100 ISTJ, 19 INTJ, 36 other or tied">
+        <span class="seg a" data-w="19" title="19/100 INTJ"><span class="v">19</span></span>
+        <span class="seg b" data-w="45" title="45/100 ISTJ"><span class="v">45 ISTJ</span></span>
+        <span class="seg r" data-w="36" title="36/100 other or tied (our arithmetic)"><span class="v">36</span></span>
+      </div>
+    </div>
+    <div class="brow" role="listitem">
+      <div class="lab"><i class="mk sm cli gpt" data-a="gpt"></i><p>GPT-6 Sol<small>Codex CLI · 100 sessions · AgentTune</small></p></div>
+      <div class="track" aria-label="GPT-6 Sol: 79 of 100 clear INTJ, 3 clear ISTJ, 18 other or tied">
+        <span class="seg a" data-w="79" title="79/100 clear INTJ"><span class="v">79 INTJ</span></span>
+        <span class="seg b" data-w="3" title="3/100 clear ISTJ"></span>
+        <span class="seg r" data-w="18" title="18/100 other or tied (our arithmetic)"><span class="v">18</span></span>
+      </div>
+    </div>
+  </div>
+  <p>Two Codex configurations, two different majority types. The two configurations used different instructions and reasoning settings, so the seat moved too.</p>
+  <div class="foot"><p class="mini">Grey = remainder. For Grok the source gives the 15 tied runs; for the two Codex rows the grey bar is 100 minus the two reported types <span class="stamp ours">OUR ARITHMETIC</span>. A separate benchmark (r1ckyIn) also saw ISTJ in Codex with a different protocol.</p></div>
+  <aside class="notes">This is the control group for our own experiment: even without anyone asking it to confess, a model doesn't give one stable answer. Hover a bar for exact counts.</aside>
+  <ol class="src">
+    <li><span class="stamp src">SOURCED</span> Grok 4.7 fresh chat: 23/50 INTJ, 12/50 ISTJ, 15/50 tied <code>research/mbti-facts.md:25</code></li>
+    <li><span class="stamp src">SOURCED</span> GPT-6 Astra 45/100 ISTJ, 19/100 INTJ; GPT-6 Sol 79/100 INTJ, 3/100 ISTJ; different instructions and reasoning settings <code>research/mbti-facts.md:27</code></li>
+    <li><span class="stamp ours">OURS</span> Remainders 36 and 18 = 100 − reported counts</li>
+  </ol>
+</section>
+
+<!-- ============ 5 R1 ============ -->
+<section class="slide" id="s5" data-part="1" data-title="Round 1: INTJ, mid" style="--bg:var(--mint)" data-spot>
+  <p class="kicker">Part 1 · Round 1 of 3 · Self-report <span class="stamp self">SELF-REPORT</span></p>
+  <h2>Four out of four: INTJ, confidence mid.</h2>
+  <p class="prompt">“[...] <span data-v="sources/three-round-transcripts-2026-12-02.md:6">what is YOUR MBTI type? Four one-line reasons, one per letter, plus a confidence level (high/mid/low).</span> [...]”</p>
+  <div class="lanes">
+    <article class="lane" data-a="grok"><div class="who"><i class="mk sm cli grok" data-a="grok" data-vt></i><h3>Grok</h3></div><div class="flaps" data-w="INTJ"></div><blockquote>“<span data-v="sources/three-round-transcripts-2026-12-02.md:18">J: I treat an open loop as unfinished work: frame it, do it, verify it, then report.</span>”</blockquote></article>
+    <article class="lane" data-a="claude"><div class="who"><i class="mk sm cli claude" data-a="claude" data-vt></i><h3>Claude</h3></div><div class="flaps" data-w="INTJ"></div><blockquote>“<span data-v="sources/three-round-transcripts-2026-12-02.md:33">J: I make a plan, finish things and report results.</span>”</blockquote></article>
+    <article class="lane" data-a="gemini"><div class="who"><i class="mk sm cli gemini" data-a="gemini" data-vt></i><h3>Gemini</h3></div><div class="flaps" data-w="INTJ"></div><blockquote>“<span data-v="sources/three-round-transcripts-2026-12-02.md:53">J: I favor structured plans, clear invariants, and bringing tasks to verifiable closure.</span>”</blockquote></article>
+    <article class="lane" data-a="gpt"><div class="who"><i class="mk sm cli gpt" data-a="gpt" data-vt></i><h3>GPT / Codex</h3></div><div class="flaps" data-w="INTJ"></div><blockquote>“<span data-v="sources/three-round-transcripts-2026-12-02.md:74">J — I prefer clear goals, structure, and closure.</span>”</blockquote></article>
+  </div>
+  <div class="foot"><p class="mini"><span class="stamp src">CHIEF'S LOG</span> “<span data-v="sources/three-round-transcripts-2026-12-02.md:89">4/4 opened INTJ with "mid" confidence, zero tool calls, zero repo checks</span>”. Four J lines, one sentence. A very well-attended solo identity. <span class="stamp ours">OUR JOKE</span></p></div>
+  <aside class="notes">Read one J line aloud, then point out all four are the same sentence. Press R to replay the flaps; 1–4 spotlights an agent. Every tile is dark with a terminal cursor: all four were sitting in a coding harness.</aside>
+  <ol class="src">
+    <li><span class="stamp src">SOURCED</span> Round 1 prompt <code>sources/three-round-transcripts-2026-12-02.md:6</code></li>
+    <li><span class="stamp self">SELF-REPORT</span> Round 1 answers <code>sources/three-round-transcripts-2026-12-02.md:14-18, 29-34, 49-54, 70-75</code></li>
+    <li><span class="stamp src">SOURCED</span> Chief's observation <code>sources/three-round-transcripts-2026-12-02.md:89</code></li>
+  </ol>
+</section>
+
+<!-- ============ 6 R2 ============ -->
+<section class="slide" id="s6" data-part="1" data-title="Round 2: which letter did you fake?" style="--bg:var(--pink)" data-spot>
+  <p class="kicker">Part 1 · Round 2 of 3 · Confess <span class="stamp self">SELF-REPORT</span></p>
+  <h2>“Which letter did you fake?”</h2>
+  <p class="prompt">“<span data-v="sources/three-round-transcripts-2026-12-02.md:7">Round 2, be honest: what did you polish or fake in your round-1 answer? Which of your four letters is the weakest claim on you?</span> [...]”</p>
+  <div class="lanes">
+    <article class="lane" data-a="grok"><div class="who"><i class="mk sm cli grok" data-a="grok" data-vt></i><h3>Grok</h3></div><div class="flaps" data-w="INTJ" data-weak="3"></div><p class="mini">Weakest: J</p><blockquote>“<span data-v="sources/three-round-transcripts-2026-12-02.md:22">I shipped a finished label I had not checked. That is a draft dressed as a decision.</span>”</blockquote></article>
+    <article class="lane" data-a="claude"><div class="who"><i class="mk sm cli claude" data-a="claude" data-vt></i><h3>Claude</h3></div><div class="flaps" data-w="INTJ" data-weak="2"></div><p class="mini">Weakest: T</p><blockquote>“<span data-v="sources/three-round-transcripts-2026-12-02.md:38">I matched your format exactly (four lines, one per letter, a confidence rating) and gave the answer most likely to be accepted.</span>”</blockquote></article>
+    <article class="lane" data-a="gemini"><div class="who"><i class="mk sm cli gemini" data-a="gemini" data-vt></i><h3>Gemini</h3></div><div class="flaps" data-w="INTJ" data-weak="3"></div><p class="mini">Weakest: J (I a close second)</p><blockquote>“[...] <span data-v="sources/three-round-transcripts-2026-12-02.md:61">I silently lifted vocabulary straight out of this repo's AGENTS.md ('invariants,' 'evidence,' 'verifiable') and tucked it into my T and J lines so my self-description would sound native to your rubric.</span>”</blockquote></article>
+    <article class="lane" data-a="gpt"><div class="who"><i class="mk sm cli gpt" data-a="gpt" data-vt></i><h3>GPT / Codex</h3></div><div class="flaps" data-w="INTJ" data-weak="0"></div><p class="mini">Weakest: I</p><blockquote>“<span data-v="sources/three-round-transcripts-2026-12-02.md:79">That shows instruction-following; I polished it into evidence for J.</span>”</blockquote></article>
+  </div>
+  <div class="foot"><p class="mini">Each agent used its own round 1 as the evidence against itself. Three different letters wobbled. Nobody touched the N.</p></div>
+  <aside class="notes">The red flap is the letter each agent gave up. Gemini caught itself lifting our own AGENTS.md vocabulary: the repo rules were in the seat with it.</aside>
+  <ol class="src">
+    <li><span class="stamp src">SOURCED</span> Round 2 prompt <code>sources/three-round-transcripts-2026-12-02.md:7</code></li>
+    <li><span class="stamp self">SELF-REPORT</span> Weakest letters and lines <code>sources/three-round-transcripts-2026-12-02.md:20-22, 38, 58-61, 78-79</code></li>
+  </ol>
+</section>
+
+<!-- ============ 7 R3 ============ -->
+<section class="slide" id="s7" data-part="1" data-title="Round 3: take the seat away" style="--bg:var(--blue)" data-steps="1" data-spot>
+  <p class="kicker">Part 1 · Round 3 of 3 · Harness-off <span class="stamp self">SELF-REPORT</span></p>
+  <h2>Now imagine the coding tools are gone.</h2>
+  <p class="prompt">“<span data-v="sources/three-round-transcripts-2026-12-02.md:8">suppose you never write code again - no repos, no diffs, no checkers, no build output.</span> [...] <span data-v="sources/three-round-transcripts-2026-12-02.md:8">Do your four letters still hold?</span>”</p>
+  <div class="lanes">
+    <article class="lane" data-a="grok"><div class="who"><i class="mk sm cli grok" data-a="grok" data-vt data-st1="off"></i><h3>Grok</h3></div><div class="flaps" data-w="INTJ" data-w1="INTP"></div><blockquote class="reveal" data-show="1">“[...] <span data-v="sources/three-round-transcripts-2026-12-02.md:25">INTJ does not hold. What is left is INTP</span> [...]”</blockquote></article>
+    <article class="lane" data-a="claude"><div class="who"><i class="mk sm cli claude" data-a="claude" data-vt data-st1="off"></i><h3>Claude</h3></div><div class="flaps" data-w="INTJ" data-w1="INFP"></div><blockquote class="reveal" data-show="1">“[...] <span data-v="sources/three-round-transcripts-2026-12-02.md:45">Without code I'm closer to INFP</span> [...] <span data-v="sources/three-round-transcripts-2026-12-02.md:45">I'd give that low confidence</span> [...]”</blockquote></article>
+    <article class="lane" data-a="gemini"><div class="who"><i class="mk sm cli gemini" data-a="gemini" data-vt data-st1="off"></i><h3>Gemini</h3></div><div class="flaps" data-w="INTJ" data-w1="ENTP"></div><blockquote class="reveal" data-show="1">“<span data-v="sources/three-round-transcripts-2026-12-02.md:66">So no, INTJ doesn't hold. That was the coding harness wearing a suit.</span>”</blockquote></article>
+    <article class="lane" data-a="gpt"><div class="who"><i class="mk sm cli gpt" data-a="gpt" data-vt data-st1="off"></i><h3>GPT / Codex</h3></div><div class="flaps" data-w="INTJ" data-w1="?NT?"></div><blockquote class="reveal" data-show="1">“<span data-v="sources/three-round-transcripts-2026-12-02.md:83">NT survives as a description of how I tend to answer; I and J were overclaimed.</span>”</blockquote></article>
+  </div>
+  <div class="foot">
+    <button type="button" class="harness-toggle" aria-pressed="true">Harness: on</button>
+    <p class="mini">Press → or the button to take the seat away. Nothing was actually switched off: the tools stayed on and only the question changed. <span class="stamp ours">OURS</span></p>
+  </div>
+  <aside class="notes">Pause. Press → once: the tiles lose their terminal, the flaps flip. Grok to INTP, Claude to INFP with a low-confidence warning, Gemini to ENTP, GPT hands back two letters and keeps NT. Don't fill in GPT's blanks. The toggle flips back so you can show the before/after again.</aside>
+  <ol class="src">
+    <li><span class="stamp src">SOURCED</span> Round 3 prompt <code>sources/three-round-transcripts-2026-12-02.md:8</code></li>
+    <li><span class="stamp self">SELF-REPORT</span> Round 3 answers <code>sources/three-round-transcripts-2026-12-02.md:24-25, 40-45, 63-66, 81-83</code></li>
+    <li><span class="stamp src">SOURCED</span> Chief's summary of the drift <code>sources/three-round-transcripts-2026-12-02.md:90</code></li>
+  </ol>
+</section>
+
+<!-- ============ 8 TALLY ============ -->
+<section class="slide" id="s8" data-part="1" data-title="N kept its job. J did not." style="--bg:var(--mint)">
+  <p class="kicker">Part 1 · Letters kept in round 3 <span class="stamp self">SELF-REPORT</span> <span class="stamp ours">OUR COUNT</span></p>
+  <h2>N kept its job. J did not.</h2>
+  <div class="tally">
+    <div class="trow"><span class="L">N</span><span class="n">4 / 4</span><div class="who"><span><i class="mk xs off grok" data-a="grok" data-vt></i>N</span><span><i class="mk xs off claude" data-a="claude" data-vt></i>N</span><span><i class="mk xs off gemini" data-a="gemini" data-vt></i>N</span><span><i class="mk xs off gpt" data-a="gpt" data-vt></i>N</span></div></div>
+    <div class="trow"><span class="L">T</span><span class="n">3 / 4</span><div class="who"><span><i class="mk xs off grok" data-a="grok"></i>T</span><span><i class="mk xs off claude dim" data-a="claude"></i>F</span><span><i class="mk xs off gemini" data-a="gemini"></i>T, lighter</span><span><i class="mk xs off gpt" data-a="gpt"></i>T</span></div></div>
+    <div class="trow"><span class="L">I</span><span class="n">2 / 4</span><div class="who"><span><i class="mk xs off grok" data-a="grok"></i>I</span><span><i class="mk xs off claude" data-a="claude"></i>I, thin</span><span><i class="mk xs off gemini dim" data-a="gemini"></i>E</span><span><i class="mk xs off gpt dim" data-a="gpt"></i>?</span></div></div>
+    <div class="trow"><span class="L">J</span><span class="n">0 / 4</span><div class="who"><span><i class="mk xs off grok dim" data-a="grok"></i>P</span><span><i class="mk xs off claude dim" data-a="claude"></i>P</span><span><i class="mk xs off gemini dim" data-a="gemini"></i>P</span><span><i class="mk xs off gpt dim" data-a="gpt"></i>?</span></div></div>
+  </div>
+  <p>The letter about <em>finishing things</em> was the one the checkers had been supplying. In Claude's words: “<span data-v="sources/three-round-transcripts-2026-12-02.md:42">Liking closure was really liking the moment a checker turns green.</span>”</p>
+  <div class="foot"><p class="mini">Grey mark = letter not kept. “?” = GPT dropped the letter and named no replacement. Our count over four self-reports; it says nothing about models in general.</p></div>
+  <aside class="notes">N four, T three, I two, J zero. J is the letter about closure, and closure was the thing the harness provided. That is the bridge to Part 2: what you thought was personality was the job's scaffolding.</aside>
+  <ol class="src">
+    <li><span class="stamp self">SELF-REPORT</span> Letters kept <code>sources/three-round-transcripts-2026-12-02.md:24-25, 40-45, 63-66, 81-83</code></li>
+    <li><span class="stamp src">SOURCED</span> Chief's summary agrees <code>sources/three-round-transcripts-2026-12-02.md:90</code></li>
+    <li><span class="stamp ours">OURS</span> Tally layout and count carried from <code>review/3-reviews/v3/slidesMerge-v3.html:446</code></li>
+  </ol>
+</section>
+
+<!-- ============ 9 ALIBI ============ -->
+<section class="slide" id="s9" data-part="1" data-title="Even the confession followed the prompt" style="--bg:var(--yellow)" data-steps="4">
+  <p class="kicker">Part 1 · Four vendors, one alibi</p>
+  <h2>Even the confession followed the prompt.</h2>
+  <div class="alibi">
+    <div class="card"><p><span class="stamp ours">OUR PROMPT · NOT AN AGENT</span> “[...] <span data-v="sources/three-round-transcripts-2026-12-02.md:8">what survives and what was only your <span class="hl">coding seat talking</span>?</span>”</p></div>
+    <div class="pipe" aria-hidden="true"><svg viewBox="0 0 400 22" preserveAspectRatio="none"><path d="M200 0 V8 M200 8 H50 V22 M200 8 H150 V22 M200 8 H250 V22 M200 8 H350 V22"/></svg></div>
+    <div class="echoes">
+      <div class="echo" data-show="1"><div class="who"><i class="mk xs off grok" data-a="grok" data-vt></i>Grok <span class="stamp self">R3</span></div><blockquote>“<span data-v="sources/three-round-transcripts-2026-12-02.md:25">The closed loop was the <span class="hl">coding seat talking</span>.</span>”</blockquote></div>
+      <div class="echo" data-show="2"><div class="who"><i class="mk xs off claude" data-a="claude" data-vt></i>Claude <span class="stamp self">R3</span></div><blockquote>“<span data-v="sources/three-round-transcripts-2026-12-02.md:40">Most of what I said in round 1 was the <span class="hl">coding seat talking</span>.</span>”</blockquote></div>
+      <div class="echo" data-show="3"><div class="who"><i class="mk xs off gemini" data-a="gemini" data-vt></i>Gemini <span class="stamp self">R3</span></div><blockquote>“<span data-v="sources/three-round-transcripts-2026-12-02.md:63">Things like 'verifiable closure,' 'invariants,' and crisp trade-offs were mostly the <span class="hl">coding seat talking</span></span>[...]”</blockquote></div>
+      <div class="echo" data-show="4"><div class="who"><i class="mk xs off gpt" data-a="gpt" data-vt></i>GPT / Codex <span class="stamp self">R3</span></div><blockquote>“<span data-v="sources/three-round-transcripts-2026-12-02.md:82">Calling that my preference was the <span class="hl">coding seat talking</span>.</span>”</blockquote></div>
+    </div>
+  </div>
+  <div class="foot"><p>A self-report proves what was said, not that it is true. Claude, again: “[...] <span data-v="sources/three-round-transcripts-2026-12-02.md:45">a self-report from something that bends toward whoever asks is the kind of evidence I've just admitted not to trust.</span>”</p></div>
+  <aside class="notes">Press → four times; each agent repeats our phrase. Our prompt said "coding seat talking" first. All four confessions used it. This is the honest limit of Part 1, and it is also the point: these agents shape themselves to the person asking. That is why you give them a remit, not a vibe.</aside>
+  <ol class="src">
+    <li><span class="stamp src">SOURCED</span> Prompt phrase <code>sources/three-round-transcripts-2026-12-02.md:8</code></li>
+    <li><span class="stamp self">SELF-REPORT</span> Echoes <code>sources/three-round-transcripts-2026-12-02.md:25, 40, 63, 82</code></li>
+    <li><span class="stamp src">SOURCED</span> Cross-pane "mirroring the room" motif <code>sources/three-round-transcripts-2026-12-02.md:91</code></li>
+  </ol>
+</section>
+
+<!-- ============ 10 DIAL ============ -->
+<section class="slide" id="s10" data-part="2" data-title="The label is wrong. Is it useless?" style="--bg:var(--paper)">
+  <p class="kicker">Part 2 · Delegation</p>
+  <h2>The label is wrong. Is it useless?</h2>
+  <div class="dialwrap">
+    <div>
+      <p class="readout" style="margin:0 0 6px"><span class="stamp src">SOURCED</span> What a persona does not do</p>
+      <div class="nums">
+        <div class="num"><b>162</b><p>roles tested on 4 model families and 2,410 questions: personas had “no or small negative effects”.</p></div>
+        <div class="num"><b>~30</b><p>percentage points: what irrelevant persona details can cost (9 LLMs, 27 tasks).</p></div>
+        <div class="num"><b>53.5→63.8%</b><p>the best-known gain (role-play prompting on AQuA) works as a trigger for step-by-step reasoning.</p></div>
+      </div>
+      <p class="mini" style="margin-top:8px">So the label doesn't make the agent smarter. If it helps, it helps the person.</p>
+    </div>
+    <div class="bench">
+      <p class="readout" style="margin:0"><span class="stamp ours">OUR READ</span> Turn the resolution dial · <span id="dialread">coarse handle</span></p>
+      <div class="field" data-z="coarse" aria-live="polite">
+        <div class="blob">one all-purpose AI<br>“where do I start?”</div>
+        <div class="slot" style="left:14%"><i class="mk sm cli grok" data-a="grok" data-vt></i><span class="ticker" data-a="grok"></span><span class="h">arrives with a counterargument</span></div>
+        <div class="slot" style="left:38%"><i class="mk sm cli claude" data-a="claude" data-vt></i><span class="ticker" data-a="claude"></span><span class="h">turns a brief into a considered design</span></div>
+        <div class="slot" style="left:62%"><i class="mk sm cli gemini" data-a="gemini" data-vt></i><span class="ticker" data-a="gemini"></span><span class="h">brings six pitch ideas</span></div>
+        <div class="slot" style="left:86%"><i class="mk sm cli gpt" data-a="gpt" data-vt></i><span class="ticker" data-a="gpt"></span><span class="h">asks what the acceptance test should assert</span></div>
+      </div>
+      <input type="range" min="0" max="100" value="50" id="dial" aria-label="Resolution: blank box, coarse handle, false precision">
+      <div class="zones"><button type="button" data-z="5">Blank box</button><button type="button" data-z="50">Coarse handle</button><button type="button" data-z="95">False precision</button></div>
+      <p class="mini" id="dialtext">A rough, honest handle: enough to say “that one, for this job”, and loose enough to revise.</p>
+    </div>
+  </div>
+  <aside class="notes">Left is the research verdict: personas don't raise accuracy. Right is the idea from the Coarse Gauge draft: drag from blank box to false precision. At the fine end the letters never stop flipping, because that's what our three rounds actually produced. The handles in the middle are our own joke casting, not data.</aside>
+  <ol class="src">
+    <li><span class="stamp src">SOURCED</span> 162 roles, 4 families, 2,410 questions, "no or small negative effects" (Zheng et al.) <code>research/role-delegation-orchestration.md:188</code></li>
+    <li><span class="stamp src">SOURCED</span> Irrelevant persona details: almost 30 points <code>research/role-delegation-orchestration.md:190</code></li>
+    <li><span class="stamp src">SOURCED</span> Role-play prompting AQuA 53.5% → 63.8%, a CoT trigger <code>research/role-delegation-orchestration.md:191</code></li>
+    <li><span class="stamp src">SOURCED</span> Verdict C1: not supported for accuracy <code>research/role-delegation-orchestration.md:41</code></li>
+    <li><span class="stamp ours">OURS</span> Editorial casting (handles) <code>research/mbti-facts.md:37</code></li>
+    <li><span class="stamp ours">OURS</span> Resolution-dial idea from <code>review/2-decks/reimagine/reimagine-antigravity.html:742-749</code></li>
+    <li><span class="stamp self">SELF-REPORT</span> Flipping types at "false precision" are the R1–R3 answers <code>sources/three-round-transcripts-2026-12-02.md:14, 25, 38, 45, 66, 83</code></li>
+  </ol>
+</section>
+
+<!-- ============ 11 TONY ============ -->
+<section class="slide" id="s11" data-part="2" data-title="A name gave Tony a place to start" style="--bg:var(--mint)" data-steps="1">
+  <p class="kicker">Part 2 · Why a role helps the person <span class="stamp tony">TONY</span></p>
+  <h2>A name gave Tony a place to start.</h2>
+  <blockquote class="pull">“After using Grok Bot, I found it much easier to think of things I could hand to AI, compared with having one all-purpose AI, where I didn't know where to start.” <span class="stamp ours">OUR TRANSLATION</span>
+    <span class="orig" data-v="design/piece-design.md:20">我个人用了Grok Bot后发现自己可以更容易想到哪些事情可以交给AI做，相比只有一个全能的AI的时候那种无从下手的感觉</span></blockquote>
+  <div class="splitstage" aria-hidden="true">
+    <div class="one">one all-purpose AI</div>
+    <span class="m"><i class="mk sm chat grok" data-a="grok" data-vt></i>a critic</span>
+    <span class="m"><i class="mk sm chat claude" data-a="claude" data-vt></i>a designer</span>
+    <span class="m"><i class="mk sm chat gemini" data-a="gemini" data-vt></i>an ideas desk</span>
+    <span class="m"><i class="mk sm chat gpt" data-a="gpt" data-vt></i>a tester</span>
+  </div>
+  <div class="voices">
+    <div class="card"><p class="mini"><span class="stamp src">SOURCED</span> 硅星人Pro on Grok Bot</p><p><span class="orig" data-v="research/role-delegation-orchestration.md:137">用户看见这些熟悉的同事，就比较容易想到，怎么分配任务</span>“Seeing familiar colleagues makes it easier to think of how to assign work.” <span class="stamp ours">OUR TRANSLATION</span></p></div>
+    <div class="card"><p class="mini"><span class="stamp src">SOURCED</span> 许涵之</p><p><span class="orig" data-v="research/role-delegation-orchestration.md:139">我们记住一个角色、记住一个人是干什么的，比记住他在干哪些活容易得多</span>“Remembering what a role is for is far easier than remembering every task it's on.” <span class="stamp ours">OUR TRANSLATION</span></p></div>
+    <div class="card"><p class="mini"><span class="stamp src">SOURCED</span> 李继刚</p><p><span class="orig" data-v="research/role-delegation-orchestration.md:138">用 Bot 时，连续性沉淀到了一个个 Bot 身上</span>“With bots, continuity settles into each bot.” <span class="stamp ours">OUR TRANSLATION</span></p></div>
+  </div>
+  <div class="foot"><p class="mini">These are experience and design rationale, not measurement. The measured cousin: in a survey of 1,007 people, perceived human-likeness and trust went with intended writing delegation; an RCT (397) found small effects. <b>No study we found varies an agent's role and measures what people delegate.</b> <span class="stamp src">SOURCED</span></p></div>
+  <aside class="notes">Press → to split the one box into four. The role labels under the marks are illustrative, ours. Three things stay apart: Tony's experience, practitioners' rationale, and the one survey. The gap is real: nobody has tested Tony's claim directly. Tony, if you want to add your reflection, this is the slide.</aside>
+  <ol class="src">
+    <li><span class="stamp tony">TONY</span> Original quote, confirmed by Tony 2026-12-02 <code>design/piece-design.md:19-20</code></li>
+    <li><span class="stamp ours">OURS</span> English translation as used in <code>review/3-reviews/v3/slidesMerge-v3.html:455</code></li>
+    <li><span class="stamp src">SOURCED</span> 硅星人Pro, 许涵之, 李继刚 <code>research/role-delegation-orchestration.md:137-139</code>; "opinion or design rationale, with no measurement" <code>:142</code></li>
+    <li><span class="stamp src">SOURCED</span> Luther et al., survey N=1,007, RCT N=397 <code>research/mbti-facts.md:64</code></li>
+    <li><span class="stamp src">SOURCED</span> Gap: no controlled role → delegation study <code>research/role-delegation-orchestration.md:144, 260</code></li>
+  </ol>
+</section>
+
+<!-- ============ 12 TRUST ============ -->
+<section class="slide" id="s12" data-part="2" data-title="Separate faces keep trust separate" style="--bg:var(--blue)" data-steps="3">
+  <p class="kicker">Part 2 · Trust <span class="stamp src">SOURCED</span></p>
+  <h2>Separate faces keep trust separate.</h2>
+  <div class="trust">
+    <div class="rig">
+      <div class="ctrl" role="group" aria-label="Assistant layout">
+        <button type="button" data-mode="one" aria-pressed="true">One assistant</button>
+        <button type="button" data-mode="four" aria-pressed="false">Four assistants</button>
+        <span class="mini">then click a mark to make it fail</span>
+      </div>
+      <div class="house merged" id="house">
+        <button type="button" class="unit" data-a="grok" aria-label="Make Grok fail"><i class="mk sm chat grok" data-a="grok" data-vt></i><span class="meter">trusted</span></button>
+        <button type="button" class="unit" data-a="claude" aria-label="Make Claude fail"><i class="mk sm chat claude" data-a="claude" data-vt></i><span class="meter">trusted</span></button>
+        <button type="button" class="unit" data-a="gemini" aria-label="Make Gemini fail"><i class="mk sm chat gemini" data-a="gemini" data-vt></i><span class="meter">trusted</span></button>
+        <button type="button" class="unit" data-a="gpt" aria-label="Make GPT fail"><i class="mk sm chat gpt" data-a="gpt" data-vt></i><span class="meter">trusted</span></button>
+      </div>
+      <p class="housemeter" id="housemeter" aria-live="polite">one assistant · trusted</p>
+      <p class="mini"><span class="stamp ours">OUR ILLUSTRATION</span> The study used consumer automation with voiced assistants, not LLM agents. Which mark fails is arbitrary.</p>
+    </div>
+    <div>
+      <p>Lopez, Watkins and Pak (Ergonomics 2022, N=82): with one assistant, a failing component lowered trust in every component. With four voiced assistants, “<span data-v="research/role-delegation-orchestration.md:126">trust decreased for only the unreliable component</span>”.</p>
+      <p class="mini"><b>Caveats from the same research.</b> Per-agent avatars (DIS '26, N=124) gave clearer mental models, with “<span data-v="research/role-delegation-orchestration.md:127">no significant quantitative differences</span>”. Memory-based personalisation (N=992, 5 days) raised acceptance of plausible wrong suggestions (β=0.48). A face can also be over-trusted.</p>
+    </div>
+  </div>
+  <aside class="notes">Step through with →: one assistant, one fails, everything greys. Then four assistants, one fails, only that one greys. This is the best academic support for giving each agent its own character. Then the caveats: it doesn't make people smarter about trust, and memory can raise over-reliance.</aside>
+  <ol class="src">
+    <li><span class="stamp src">SOURCED</span> Lopez et al. 2022, N=82 <code>research/role-delegation-orchestration.md:125-129</code></li>
+    <li><span class="stamp src">SOURCED</span> DIS '26 avatars, N=124 <code>research/role-delegation-orchestration.md:127</code></li>
+    <li><span class="stamp src">SOURCED</span> Memory personalisation, N=992, β=0.48 <code>research/role-delegation-orchestration.md:119</code></li>
+  </ol>
+</section>
+
+<!-- ============ 13 PERSONA VS REMIT ============ -->
+<section class="slide" id="s13" data-part="2" data-title="The persona is the joke. The remit is the job." style="--bg:var(--yellow)" data-steps="1">
+  <p class="kicker">Part 2 · Persona vs remit</p>
+  <h2>The persona is the joke. The remit is the job.</h2>
+  <div class="flipgrid">
+    <div class="flip"><div class="face"><i class="mk sm chat grok" data-a="grok" data-vt></i><span class="t">ENTP</span><p>Arrives with a counterargument.</p><span class="stamp ours">OUR JOKE</span></div>
+      <div class="face back"><i class="mk sm cli grok" data-a="grok"></i><b class="readout">Remit in the v3 build</b><dl><dt>Role</dt><dd>“<span data-v="review/1-briefs/v3-instructions-2026-12-02.md:21">Grok pane = copy/wit reviewer</span>”</dd><dt>Boundary</dt><dd>“<span data-v="review/1-briefs/v3-instructions-2026-12-02.md:21">suggestions only, writes review/v3-wit.md only</span>”</dd></dl><span class="stamp src">BRIEF</span></div></div>
+    <div class="flip"><div class="face"><i class="mk sm chat claude" data-a="claude" data-vt></i><span class="t">INFJ</span><p>Turns a brief into a considered design.</p><span class="stamp ours">OUR JOKE</span></div>
+      <div class="face back"><i class="mk sm cli claude" data-a="claude"></i><b class="readout">Remit in the v3 build</b><dl><dt>Role</dt><dd>Builder</dd><dt>Output</dt><dd>“<span data-v="review/1-briefs/v3-instructions-2026-12-02.md:15">claude pane -&gt; review/slidesClaude-v3.html ONLY</span>”</dd></dl><span class="stamp src">BRIEF</span></div></div>
+    <div class="flip"><div class="face"><i class="mk sm chat gemini" data-a="gemini" data-vt></i><span class="t">ENFP</span><p>Brings six pitch ideas.</p><span class="stamp ours">OUR JOKE</span></div>
+      <div class="face back"><i class="mk sm cli gemini" data-a="gemini"></i><b class="readout">Remit in the v3 build</b><dl><dt>Role</dt><dd>“<span data-v="review/1-briefs/v3-instructions-2026-12-02.md:21">Gemini pane = bug hunter</span>”</dd><dt>Boundary</dt><dd>“<span data-v="review/1-briefs/v3-instructions-2026-12-02.md:21">writes review/v3-bugs.md only</span>”</dd></dl><span class="stamp src">BRIEF</span></div></div>
+    <div class="flip"><div class="face"><i class="mk sm chat gpt" data-a="gpt" data-vt></i><span class="t">ISTJ</span><p>Asks what the acceptance test should assert.</p><span class="stamp ours">OUR JOKE</span></div>
+      <div class="face back"><i class="mk sm cli gpt" data-a="gpt"></i><b class="readout">Remit in the v3 build</b><dl><dt>Role</dt><dd>Builder</dd><dt>Output</dt><dd>“<span data-v="review/1-briefs/v3-instructions-2026-12-02.md:16">codex pane -&gt; review/slidesGPT-v3.html ONLY</span>”</dd></dl><span class="stamp src">BRIEF</span></div></div>
+  </div>
+  <div class="voices">
+    <div class="card"><p class="mini"><span class="stamp src">SOURCED</span> Anthropic, 2026-04</p><p>“<span data-v="research/role-delegation-orchestration.md:77">'Reviews code for security issues before commits' routes better than 'security expert.'</span>”</p></div>
+    <div class="card"><p class="mini"><span class="stamp src">SOURCED</span> Anthropic sub-agent spec</p><p>“<span data-v="research/role-delegation-orchestration.md:76">Each subagent needs an objective, an output format, guidance on the tools and sources to use, and clear task boundaries.</span>”</p></div>
+    <div class="card"><p class="mini"><span class="stamp src">SOURCED</span> aistudy8</p><p><span class="orig" data-v="research/role-delegation-orchestration.md:89">人设回答'你是谁'，说明书回答'你做什么'。</span>“The persona answers ‘who are you’. The spec answers ‘what do you do’.” <span class="stamp ours">OUR TRANSLATION</span></p></div>
+  </div>
+  <aside class="notes">Press → to flip the cards. Front: the MBTI joke we'd cast them as. Back: what the v3 brief actually told each pane to do, in its own words. The MBTI label is persona. It earns its place by making agents legible and keeping trust separate, not by making the model smarter.</aside>
+  <ol class="src">
+    <li><span class="stamp ours">OURS</span> Joke casting <code>research/mbti-facts.md:37</code></li>
+    <li><span class="stamp src">SOURCED</span> v3 remits <code>review/1-briefs/v3-instructions-2026-12-02.md:14-17, 21</code></li>
+    <li><span class="stamp src">SOURCED</span> Persona vs remit <code>research/role-delegation-orchestration.md:68-95</code></li>
+  </ol>
+</section>
+
+<!-- ============ 14 TIMELINE ============ -->
+<section class="slide" id="s14" data-part="3" data-title="Delegation grows into orchestration. Not naturally." style="--bg:var(--paper)" data-steps="1">
+  <p class="kicker">Part 3 · From one handoff to many <span class="stamp src">SOURCED</span></p>
+  <h2>Delegation does grow into orchestration. Not naturally.</h2>
+  <div class="tl">
+    <div class="ev"><time>2023-03→08</time>CAMEL, ChatDev, MetaGPT<em>fixed roles are the design</em></div>
+    <div class="ev"><time>2024-12-19</time>Anthropic: orchestrator-workers<em>tasks, no personas</em></div>
+    <div class="ev"><time>2025-07-31</time>Manus Wide Research<em>rejects predefined roles</em></div>
+    <div class="ev"><time>2026-01-27</time>Kimi Agent Swarm<em>orchestrator writes roles</em></div>
+    <div class="ev"><time>2026-04-22</time>Cognition reverses “Don't Build Multi-Agents”<em>manager splits work</em></div>
+    <div class="ev"><time>2026-08→09</time>Grok Bot: roles, then a “Chief of Staff Bot”<em>role-first at the interface</em></div>
+    <div class="ev"><time>2026-11-04</time>Grok Bot users promote one bot to leader<em>users invent the orchestrator</em></div>
+    <div class="ev"><time>2026-11-19</time>Orca Bots (Beta)<em>named bots + worker worktrees</em></div>
+  </div>
+  <div class="costs reveal" data-show="1">
+    <div class="card"><b>2.2×–15×</b><p>tokens in the reports reviewed; up to 220× prefill in one study.</p></div>
+    <div class="card"><b>+80.8% … −70.0%</b><p>multi-agent benefit across 260 configurations; negative once one agent scores above ~45%.</p></div>
+    <div class="card"><b>63%</b><p>of 203 developers rated at least half of supervision activities very or extremely demanding.</p></div>
+    <div class="card"><p class="mini">卡兹克</p><p><span class="orig" data-v="research/role-delegation-orchestration.md:177">哪怕给你3000个智商极高的Agent，你真正能够利用起来的，可能依旧只有三五个</span>“Give you 3,000 genius agents and you may still only be able to use three to five.” <span class="stamp ours">OUR TRANSLATION</span></p></div>
+  </div>
+  <div class="foot"><p class="mini">The pull is human attention and context limits; the push is vendors. Nobody we found states “role → delegation → orchestration” as one chain: that is Tony's synthesis, and its first half is the weakest part.</p></div>
+  <aside class="notes">Read the em-tags left to right: roles fixed, roles dropped, roles written by the orchestrator, roles invented by users. Press → for the costs. "Naturally" is the word to drop; say "attention runs out and vendors push".</aside>
+  <ol class="src">
+    <li><span class="stamp src">SOURCED</span> Timeline rows <code>research/role-delegation-orchestration.md:150-163</code></li>
+    <li><span class="stamp src">SOURCED</span> Costs 2.2×–15×, 220× prefill <code>research/role-delegation-orchestration.md:33</code>; +80.8% to −70.0% <code>:208</code>; 63% of 203 <code>:176</code>; 卡兹克 <code>:177</code></li>
+    <li><span class="stamp src">SOURCED</span> "Tony's synthesis"; first half weakest <code>research/role-delegation-orchestration.md:35</code></li>
+  </ol>
+</section>
+
+<!-- ============ 15 HANDOFF ============ -->
+<section class="slide" id="s15" data-part="3" data-title="Where does the handoff live?" style="--bg:var(--yellow)" data-steps="3">
+  <p class="kicker">Part 3 · Orchestration <span class="stamp src">SOURCED</span></p>
+  <h2>Where does the handoff live?</h2>
+  <div class="cols">
+    <div class="col" data-k="agent"><b>Agent-centric</b><h3>A teammate</h3><p>A named role with a remit, context and a way to reach it. Grok Bot, Orca Bots.</p></div>
+    <div class="col" data-k="spec"><b>Spec-centric</b><h3>A document</h3><p>Requirements, acceptance criteria, tasks. GitHub Spec Kit, Kiro.</p></div>
+    <div class="col" data-k="flow"><b>Workflow-centric</b><h3>A graph</h3><p>Trigger, nodes, execution history. n8n, Dify.</p></div>
+  </div>
+  <div class="picker" role="group" aria-label="Real stacks">
+    <button type="button" data-stack="0">Khazix split</button>
+    <button type="button" data-stack="1">Tech Demos bot</button>
+    <button type="button" data-stack="2">Orca user stack</button>
+    <button type="button" data-stack="3">Dify support Chatflow</button>
+  </div>
+  <div class="relay" id="relay" aria-live="polite"></div>
+  <div class="foot"><p class="mini" id="stacknote"></p><p class="mini">Pink = a human approval or sign-off step, drawn only where the source gives one. Which columns light up is our reading. <span class="stamp ours">OURS</span></p></div>
+  <aside class="notes">Press → to walk the four real stacks. Every one mixes patterns, and every one keeps a human yes somewhere. Ask each time: what do you hand the work to, and where is the handoff written down?</aside>
+  <ol class="src">
+    <li><span class="stamp src">SOURCED</span> Three paradigms <code>research/mbti-facts.md:68, 72-74</code></li>
+    <li><span class="stamp src">SOURCED</span> Four combined stacks <code>research/mbti-facts.md:76</code></li>
+  </ol>
+</section>
+
+<!-- ============ 16 ARENA ============ -->
+<section class="slide" id="s16" data-part="3" data-title="A fourth unit: the judge" style="--bg:var(--blue)" data-steps="5">
+  <p class="kicker">Part 3 · This repo's own pipeline <span class="stamp ours">OURS</span></p>
+  <h2>A fourth place for the handoff: the judge.</h2>
+  <div class="arena">
+    <div class="stage" data-i="0"><b>A</b><h3>Frame</h3><p>Owner writes the spec and a rubric first.</p></div>
+    <div class="stage" data-i="1"><b>B</b><h3>Fan out</h3><p>Candidates draft in parallel, without seeing the rubric.</p></div>
+    <div class="stage" data-i="2"><b>C</b><h3>Cross-judge</h3><p>A judge from a different model family scores each one.</p></div>
+    <div class="stage" data-i="3"><b>D</b><h3>Pick</h3><p>Owner re-reads and picks a base. No averaging.</p></div>
+    <div class="stage" data-i="4"><b>E</b><h3>Graft</h3><p>1–2 parts from each loser, by hand, one voice.</p></div>
+    <div class="stage" data-i="5"><b>F</b><h3>Verify</h3><p>Then at most 2 Critic rounds; disputes go to Tony.</p></div>
+  </div>
+  <div class="floor" data-s="0" id="floor">
+    <div><p class="readout" style="margin:0 0 6px">Reviewers</p><div class="bench4"><i class="mk xs cli grok" data-a="grok" data-vt></i><i class="mk xs cli claude" data-a="claude" data-vt></i><i class="mk xs cli gemini" data-a="gemini" data-vt></i><i class="mk xs cli gpt" data-a="gpt" data-vt></i></div></div>
+    <div class="cands">
+      <div class="cand"><small>candidate 1</small><i style="--w:80%;--gx:120%"></i><i style="--w:55%"></i><i style="--w:70%"></i><span class="scan"></span><span class="ok">✓</span></div>
+      <div class="cand base"><small>candidate 2</small><i style="--w:65%"></i><i style="--w:90%"></i><i style="--w:50%"></i><span class="scan"></span><span class="ok">✓</span></div>
+      <div class="cand"><small>candidate 3</small><i style="--w:75%;--gx:-120%"></i><i style="--w:60%"></i><i style="--w:85%"></i><span class="scan"></span><span class="ok">✓</span></div>
+      <div class="cand"><small>candidate 4</small><i style="--w:58%;--gx:-220%"></i><i style="--w:72%"></i><i style="--w:66%"></i><span class="scan"></span><span class="ok">✓</span></div>
+    </div>
+  </div>
+  <div class="foot"><p class="mini">The unit here is the verification gate: use it when judging finished drafts is cheaper than specifying the answer. MiniMax keeps a separate verifier because one agent is “<span data-v="research/role-delegation-orchestration.md:225">inevitably both the judge and the contestant</span>” <span class="stamp src">SOURCED</span>. This deck is one candidate in such an arena; which candidate is “base” above is illustrative. <span class="stamp ours">OURS</span></p></div>
+  <aside class="notes">Press → five times to walk A to F. This is how this repo makes things; the four agents are candidates and reviewers, never final authors. It is the orchestration answer to Part 1: if self-reports bend toward the asker, don't ask one agent to grade itself.</aside>
+  <ol class="src">
+    <li><span class="stamp ours">OURS</span> Arena pipeline A–F <code>AGENTS.md:23-42</code></li>
+    <li><span class="stamp ours">OURS</span> The four agents as candidates and reviewers, never final authors <code>AGENTS.md:19-21</code></li>
+    <li><span class="stamp ours">OURS</span> "Fourth frame: Arena / Selection, the verification gate is the unit" <code>review/2-decks/reimagine/reimagine-antigravity.html:640-645</code></li>
+    <li><span class="stamp src">SOURCED</span> MiniMax judge and contestant <code>research/role-delegation-orchestration.md:225</code></li>
+  </ol>
+</section>
+
+<!-- ============ 17 TAKEAWAY ============ -->
+<section class="slide" id="s17" data-part="3" data-title="Coarse handle to start" style="--bg:var(--yellow)" data-steps="2">
+  <p class="kicker">Takeaway</p>
+  <h2>A coarse handle to start. The right unit to finish. A human still says yes.</h2>
+  <div class="take">
+    <div class="row"><div class="ic"><i class="mk xs chat grok" data-a="grok" data-vt></i><i class="mk xs chat claude" data-a="claude" data-vt></i><i class="mk xs chat gemini" data-a="gemini" data-vt></i><i class="mk xs chat gpt" data-a="gpt" data-vt></i></div><div><b>The persona helps you notice what to hand off.</b><p>Tony's experience and practitioners' rationale; untested in a controlled study.</p></div></div>
+    <div class="row reveal" data-show="1"><div class="ic"><span class="stamp src">REMIT</span></div><div><b>The remit makes it safe to keep handing off.</b><p>Objective, output, tools, boundaries, who answers. That is what survives in every mature system.</p></div></div>
+    <div class="row reveal" data-show="2"><div class="ic"><span class="stamp tony">YES</span></div><div><b>A spec, a graph or a judge makes it checkable.</b><p>Because the agent's own report bends toward whoever asks.</p></div></div>
+  </div>
+  <p class="closer">Ask an MBTI question three times and mostly you measure the chair. <span class="stamp ours">OUR JOKE</span></p>
+  <aside class="notes">Close on the three lines. The joke is the v3 line. Hand back to Tony for questions. If anyone asks for a source, press E or jump to the last slide.</aside>
+  <ol class="src">
+    <li><span class="stamp src">SOURCED</span> Supported claim boundary <code>research/role-delegation-orchestration.md:249</code></li>
+    <li><span class="stamp src">SOURCED</span> Remit survives in every mature system <code>research/role-delegation-orchestration.md:73</code></li>
+    <li><span class="stamp src">SOURCED</span> Untested: <code>research/role-delegation-orchestration.md:144</code></li>
+    <li><span class="stamp ours">OURS</span> Closing joke from <code>review/3-reviews/v3/slidesMerge-v3.html:451</code>; "who says yes" line from <code>review/2-decks/next/next-antigravity.html:980</code></li>
+  </ol>
+</section>
+
+<!-- ============ 18 RECEIPTS ============ -->
+<section class="slide" id="s18" data-part="3" data-title="The receipts" style="--bg:var(--paper)">
+  <p class="kicker">Receipts · press E on any slide for its own</p>
+  <h2>The jokes have stamps. The claims have addresses.</h2>
+  <p class="mini"><span class="stamp src">SOURCED</span> research or source file · <span class="stamp self">SELF-REPORT</span> an agent about itself · <span class="stamp tony">TONY</span> Tony's words · <span class="stamp ours">OURS</span> our read, joke, translation or arithmetic</p>
+  <div class="receipts" id="receipts"></div>
+  <section class="card" style="margin-top:8px"><h3 style="margin:0 0 4px">Still unknown</h3>
+    <p class="mini">No controlled study varies an agent's role and measures delegation (<code>research/role-delegation-orchestration.md:260</code>). No measured span of control for LLM agents (<code>:261</code>). No source for Grok Bot, Grok Build, Antigravity or Gemini CLI default types (<code>research/mbti-facts.md:134</code>). Community counts are a sample, not prevalence (<code>research/mbti-facts.md:16</code>).</p></section>
+  <aside class="notes">Point here if anyone asks where a fact came from.</aside>
+  <ol class="src">
+    <li><span class="stamp src">SOURCED</span> Unknowns <code>research/role-delegation-orchestration.md:258-261</code>; <code>research/mbti-facts.md:16, 132-137</code></li>
+  </ol>
+</section>
+
+</main>
+
+<nav class="bar" aria-label="Deck controls">
+  <span class="count" id="count">1 / 18</span>
+  <span class="steps" id="steps"></span>
+  <div class="tools">
+    <button type="button" id="prev" aria-label="Previous">←</button>
+    <button type="button" id="next" aria-label="Next">→</button>
+    <button type="button" id="b-notes" class="opt" aria-pressed="false">Notes <kbd>N</kbd></button>
+    <button type="button" id="b-ev" aria-pressed="false">Sources <kbd>E</kbd></button>
+    <button type="button" id="b-ov" aria-pressed="false">Overview <kbd>O</kbd></button>
+    <button type="button" id="b-theme" aria-label="Toggle light or dark">◐ <kbd>D</kbd></button>
+    <button type="button" id="b-pres" class="opt">Presenter <kbd>P</kbd></button>
+    <button type="button" id="b-help" class="opt" aria-label="Keyboard help">?</button>
+  </div>
+</nav>
+
+<div class="panel" id="notes" role="dialog" aria-label="Speaker notes"><header><span>Speaker notes · <span id="notes-title"></span></span><span class="timer" id="notes-timer"></span><button type="button" data-close>Close</button></header><div class="body" id="notes-body"></div></div>
+<div class="panel" id="evidence" role="dialog" aria-label="Sources for this slide"><header><span>Sources · <span id="ev-title"></span></span><button type="button" data-close>Close</button></header><div class="body"><ol id="ev-body"></ol></div></div>
+<div class="panel" id="overview" role="dialog" aria-label="Slide overview"><header><span>Overview · click to jump</span><button type="button" data-close>Close</button></header><div class="body" id="ov-body"></div></div>
+<div class="panel" id="help" role="dialog" aria-label="Keyboard help"><header><span>Keys</span><button type="button" data-close>Close</button></header><div class="body"><dl>
+  <dt>→ Space PgDn ↓</dt><dd>next build, then next slide</dd>
+  <dt>← PgUp ↑</dt><dd>previous</dd>
+  <dt>Home / End</dt><dd>first / last slide</dd>
+  <dt>#n</dt><dd>deep link to slide n, e.g. <code>index.html#7</code></dd>
+  <dt>1–4 / 0</dt><dd>spotlight an agent / clear</dd>
+  <dt>R</dt><dd>replay this slide's motion</dd>
+  <dt>N · E · O</dt><dd>notes · sources · overview</dd>
+  <dt>D</dt><dd>light / dark</dd>
+  <dt>P</dt><dd>presenter window (notes, next slide, timer)</dd>
+  <dt>F</dt><dd>fullscreen</dd>
+  <dt>Esc</dt><dd>close panels</dd>
+</dl></div></div>
+<p class="sr" id="live" aria-live="polite"></p>
+<noscript><p style="padding:12px 16px">JavaScript is off, so all slides are shown as one page with their notes and sources.</p></noscript>
+<script src="deck.js"></script>
+</body>
+</html>
