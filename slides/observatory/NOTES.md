@@ -1,6 +1,13 @@
-# candidate-owner — "Who's wearing the suit?"
+# Observatory — "Who's wearing the suit?"
 
-Arena candidate for MBTI-OBS (Coding Bot lane). Files: `index.html` (slides, notes, per-slide sources), `deck.css`, `deck.js`. Offline, no CDN, CSP `default-src 'none'`.
+The 18-slide owner draft at `b532f49` incorporates the agent evidence dialog and language switch from `863717a`. Open `index.html` directly, offline. It loads `deck.css`, `deck.js`, `zh.js` and `evidence.js` from the same directory. Source links only open when selected.
+
+## Reading and presenting
+
+- Switch between Chinese (default) and English (`?lang=en`) in the header. Slide numbers work in either language, e.g. `index.html?lang=en#7`.
+- Select an agent mark or lane to read the original exchanges. On slide 3, a chip takes you to its own post. Use Left/Right or Home/End on the tabs, and Escape to return. The number keys 1–4 still spotlight a lane and 0 clears it. Slide 12 has separate failure controls below the marks.
+- On phones, expand Versions for the individual source labels on slide 3, and expand the supporting quotes on slides 11 and 13. Slide 14 advances from the timeline to the costs. Slide 18 is a receipts index. Expand entries and scroll for the complete lists, or use E on the corresponding slide.
+- The Post tab follows slide 3 in order. Its 18 entries include multiple excerpts from the same authors. The four featured posts and all 12 self-reports come from the Codex snapshot. Additional excerpts use `sources/community-quotes-2026-12-02.md` at the lines recorded in `evidence.js`. The prompts are at `sources/three-round-transcripts-2026-12-02.md:6-8`. The model and harness line belongs only to our run.
 
 ## What the project is trying to show
 
@@ -11,14 +18,14 @@ Four coding agents (Grok, Claude, Gemini, GPT/Codex) all self-reported INTJ, the
 | Source | Strongest idea | Kept | Dropped, and why |
 |---|---|---|---|
 | `review/3-reviews/v3/slidesMerge-v3.html` | Animated redrawn marks with **on/off harness states** (`:72-110`), split-flap letters, verbatim three-round spine, tally, "coding seat talking" alibi | Marks + loops verbatim; on/off states turned into a 4-state seat grammar (cli / chat / seat unknown / imagined away) plus dim (= trust withdrawn) and ring (= speaking). Flaps, tally, alibi | Typing-terminal "illustrative commands" (looked like a log), Tony [OPEN SLOT]s (rule 5 blocks promotion with placeholders; notes on slide 11 invite Tony instead) |
-| `review/2-decks/next/next-antigravity.html` | Per-agent spotlight, the closing line "persona / spec / workflow / who says yes" (`:980`), hybrid-stack relay | Spotlight (1–4 / click), closing three-line takeaway, relay | CSS-3D room: heavy, and it framed the deck rather than explaining anything |
+| `review/2-decks/next/next-antigravity.html` | Per-agent spotlight, the closing line "persona / spec / workflow / who says yes" (`:980`), hybrid-stack relay | Spotlight (1–4), closing three-line takeaway, relay | CSS-3D room: heavy, and it framed the deck rather than explaining anything |
 | `review/2-decks/reimagine/reimagine-antigravity.html` | MBTI as a **coarse gauge** (resolution dial, `:742-749`), harness attached/removed toggle, a fourth "arena / verification gate" unit (`:640-645`) | Dial (blank box ↔ coarse handle ↔ false precision; the fine end flips through the agents' own reported types instead of fake decimals), the harness toggle on slide 7, the arena unit grounded in this repo's own `AGENTS.md:23-42` | Canvas optical bench and the trade-off compass (its quadrants were unsourced "my read"); its quotes "recalled from memory" (replaced by verbatim transcript lines) |
 
 Added from research the earlier drafts lacked: repeated-test spread (slide 4), persona-accuracy null results (10), the Lopez trust experiment as an interactive (12), persona vs remit card flip using the real v3 remits (13), the dated delegation → orchestration timeline and costs (14).
 
 Motion rule: a tile changes only when the seat changes (slide 7 build: every mark sheds its terminal tile while flaps flip), a mark greys only when trust is withdrawn (8, 12), cards flip persona → remit (13), one box splits into four roles (11), and the marks travel between slides through same-document View Transitions. `prefers-reduced-motion` turns all of it into instant state changes.
 
-Language: English, matching the deck line (README, v3 brief `review/1-briefs/v3-instructions-2026-12-02.md:12`). Non-English quotes show the source original plus an English line stamped OUR TRANSLATION. This conflicts with the v3 "zero CJK" direction; flagged for the owner.
+The owner's English copy is the source. Chinese wording shared with the Codex draft follows that draft. Other Chinese translations are ours, marked in the header. Source text retains its own language. The English view keeps the original CJK quotations alongside the owner's stamped translations. The dialog always uses the original language of each post, prompt and answer.
 
 ## Source map (slide → claim → repo file:line)
 
@@ -46,5 +53,3 @@ Elements carrying `data-v="path:line"` in `index.html` are meant to be verbatim 
 ## Open issues for the owner
 
 - The redrawn brand marks come from v3. Rule 5 (unlicensed third-party material) needs a decision before anything is promoted.
-- The quotes are in their original CJK, each next to an English translation. The v3 brief said "zero CJK".
-- The receipts slide scrolls vertically at 1440×900. It is the only slide that does.

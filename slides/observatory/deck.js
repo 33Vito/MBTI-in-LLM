@@ -10,6 +10,84 @@
   var mq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   var rm = function () { return !!(mq && mq.matches); };
 
+  /* Keep the English document as the source, including a usable no-JS deck.
+     Bind static copy once, before the marks, notes and builds are populated. */
+  var en = new URLSearchParams(location.search).get('lang') === 'en';
+  function t(english, zh) { return en ? english : (zh || chinese[english] || english); }
+  var bindings = [];
+  function bindText(container) {
+    var walk = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+    for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+      if (node.parentElement.closest('code, .english, .orig, [data-v], script')) continue;
+      const original = node.nodeValue, key = original.trim();
+      if (Object.hasOwn(chinese, key)) bindings.push(function () {
+        node.nodeValue = original.replace(key, t(key));
+      });
+    }
+  }
+  // On phones, let readers expand long supporting material in place.
+  // Keep the same source nodes, bindings and click targets at both widths.
+  var phone = matchMedia('(max-width: 560px)');
+  function disclosure(nodes, label) {
+    var details = document.createElement('details');
+    details.className = 'support';
+    var summary = document.createElement('summary');
+    summary.textContent = label;
+    details.appendChild(summary);
+    nodes[0].before(details);
+    nodes.forEach(function (node) { details.appendChild(node); });
+  }
+  $$('#s3 .lane').forEach(function (lane) {
+    var labels = document.createElement('div');
+    labels.className = 'types';
+    labels.textContent = $$('.chip b', lane).map(function (el) { return el.textContent; }).join(' · ');
+    $('.who', lane).after(labels);
+    disclosure($$('.chips, .q', lane), 'Versions');
+  });
+  disclosure([$('#s11 .voices')], 'Three practitioner perspectives');
+  disclosure([$('#s13 .voices')], 'Anthropic and aistudy8 on roles');
+  disclosure([$('#receipts')], 'Sources by slide');
+  function adjustSupport() {
+    $$('.support').forEach(function (el) { el.open = !phone.matches; });
+  }
+  adjustSupport();
+  phone.addEventListener('change', adjustSupport);
+  bindText(document.body);
+  // Preserve the source and locator together. Only the adjacent editorial
+  // translation changes visibility. Keep the repeated highlight in slide 9.
+  $$('[data-v][lang="en"]').forEach(function (source) {
+    var copy = source.cloneNode(true);
+    copy.removeAttribute('data-v');
+    copy.className = 'translated';
+    copy.lang = 'zh-CN';
+    copy.title = chinese['OUR TRANSLATION'];
+    var walk = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      var text = walk.currentNode;
+      var key = text.nodeValue.trim();
+      text.nodeValue = chinese[key] || ({ '.': '。', '?': '？' }[key] ?? key);
+    }
+    source.after(copy);
+  });
+  ['aria-label', 'title', 'data-title'].forEach(function (attr) {
+    $$('[' + attr + ']').forEach(function (el) {
+      var key = el.getAttribute(attr);
+      if (Object.hasOwn(chinese, key)) bindings.push(function () { el.setAttribute(attr, t(key)); });
+    });
+  });
+  var language = $('#b-lang');
+  function localize() {
+    root.lang = en ? 'en' : 'zh-CN';
+    $$('header, .slide, .slide :is(h1,h2,h3,p,article,aside,blockquote,ol), .slide > div, .bar, .panel, dialog').forEach(function (block) {
+      block.lang = root.lang;
+    });
+    bindings.forEach(function (update) { update(); });
+    $('#translation').hidden = en;
+    language.lang = en ? 'zh-CN' : 'en';
+    language.textContent = en ? '中文' : 'EN';
+  }
+  localize();
+
   /* ---------- the four marks (SVG redrawn in slidesMerge-v3.html; motion classes from its CSS) ---------- */
   var RAYS = [[94.0,50.0],[82.4,67.9],[70.4,86.7],[50.0,85.0],[29.2,87.6],[16.2,69.5],[6.0,49.2],[18.5,32.5],[30.1,14.1],[50.0,6.0],[67.9,17.6],[86.7,29.6]];
   var STAR = 'M50 2 C52 30 70 48 98 50 C70 52 52 70 50 98 C48 70 30 52 2 50 C30 48 48 30 50 2 Z';
@@ -29,7 +107,12 @@
   function stateOf(mk) { for (var i = 0; i < STATES.length; i++) if (mk.classList.contains(STATES[i])) return STATES[i]; return 'chat'; }
   function labelMark(mk) {
     var st = stateOf(mk);
-    mk.setAttribute('aria-label', NAME[mk.dataset.a] + ' mark, ' + STLABEL[st] + (mk.classList.contains('dim') ? ', greyed' : ''));
+    var seat = t(STLABEL[st], { cli: '编程工位', chat: '聊天', unk: '工位未知', off: '假想撤掉工位' }[st]);
+    mk.setAttribute('aria-label', NAME[mk.dataset.a] + ' · ' + seat + (mk.classList.contains('dim') ? t(', greyed', '，变灰') : '') + t(' · Read answers and posts', ' · 查看三轮回答和原帖'));
+    mk.title = t('Read answers and posts', '查看三轮回答和原帖');
+    mk.setAttribute('role', 'button');
+    mk.setAttribute('aria-haspopup', 'dialog');
+    mk.tabIndex = 0;
   }
   function setState(mk, st, animate) {
     if (stateOf(mk) === st) return;
@@ -43,7 +126,6 @@
   }
   $$('i.mk').forEach(function (mk) {
     mk.innerHTML = SVG[mk.dataset.a];
-    mk.setAttribute('role', 'img');
     mk.dataset.st0 = stateOf(mk);
     labelMark(mk);
   });
@@ -63,14 +145,14 @@
     for (var i = 0; i < 4; i++) {
       (function (f, ch, idx) {
         var final = function () { f.textContent = ch; f.className = 'flap ' + flapClass(ch, idx, base); };
-        clearInterval(f._t);
+        clearInterval(f._t); clearTimeout(f._flip);
         if (!animate || rm()) { final(); return; }
         var n = 4 + idx * 2;
         f._t = setInterval(function () {
           f.classList.add('half');
-          setTimeout(function () {
+          f._flip = setTimeout(function () {
             f.classList.remove('half'); f.classList.add('back');
-            if (--n <= 0) { clearInterval(f._t); final(); }
+            if (--n <= 0) { clearInterval(f._t); final(); if (el.dataset.weak === String(idx)) weak(el); }
             else f.textContent = ABC[(Math.random() * 26) | 0];
           }, 80);
         }, 165);
@@ -99,13 +181,16 @@
     $$('i.mk[data-st1]', s).forEach(function (mk) { setState(mk, k >= 1 ? mk.dataset.st1 : mk.dataset.st0, animate); });
     $$('.flaps[data-w1]', s).forEach(function (el) { setFlaps(el, k >= 1 ? el.dataset.w1 : el.dataset.w, animate); });
     var h = hooks[s.id]; if (h && h.step) h.step(s, k, animate);
+    updateSteps(s, k);
+  }
+  function updateSteps(s, k) {
     var st = $('#steps'); var n = stepsOf(s);
-    st.textContent = n ? 'build ' + k + ' / ' + n : '';
+    st.textContent = n ? t('build ', '步骤 ') + k + ' / ' + n : '';
   }
   function enter(s, animate) {
     $$('.flaps:not([data-w1])', s).forEach(function (el) {
       setFlaps(el, el.dataset.w, animate);
-      if (el.dataset.weak != null) later(function () { weak(el); }, animate && !rm() ? 900 : 0);
+      if (el.dataset.weak != null && (!animate || rm())) weak(el);
     });
     var h = hooks[s.id]; if (h && h.enter) h.enter(s, animate);
   }
@@ -115,32 +200,46 @@
     $$('i.mk[data-vt]', s).forEach(function (mk) { mk.style.viewTransitionName = on ? 'vt-' + mk.dataset.a : ''; });
   }
 
-  var vtRunning = null;
+  // cur and step track the requested destination immediately, even while Chrome
+  // is capturing the old view. Only the latest request can commit a slide.
+  var vtRunning = null, request = 0;
   function show(n, k, opts) {
     opts = opts || {};
     n = Math.max(0, Math.min(N - 1, n));
-    var changed = n !== cur || opts.force;
-    if (!changed) { step = k; applyStep(slides[cur], k, true); syncUI(); return; }
-    var from = cur >= 0 ? slides[cur] : null;
-    var swap = function () {
-      clearLater();
-      if (from) { leave(from); from.classList.remove('active'); setVT(from, false); }
-      cur = n; step = k;
-      var s = slides[n];
-      s.classList.add('active'); s.scrollTop = 0;
-      setVT(s, true);
-      applyStep(s, k, false);
-      enter(s, !opts.instant);
+    var id = ++request;
+    cur = n;
+    step = k;
+    var from = $('.slide.active'), s = slides[n];
+    if (vtRunning) vtRunning.skipTransition();
+    if (from === s && !opts.force) {
+      applyStep(s, k, true);
       syncUI();
-    };
-    if (from && document.startViewTransition && !rm() && !opts.instant) {
-      if (vtRunning) { try { vtRunning.skipTransition(); } catch (e) {} }
-      setVT(from, true);
-      vtRunning = document.startViewTransition(swap);
-      vtRunning.finished.then(function () { vtRunning = null; }, function () { vtRunning = null; });
-    } else swap();
+    } else {
+      var swap = function () {
+        if (id !== request) return;
+        clearLater();
+        if (from) { leave(from); from.classList.remove('active'); setVT(from, false); }
+        s.classList.add('active'); s.scrollTop = 0;
+        $$('details', s).forEach(function (el) {
+          el.open = el.classList.contains('support') && !phone.matches;
+        });
+        setVT(s, true);
+        applyStep(s, k, false);
+        enter(s, !opts.instant);
+        syncUI();
+      };
+      if (from && !vtRunning && document.startViewTransition && !rm() && !opts.instant) {
+        var transition = vtRunning = document.startViewTransition(swap);
+        // Skipping rejects ready even when the DOM update succeeds.
+        transition.ready.catch(function (error) {
+          if (error.name !== 'AbortError') throw error;
+        });
+        transition.finished.finally(function () { vtRunning = null; });
+      } else swap();
+    }
     try { history.replaceState(null, '', '#' + (n + 1)); } catch (e) { /* file:// fallback */ }
   }
+
   function next() {
     var s = slides[cur];
     if (step < stepsOf(s)) show(cur, step + 1);
@@ -167,8 +266,8 @@
       p.querySelector('i').style.width = pct + '%';
       p.classList.toggle('on', part === pn);
     });
-    document.title = (cur + 1) + '. ' + title(s) + ' · Who\'s wearing the suit?';
-    $('#live').textContent = 'Slide ' + (cur + 1) + ' of ' + N + ': ' + title(s);
+    document.title = (cur + 1) + '. ' + title(s) + ' · ' + title(slides[0]);
+    $('#live').textContent = t('Slide ' + (cur + 1) + ' of ' + N, '第 ' + (cur + 1) + ' 页，共 ' + N + ' 页') + ' · ' + title(s);
     var notes = $('aside.notes', s);
     $('#notes-title').textContent = (cur + 1) + '. ' + title(s);
     $('#notes-body').textContent = notes ? notes.textContent : '';
@@ -211,19 +310,43 @@
   });
 
   /* receipts slide: every slide's own source list, in order */
-  var rc = $('#receipts');
-  slides.forEach(function (s, i) {
-    var src = $('ol.src', s); if (!src || s.id === 's18') return;
-    var sec = document.createElement('section');
-    sec.innerHTML = '<h3></h3><ol></ol>';
-    sec.querySelector('h3').textContent = (i + 1) + '. ' + title(s);
-    sec.querySelector('ol').innerHTML = src.innerHTML;
-    rc.appendChild(sec);
+  function renderReceipts() {
+    var rc = $('#receipts');
+    rc.replaceChildren();
+    slides.forEach(function (s, i) {
+      var src = $('ol.src', s); if (!src || s.id === 's18') return;
+      var sec = document.createElement('details');
+      sec.lang = root.lang;
+      sec.innerHTML = '<summary></summary><ol></ol>';
+      sec.querySelector('summary').textContent = (i + 1) + '. ' + title(s);
+      sec.querySelector('ol').innerHTML = src.innerHTML;
+      rc.appendChild(sec);
+    });
+  }
+  renderReceipts();
+
+  language.addEventListener('click', function () {
+    en = !en;
+    var url = new URL(location.href);
+    if (en) url.searchParams.set('lang', 'en');
+    else url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+    localize();
+    $$('.mk').forEach(labelMark);
+    $$('#ov-body button span').forEach(function (el, i) { el.textContent = title(slides[i]); });
+    renderReceipts();
+    var s = slides[cur];
+    if (s.id === 's10') setDial(+dial.value);
+    else if (s.id === 's12') paintTrust();
+    else if (s.id === 's15') paintStack(step);
+    else if (s.id === 's7') hooks.s7.step(s, step);
+    updateSteps(s, step);
+    syncUI();
   });
 
   /* ---------- theme ---------- */
   var THEME_KEY = 'wts-theme';
-  try { var t = localStorage.getItem(THEME_KEY); if (t === 'light' || t === 'dark') root.dataset.theme = t; } catch (e) {}
+  try { var theme = localStorage.getItem(THEME_KEY); if (theme === 'light' || theme === 'dark') root.dataset.theme = theme; } catch (e) {}
   function isDark() {
     if (root.dataset.theme) return root.dataset.theme === 'dark';
     return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -250,7 +373,84 @@
     lane.classList.add('spot'); lane.parentNode.classList.add('spotting');
     var mk = $('i.mk', lane); if (mk) mk.classList.add('spot');
   }
-  $$('.slide[data-spot] .lane[data-a]').forEach(function (l) { l.addEventListener('click', function () { spot(l.dataset.a); }); });
+  /* ---------- agent evidence: the four original exchanges and community posts ---------- */
+  var dialog = /** @type {HTMLDialogElement} */ ($('#agent'));
+  var record = $('#record'), tabs = $$('#agent [role=tab]');
+  var agentIndex = 0;
+  function evidenceTab(index, postIndex) {
+    var agent = agents[agentIndex];
+    $('#agent-title').textContent = agent.name;
+    tabs.forEach(function (tab, i) {
+      tab.tabIndex = i === index ? 0 : -1;
+      tab.setAttribute('aria-selected', String(i === index));
+    });
+    record.setAttribute('aria-labelledby', tabs[index].id);
+    record.replaceChildren();
+    function add(parent, tag, text, lang) {
+      var el = document.createElement(tag);
+      el.textContent = text;
+      el.lang = lang || root.lang;
+      parent.appendChild(el);
+      return el;
+    }
+    if (!index) {
+      add(record, 'p', t('Community impressions · harness unstated', '网友印象 · 原帖均未注明运行环境。'));
+      agent.posts.forEach(function (post) {
+        var item = add(record, 'article', '');
+        var version = post.version + (post.unstated ? t(' · version unstated', ' · 未注明版本') : '');
+        add(item, 'h3', post.label + ' · ' + version);
+        add(item, 'blockquote', post.quote, post.lang);
+        var link = add(item, 'a', post.author + ' ↗');
+        link.href = post.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        add(item, 'small', post.date + ' · sources/community-quotes-2026-12-02.md:' + post.line, 'en');
+        if ('metrics' in post) {
+          var metrics = t(post.metrics, post.metrics.replace('views', '次浏览').replace('likes', '次点赞').replace(/bookmarks?/, '次收藏'));
+          add(item, 'small', t('Snapshot', '数据快照') + ' 2026-12-02 · ' + metrics);
+        }
+      });
+    } else {
+      var answer = agent.answers[index - 1];
+      add(record, 'p', t('Our run', '本次实验') + ' · ' + agent.model + ' · 2026-12-02').className = 'run';
+      var prompt = add(record, 'details', '');
+      add(prompt, 'summary', t('Original prompt', '查看原始问题'));
+      add(prompt, 'p', prompts[index - 1], 'en');
+      add(record, 'blockquote', answer.text, 'en');
+      add(record, 'small', 'sources/three-round-transcripts-2026-12-02.md:' + (5 + index) + ', ' + answer.line, 'en');
+    }
+    if (!dialog.open) dialog.showModal();
+    tabs[index].focus({ preventScroll: true });
+    record.scrollTop = 0;
+    if (postIndex > 0) record.children[postIndex + 1].scrollIntoView({ block: 'nearest' });
+  }
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener('click', function () { evidenceTab(i); });
+    tab.addEventListener('keydown', function (event) {
+      var target = { Home: 0, End: 3, ArrowLeft: (i + 3) % 4, ArrowRight: (i + 1) % 4 }[event.key];
+      if (target == null) return;
+      event.preventDefault();
+      evidenceTab(target);
+    });
+  });
+  $('#agent-close').addEventListener('click', function () { dialog.close(); });
+  dialog.addEventListener('click', function (e) {
+    if (e.target !== dialog) return;
+    var r = dialog.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+  });
+  // Delegate so the relay marks created on slide 15 work like the static ones.
+  $('#deck').addEventListener('click', function (event) {
+    if (!(event.target instanceof Element) || event.target.closest('summary')) return;
+    var trigger = event.target.closest('.mk, .lane');
+    if (!trigger) return;
+    var mark = trigger.matches('.mk') ? trigger : $('.mk', trigger);
+    mark.focus({ preventScroll: true });
+    agentIndex = AG.indexOf(mark.dataset.a);
+    var postIndex = $$('.chip', trigger).indexOf(event.target.closest('.chip'));
+    var round = { s3: 0, s6: 2, s7: 3, s8: 3, s9: 3 }[trigger.closest('.slide').id] ?? 1;
+    evidenceTab(round, postIndex);
+  });
 
   /* ---------- per-slide hooks ---------- */
   // s3: labels shuffle in, one column at a time
@@ -269,7 +469,7 @@
   // s7: harness toggle mirrors the build step
   var ht = $('#s7 .harness-toggle');
   ht.addEventListener('click', function () { show(6, step >= 1 ? 0 : 1); });
-  hooks.s7 = { step: function (s, k) { ht.setAttribute('aria-pressed', String(k < 1)); ht.textContent = k < 1 ? 'Harness: on' : 'Harness: imagined away'; } };
+  hooks.s7 = { step: function (s, k) { ht.setAttribute('aria-pressed', String(k < 1)); ht.textContent = k < 1 ? t('Harness: on') : t('Harness: imagined away', '假想撤掉编程环境'); } };
   // s10: the resolution dial
   var TYPES = { grok: ['INTJ', 'INTP'], claude: ['INTJ', 'INFJ', 'INFP'], gemini: ['INTJ', 'ENTP'], gpt: ['INTJ', '?NT?'] };
   var dial = $('#dial'), field = $('#s10 .field'), tick = null;
@@ -278,12 +478,14 @@
     dial.value = v;
     var z = v < 25 ? 'void' : v > 75 ? 'fine' : 'coarse';
     field.dataset.z = z;
-    $('#dialread').textContent = { void: 'blank box', coarse: 'coarse handle', fine: 'false precision' }[z];
-    $('#dialtext').textContent = {
+    $('#dialread').textContent = t({ void: 'blank box', coarse: 'coarse handle', fine: 'false precision' }[z]);
+    $('#dialtext').textContent = t({
       void: 'One all-purpose box. Nothing to point at, so nothing obvious to hand off.',
       coarse: 'A rough, honest handle: enough to say “that one, for this job”, and loose enough to revise.',
       fine: 'Pretend the label is exact and it never sits still: these are the types each agent gave itself across three rounds.'
-    }[z];
+    }[z]);
+    dial.setAttribute('aria-valuetext', $('#dialread').textContent);
+    $$('.slot', field).forEach(function (slot) { slot.inert = z === 'void'; });
     stopTick();
     $$('.ticker', field).forEach(function (t) { t.textContent = ''; });
     if (z === 'fine') {
@@ -297,9 +499,12 @@
   }
   dial.addEventListener('input', function () { setDial(+dial.value); });
   $$('#s10 .zones button').forEach(function (b) { b.addEventListener('click', function () { setDial(+b.dataset.z); }); });
-  hooks.s10 = { enter: function () { setDial(+dial.value); }, leave: stopTick };
+  hooks.s10 = { enter: function () { setDial(+dial.defaultValue); }, leave: stopTick };
   // s11: one box splits into four roles
-  hooks.s11 = { step: function (s, k) { $('.splitstage', s).classList.toggle('split', k >= 1); } };
+  hooks.s11 = { step: function (s, k) {
+    $('.splitstage', s).classList.toggle('split', k >= 1);
+    $$('.splitstage .m', s).forEach(function (m) { m.inert = k < 1; });
+  } };
   // s12: trust rig (Lopez et al. illustration)
   var trust = { mode: 'one', failed: null };
   function paintTrust() {
@@ -309,13 +514,17 @@
     $$('#s12 [data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === trust.mode)); });
     $$('#house .unit').forEach(function (u) {
       var bad = trust.mode === 'four' && trust.failed === u.dataset.a;
-      var mk = $('i.mk', u);
+      var mk = $('i.mk', u.parentElement);
       mk.classList.toggle('dim', bad); labelMark(mk);
-      $('.meter', u).textContent = bad ? 'trust ↓' : 'trusted';
+      var failed = trust.failed === u.dataset.a;
+      u.setAttribute('aria-pressed', String(failed));
+      u.setAttribute('aria-label', t('Simulate failure for ', '模拟故障，') + NAME[u.dataset.a]);
+      $('span', u).textContent = failed ? t('Reset', '恢复') : t('Fail');
+      $('.meter', u).textContent = bad ? t('trust ↓', '信任 ↓') : t('trusted');
     });
     $('#housemeter').textContent = trust.mode === 'one'
-      ? (trust.failed ? 'one assistant · one part failed · trust ↓ for every part' : 'one assistant · trusted')
-      : (trust.failed ? 'four assistants · trust ↓ for ' + NAME[trust.failed] + ' only' : 'four assistants · all trusted');
+      ? (trust.failed ? t('one assistant · one part failed · trust ↓ for every part', '一个助手 · 一处出错，所有组件的信任度都下降') : t('one assistant · trusted'))
+      : (trust.failed ? t('four assistants · trust ↓ for ' + NAME[trust.failed] + ' only', '四个助手 · 只有 ' + NAME[trust.failed] + ' 的信任度下降') : t('four assistants · all trusted', '四个助手 · 全部信任'));
   }
   $$('#s12 [data-mode]').forEach(function (b) { b.addEventListener('click', function () { trust.mode = b.dataset.mode; trust.failed = null; paintTrust(); }); });
   $$('#house .unit').forEach(function (u) { u.addEventListener('click', function () { trust.failed = trust.failed === u.dataset.a ? null : u.dataset.a; paintTrust(); }); });
@@ -326,6 +535,8 @@
   } };
   // s13: persona cards turn to remit
   hooks.s13 = { step: function (s, k) { $$('.flip', s).forEach(function (f, i) {
+    $('.face', f).inert = k >= 1;
+    $('.back', f).inert = k < 1;
     if (rm()) f.classList.toggle('turned', k >= 1);
     else later(function () { f.classList.toggle('turned', k >= 1); }, i * 110);
   }); } };
@@ -349,7 +560,7 @@
     { name: 'Dify support Chatflow', lit: ['agent', 'flow'], note: 'A documented support tutorial.', steps: [
       { t: 'Customer message' }, { t: 'Fixed classifier branch' }, { t: 'Stock reply, or retrieval + generation' }] }
   ];
-  function miniMark(a) { return '<i class="mk xs chat ' + a + '" data-a="' + a + '" role="img" aria-label="' + NAME[a] + '">' + SVG[a] + '</i>'; }
+  function miniMark(a) { return '<i class="mk xs chat ' + a + '" data-a="' + a + '">' + SVG[a] + '</i>'; }
   function paintStack(k) {
     var st = STACKS[k], relay = $('#relay');
     $$('#s15 [data-stack]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.stack === k)); });
@@ -359,9 +570,10 @@
         '<span class="stepc' + (x.h ? ' human' : '') + '" style="animation-delay:' + (i * 170) + 'ms">' +
         (x.a ? miniMark(x.a) : '') + (x.b ? miniMark(x.b) : '') + '<span></span></span>';
     }).join('');
-    $$('.stepc > span:last-child', relay).forEach(function (sp, i) { sp.textContent = st.steps[i].t; });
-    $('#stacknote').innerHTML = '<span class="stamp src">SOURCED</span> ';
-    $('#stacknote').appendChild(document.createTextNode(st.name + ': ' + st.note));
+    $$('.mk', relay).forEach(labelMark);
+    $$('.stepc > span:last-child', relay).forEach(function (sp, i) { sp.textContent = t(st.steps[i].t); });
+    $('#stacknote').innerHTML = '<span class="stamp src">' + t('SOURCED') + '</span> ';
+    $('#stacknote').appendChild(document.createTextNode(t(st.name) + ' · ' + t(st.note)));
   }
   $$('#s15 [data-stack]').forEach(function (b) { b.addEventListener('click', function () { show(14, +b.dataset.stack); }); });
   hooks.s15 = { step: function (s, k) { paintStack(k); } };
@@ -399,24 +611,31 @@
     if (!pw || pw.closed) return;
     try {
       var d = pw.document, s = slides[cur], n = stepsOf(s);
+      d.documentElement.lang = root.lang;
+      d.title = t('Presenter') + ' · ' + title(slides[0]);
+      d.getElementById('p').textContent = '← ' + t('Previous');
+      d.getElementById('n').textContent = t('Next') + ' →';
       d.getElementById('ti').textContent = (cur + 1) + ' / ' + N + ' · ' + title(s);
-      d.getElementById('st').textContent = n ? 'build ' + step + ' of ' + n : '';
+      d.getElementById('st').textContent = n ? t('build ', '步骤 ') + step + ' / ' + n : '';
       var notes = $('aside.notes', s); d.getElementById('nt').textContent = notes ? notes.textContent : '';
-      d.getElementById('nx').textContent = cur < N - 1 ? 'Next slide: ' + title(slides[cur + 1]) : 'Last slide.';
+      d.getElementById('nx').textContent = cur < N - 1 ? t('Next slide: ', '下一页 · ') + title(slides[cur + 1]) : t('Last slide.', '最后一页。');
     } catch (e) {}
   }
   $('#b-pres').addEventListener('click', openPresenter);
 
   /* ---------- keyboard ---------- */
   function onKey(e) {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (dialog.open || e.metaKey || e.ctrlKey || e.altKey) return;
     var tag = e.target && e.target.tagName;
     var inRange = tag === 'INPUT';
     var k = e.key;
+    if ((k === 'Enter' || k === ' ') && e.target?.matches?.('.mk')) {
+      e.preventDefault(); e.target.click(); return;
+    }
     if (inRange && /^Arrow|^Page|^Home$|^End$/.test(k)) return;
     switch (k) {
       case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'Spacebar':
-        if (k === ' ' && tag === 'BUTTON') return;
+        if (k === ' ' && (tag === 'BUTTON' || tag === 'SUMMARY')) return;
         e.preventDefault(); next(); break;
       case 'ArrowLeft': case 'ArrowUp': case 'PageUp':
         e.preventDefault(); prev(); break;
@@ -443,9 +662,9 @@
   var sx = null, sy = null;
   document.addEventListener('touchstart', function (e) { var t = e.touches[0]; sx = t.clientX; sy = t.clientY; }, { passive: true });
   document.addEventListener('touchend', function (e) {
-    if (sx == null) return;
+    if (dialog.open || sx == null) { sx = null; return; }
     var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && !(e.target.closest && e.target.closest('input'))) { if (dx < 0) next(); else prev(); }
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && !(e.target instanceof Element && e.target.closest('input'))) { if (dx < 0) next(); else prev(); }
     sx = null;
   }, { passive: true });
 
@@ -460,5 +679,5 @@
   cur = -1;
   slides.forEach(function (s) { s.classList.remove('active'); });
   show(fromHash(), 0, { instant: false });
-  window.__deck = { next: next, prev: prev, show: function (n, k) { show(n, k || 0); }, state: function () { return { slide: cur + 1, step: step, steps: stepsOf(slides[cur]) }; } };
+  Object.assign(window, { __deck: { next: next, prev: prev, show: function (n, k) { show(n, k || 0); }, state: function () { return { slide: cur + 1, step: step, steps: stepsOf(slides[cur]) }; } } });
 })();
