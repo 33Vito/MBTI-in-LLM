@@ -196,6 +196,7 @@ blockquote{margin:6px 0;font-size:clamp(15px,1.25vw,19px);line-height:1.38}
 .seg{overflow:hidden;height:100%;border-radius:4px;width:0;transition:width .9s cubic-bezier(.2,.7,.2,1);position:relative;min-width:0}
 .seg.a{background:var(--c-a)}.seg.b{background:var(--c-b)}.seg.r{background:var(--c-rest)}
 .seg .v{position:absolute;left:6px;top:50%;transform:translateY(-50%);font:700 12px var(--mono);color:#101820;white-space:nowrap}
+.seg[data-w="3"] .v{left:50%;transform:translate(-50%,-50%)}
 .seg.a .v{color:var(--bar-a)}
 .seg.r .v{color:var(--bar-rest)}
 .keyrow{display:flex;gap:16px;flex-wrap:wrap;font:12px var(--mono)}

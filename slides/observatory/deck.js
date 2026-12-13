@@ -404,7 +404,7 @@
         link.href = post.url;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        add(item, 'small', post.date + ' · sources/community-quotes-2026-12-02.md:' + post.line, 'en');
+        add(item, 'small', post.date + ' · sources/community-quotes-2026-12-02.md:' + post.line + (post.also || ''), 'en');
         if ('metrics' in post) {
           var metrics = t(post.metrics, post.metrics.replace('views', '次浏览').replace('likes', '次点赞').replace(/bookmarks?/, '次收藏'));
           add(item, 'small', t('Snapshot', '数据快照') + ' 2026-12-02 · ' + metrics);

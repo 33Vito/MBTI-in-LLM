@@ -32,7 +32,7 @@ const agents = [
         "metrics": "126173 views / 1156 likes / 264 bookmarks",
         "version": "Grok",
         "label": "ENTP",
-        "line": 117,
+        "line": 122,
         "lang": "zh-CN",
         "unstated": true
       },
@@ -96,7 +96,7 @@ const agents = [
         "metrics": "4011 views / 9 likes / 0 bookmarks",
         "version": "Claude · Opus 5.5",
         "label": "INTJ",
-        "line": 131,
+        "line": 136,
         "lang": "zh-CN",
         "unstated": false
       },
@@ -170,7 +170,8 @@ const agents = [
         "metrics": "214 views / 2 likes / 1 bookmark",
         "version": "Gemini 3.5 / Gemini Spark",
         "label": "INTJ",
-        "line": 145,
+        "line": 150,
+        "also": ", 152",
         "lang": "en",
         "unstated": false
       },
@@ -244,7 +245,8 @@ const agents = [
         "metrics": "540 views / 3 likes / 0 bookmarks",
         "version": "Codex",
         "label": "ISTP",
-        "line": 163,
+        "line": 168,
+        "also": "-171",
         "lang": "ko",
         "unstated": true
       },
