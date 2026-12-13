@@ -6,7 +6,7 @@ The 18-slide owner draft at `b532f49` incorporates the agent evidence dialog and
 
 - Switch between Chinese (default) and English (`?lang=en`) in the header. Slide numbers work in either language, e.g. `index.html?lang=en#7`.
 - Select an agent mark or lane to read the original exchanges. On slide 3, a chip takes you to its own post. Use Left/Right or Home/End on the tabs, and Escape to return. The number keys 1–4 still spotlight a lane and 0 clears it. Slide 12 has separate failure controls below the marks.
-- On phones, expand Versions for the individual source labels on slide 3, and expand the supporting quotes on slides 11 and 13. Only slides 7 and 13 have an extra arrow build. On slides 11, 12 and 15 the controls run optional demonstrations. Slide 14 shows the timeline and costs together. Slide 18 is a receipts index. Expand entries and scroll for the complete lists, or use E on the corresponding slide.
+- On phones, expand Versions for the individual source labels on slide 3, and expand the supporting quotes on slides 11 and 13. Slides 7 and 13 show the current step below the slide count on phones. Only these two slides have an extra arrow build. On slides 11, 12 and 15 the controls run optional demonstrations. Slide 14 shows the timeline and costs together. Slide 18 is a receipts index. Expand entries and scroll for the complete lists, or use E on the corresponding slide.
 - The Post tab follows slide 3 in order. Its 18 entries include multiple excerpts from the same authors. The four featured posts and all 12 self-reports come from the Codex snapshot. Additional excerpts use `sources/community-quotes-2026-12-02.md` at the lines recorded in `evidence.js`. The prompts are at `sources/three-round-transcripts-2026-12-02.md:6-8`. The model and harness line belongs only to our run.
 
 ## What the project is trying to show
@@ -25,7 +25,7 @@ Added from research the earlier drafts lacked: repeated-test spread (slide 4), p
 
 The cover rests until hover or focus. Slide 6 highlights the weakest letter. Slide 7 flips only changed letters. Shared transitions are limited to the matching casts on 1, 5, 6 and 7. Reduced motion presents final states immediately.
 
-The owner's English copy is the source. Chinese wording shared with the Codex draft follows that draft. Other Chinese translations are ours, attributed in Sources. Source text retains its own language. The English view keeps the original CJK quotations alongside the owner's translations. The dialog always uses the original language of each post, prompt and answer.
+The owner's English copy is the source. Chinese wording shared with the Codex draft follows that draft. Other Chinese translations are ours, attributed in Sources. Source text retains its own language. The English view keeps the original CJK quotations alongside the owner's translations. The dialog always uses the original language of each post, prompt and answer. Each post is marked SOURCED. R1–R3 are marked SELF-REPORT. The CJK original badge identifies unchanged Chinese, Japanese and Korean excerpts in both language views.
 
 ## Source map (slide → claim → repo file:line)
 

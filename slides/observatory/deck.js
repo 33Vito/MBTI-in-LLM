@@ -166,7 +166,7 @@
   }
   function updateSteps(s, k) {
     var st = $('#steps'); var n = stepsOf(s);
-    st.textContent = n ? t('build ', '步骤 ') + k + ' / ' + n : '';
+    st.textContent = n ? t('Step ', '步骤 ') + (k + 1) + '/' + (n + 1) : '';
   }
   function enter(s, animate) {
     $$('.flaps:not([data-w1])', s).forEach(function (el) {
@@ -298,11 +298,13 @@
   /* receipts slide: every slide's own source list, in order */
   function renderReceipts() {
     var rc = $('#receipts');
+    var expanded = $$('details', rc).map(function (item) { return item.open; });
     rc.replaceChildren();
     slides.forEach(function (s, i) {
       var src = $('ol.src', s); if (!src || s.id === 's18') return;
       var sec = document.createElement('details');
       sec.lang = root.lang;
+      sec.open = !!expanded[i];
       sec.innerHTML = '<summary></summary><ol></ol>';
       sec.querySelector('summary').textContent = (i + 1) + '. ' + title(s);
       sec.querySelector('ol').innerHTML = src.innerHTML;
@@ -385,6 +387,10 @@
         var item = add(record, 'article', '');
         var version = post.version + (post.unstated ? t(' · version unstated', ' · 未注明版本') : '');
         add(item, 'h3', post.label + ' · ' + version);
+        add(item, 'span', t('SOURCED')).className = 'stamp src';
+        if (['zh-CN', 'ja', 'ko'].includes(post.lang)) {
+          add(item, 'span', t('CJK original')).className = 'stamp cjk';
+        }
         add(item, 'blockquote', post.quote, post.lang);
         var link = add(item, 'a', post.author + ' ↗');
         link.href = post.url;
@@ -399,6 +405,8 @@
     } else {
       var answer = agent.answers[index - 1];
       add(record, 'p', t('Our run', '本次实验') + ' · ' + agent.model + ' · 2026-12-02').className = 'run';
+      add(record, 'span', t('SELF-REPORT')).className = 'stamp self';
+      if (!en) add(record, 'small', '提问和回答均保留英文原文，未作改写。');
       var prompt = add(record, 'details', '');
       add(prompt, 'summary', t('Original prompt', '查看原始问题'));
       add(prompt, 'p', prompts[index - 1], 'en');

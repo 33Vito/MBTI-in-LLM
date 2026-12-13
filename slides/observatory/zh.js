@@ -248,7 +248,7 @@ const chinese = {
   "MiniMax judge and contestant": "MiniMax 谈裁判和选手",
   "Coarse handle to start": "先有个大致印象",
   "Takeaway": "带走三句话",
-  "A coarse handle to start. The right unit to finish. A human still says yes.": "凭印象开个头，按职责交好活，最后还得人点头。",
+  "A coarse handle to start. The right unit to finish. A human still says yes.": "凭印象开个头，\n按职责交好活，\n最后还得人点头。",
   "The persona helps you notice what to hand off.": "人设让你想到哪些事可以交出去。",
   "REMIT": "职责",
   "YES": "点头",
@@ -405,5 +405,10 @@ const chinese = {
   "Attention and context run short. Vendors push coordination. Tony links roles to delegation to orchestration. The first link has the least evidence.": "人的注意力和上下文有限，厂商也在推动。Tony 把角色、委托和编排串成一条线，其中第一步的证据最弱。",
   "Red marks the weakest claim. Gemini said it borrowed our project’s vocabulary.": "红色标出最没把握的字母。Gemini 自述借用了项目里的措辞。",
   "One person’s impression, 13 December 2025. How much of that personality comes from the tools?": "2025 年 12 月 13 日，一位用户的感受。我们看到的性格，有多少来自工具？",
-  "A label might help the person choose whom to ask.": "标签或许能帮人想清楚该找谁。"
+  "A label might help the person choose whom to ask.": "标签或许能帮人想清楚该找谁。",
+  "Tap a mark for sources or expand Versions.": "点图标看出处，展开「版本」看各条记录。",
+  "Tap the button to compare. Dashed tiles show an imagined change. Only the question changed, the tools stayed on.": "点按钮对比。虚线表示假想撤掉工位。变的只有问题，工具一直开着。",
+  "Receipts · tap Sources on any slide": "出处索引 · 在任意页点「出处」查看",
+  "CJK original": "CJK 原文",
+  ").": "）。"
 };
