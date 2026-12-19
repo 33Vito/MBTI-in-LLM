@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MBTI in LLM · 30 秒 3D 短片</title>
+  <style>
+    html,body{margin:0;height:100%;background:#0b0d12;display:grid;place-items:center}
+    canvas{width:min(100vw,177.78vh);height:auto;display:block}
+  </style>
+</head>
+<body>
+  <script type="module">
+    import { canvas, renderAt, cues, DUR } from './scene.js';
+    document.body.appendChild(canvas);
+    window.renderAt = renderAt;
+    window.cues = cues;
+    window.sceneReady = true;
+    // Live preview unless ?render (render.mjs steps the clock itself). ?t=12 starts at 12 s.
+    const q = new URLSearchParams(location.search);
+    if (!q.has('render')) {
+      const start = performance.now() - (+q.get('t') || 0) * 1000;
+      const loop = () => { renderAt(((performance.now() - start) / 1000) % DUR); requestAnimationFrame(loop); };
+      loop();
+    }
+  </script>
+</body>
+</html>

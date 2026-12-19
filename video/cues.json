@@ -1,0 +1,368 @@
+[
+ {
+  "t": 0,
+  "kind": "intro"
+ },
+ {
+  "t": 1,
+  "kind": "drop",
+  "agent": 0
+ },
+ {
+  "t": 1.25,
+  "kind": "drop",
+  "agent": 1
+ },
+ {
+  "t": 1.5,
+  "kind": "drop",
+  "agent": 2
+ },
+ {
+  "t": 1.75,
+  "kind": "drop",
+  "agent": 3
+ },
+ {
+  "t": 2.6,
+  "kind": "stamp"
+ },
+ {
+  "t": 4,
+  "kind": "cut"
+ },
+ {
+  "t": 4.15,
+  "kind": "flap"
+ },
+ {
+  "t": 4.25,
+  "kind": "flap"
+ },
+ {
+  "t": 4.35,
+  "kind": "flap"
+ },
+ {
+  "t": 4.45,
+  "kind": "flap"
+ },
+ {
+  "t": 4.55,
+  "kind": "flap"
+ },
+ {
+  "t": 4.65,
+  "kind": "flap"
+ },
+ {
+  "t": 4.75,
+  "kind": "flap"
+ },
+ {
+  "t": 4.85,
+  "kind": "flap"
+ },
+ {
+  "t": 4.95,
+  "kind": "flap"
+ },
+ {
+  "t": 5.05,
+  "kind": "flap"
+ },
+ {
+  "t": 5.15,
+  "kind": "flap"
+ },
+ {
+  "t": 5.25,
+  "kind": "flap"
+ },
+ {
+  "t": 5.33,
+  "kind": "flapland",
+  "agent": 0
+ },
+ {
+  "t": 5.35,
+  "kind": "flap"
+ },
+ {
+  "t": 5.45,
+  "kind": "flap"
+ },
+ {
+  "t": 5.55,
+  "kind": "flap"
+ },
+ {
+  "t": 5.65,
+  "kind": "flap"
+ },
+ {
+  "t": 5.75,
+  "kind": "flap"
+ },
+ {
+  "t": 5.83,
+  "kind": "flapland",
+  "agent": 1
+ },
+ {
+  "t": 5.85,
+  "kind": "flap"
+ },
+ {
+  "t": 5.95,
+  "kind": "flap"
+ },
+ {
+  "t": 6.05,
+  "kind": "flap"
+ },
+ {
+  "t": 6.15,
+  "kind": "flap"
+ },
+ {
+  "t": 6.25,
+  "kind": "flap"
+ },
+ {
+  "t": 6.33,
+  "kind": "flapland",
+  "agent": 2
+ },
+ {
+  "t": 6.35,
+  "kind": "flap"
+ },
+ {
+  "t": 6.45,
+  "kind": "flap"
+ },
+ {
+  "t": 6.55,
+  "kind": "flap"
+ },
+ {
+  "t": 6.83,
+  "kind": "flapland",
+  "agent": 3
+ },
+ {
+  "t": 8,
+  "kind": "cut"
+ },
+ {
+  "t": 8.916,
+  "kind": "chip",
+  "agent": 0
+ },
+ {
+  "t": 9.029,
+  "kind": "chip",
+  "agent": 0
+ },
+ {
+  "t": 9.207,
+  "kind": "chip",
+  "agent": 3
+ },
+ {
+  "t": 9.299,
+  "kind": "chip",
+  "agent": 2
+ },
+ {
+  "t": 9.411,
+  "kind": "chip",
+  "agent": 1
+ },
+ {
+  "t": 9.546,
+  "kind": "chip",
+  "agent": 2
+ },
+ {
+  "t": 9.726,
+  "kind": "chip",
+  "agent": 1
+ },
+ {
+  "t": 9.861,
+  "kind": "chip",
+  "agent": 2
+ },
+ {
+  "t": 10.017,
+  "kind": "chip",
+  "agent": 1
+ },
+ {
+  "t": 10.152,
+  "kind": "chip",
+  "agent": 0
+ },
+ {
+  "t": 10.221,
+  "kind": "chip",
+  "agent": 0
+ },
+ {
+  "t": 10.379,
+  "kind": "chip",
+  "agent": 3
+ },
+ {
+  "t": 10.467,
+  "kind": "chip",
+  "agent": 2
+ },
+ {
+  "t": 10.649,
+  "kind": "chip",
+  "agent": 1
+ },
+ {
+  "t": 10.806,
+  "kind": "chip",
+  "agent": 3
+ },
+ {
+  "t": 10.962,
+  "kind": "chip",
+  "agent": 2
+ },
+ {
+  "t": 11.031,
+  "kind": "chip",
+  "agent": 3
+ },
+ {
+  "t": 11.142,
+  "kind": "chip",
+  "agent": 1
+ },
+ {
+  "t": 12,
+  "kind": "riser"
+ },
+ {
+  "t": 12,
+  "kind": "cut"
+ },
+ {
+  "t": 13.3,
+  "kind": "impact"
+ },
+ {
+  "t": 14.2,
+  "kind": "flap"
+ },
+ {
+  "t": 14.29,
+  "kind": "flap"
+ },
+ {
+  "t": 14.38,
+  "kind": "flap"
+ },
+ {
+  "t": 14.47,
+  "kind": "flap"
+ },
+ {
+  "t": 14.56,
+  "kind": "flap"
+ },
+ {
+  "t": 14.65,
+  "kind": "flap"
+ },
+ {
+  "t": 14.74,
+  "kind": "flap"
+ },
+ {
+  "t": 14.83,
+  "kind": "flap"
+ },
+ {
+  "t": 14.92,
+  "kind": "flap"
+ },
+ {
+  "t": 15.01,
+  "kind": "flap"
+ },
+ {
+  "t": 15.1,
+  "kind": "flap"
+ },
+ {
+  "t": 15.19,
+  "kind": "flap"
+ },
+ {
+  "t": 15.28,
+  "kind": "flap"
+ },
+ {
+  "t": 15.37,
+  "kind": "flap"
+ },
+ {
+  "t": 15.46,
+  "kind": "flap"
+ },
+ {
+  "t": 15.55,
+  "kind": "flap"
+ },
+ {
+  "t": 15.64,
+  "kind": "flap"
+ },
+ {
+  "t": 15.73,
+  "kind": "flap"
+ },
+ {
+  "t": 16.6,
+  "kind": "stamp"
+ },
+ {
+  "t": 18,
+  "kind": "cut"
+ },
+ {
+  "t": 20.2,
+  "kind": "pop"
+ },
+ {
+  "t": 22.5,
+  "kind": "fail"
+ },
+ {
+  "t": 24,
+  "kind": "cut"
+ },
+ {
+  "t": 25.6,
+  "kind": "whoosh"
+ },
+ {
+  "t": 27.25,
+  "kind": "press"
+ },
+ {
+  "t": 28,
+  "kind": "final"
+ },
+ {
+  "t": 28,
+  "kind": "cut"
+ }
+]
